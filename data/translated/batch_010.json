@@ -1,0 +1,349 @@
+{
+  "batch_id": "batch_010",
+  "functions": [
+    {
+      "id": "pointprims",
+      "summary_zh": "返回包含指定 point 的 primitive 编号列表。",
+      "description_zh": [],
+      "arguments_zh": [
+        "在节点上下文（例如 wrangle SOP）中运行时，该参数可以是一个整数，表示要读取几何体的输入端编号（从 0 开始）。\n\n该参数也可以是一个字符串，指定要读取的几何体文件（例如 .bgeo）。在 Houdini 内部运行时，还可以是 op:/path/to/sop 引用。",
+        "要查询所属 primitive 的 point 编号。"
+      ],
+      "returns_zh": "primitive 编号数组。这些编号按升序排列，且不包含重复项。\n\n如果没有 primitive 使用给定的 point，数组为空。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "查找每个 point 所属的 primitive",
+          "code": "// Point Wrangle（Run Over: Point）\n// 找出共享当前 point 的所有 primitive\nint prims[] = pointprims(0, @ptnum);\ni@numprims = len(prims);          // 该 point 被多少个 primitive 使用\ni@firstprim = len(prims) > 0 ? prims[0] : -1;\n\nif (len(prims) > 0)\n{\n    // 输出第一个共享该 point 的 primitive 编号\n    printf(\"point %d belongs to prim %d\\n\", @ptnum, prims[0]);\n}\n",
+          "note_zh": "以当前 point 编号调用 pointprims 取得所属 primitive 数组，用 len() 统计数量并把首元素写入属性；返回的编号是升序且去重的。"
+        }
+      ]
+    },
+    {
+      "id": "pointprimuv",
+      "summary_zh": "返回 point 在 primitive 中的固有 uv 位置。",
+      "description_zh": [],
+      "arguments_zh": [
+        "在节点上下文（例如 wrangle SOP）中运行时，该参数可以是一个整数，表示要读取几何体的输入端编号（从 0 开始）。\n\n该参数也可以是一个字符串，指定要读取的几何体文件（例如 .bgeo）。在 Houdini 内部运行时，还可以是 op:/path/to/sop 引用。",
+        "要查询固有 uv 位置的 point 编号。",
+        "要查询固有 uv 位置的 primitive 编号。注意，给出的 primitive 应当包含该 point。"
+      ],
+      "returns_zh": "成功或失败。失败表示给出的 point 在给出的 primitive 中没有对应的 uv 位置。",
+      "example_notes_zh": [
+        ""
+      ],
+      "generated_examples": []
+    },
+    {
+      "id": "pointvertex",
+      "summary_zh": "返回 point 在几何体中的某个 linear vertex 编号。",
+      "description_zh": [],
+      "arguments_zh": [
+        "在节点上下文（例如 wrangle SOP）中运行时，该参数可以是一个整数，表示要读取几何体的输入端编号（从 0 开始）。\n\n该参数也可以是一个字符串，指定要读取的几何体文件（例如 .bgeo）。在 Houdini 内部运行时，还可以是 op:/path/to/sop 引用。"
+      ],
+      "returns_zh": "返回与该 point 共享的第一个 vertex 的 linear vertex 编号。如果没有 vertex 与该 point 共享，返回 -1。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "取 point 的首个 linear vertex 并反查",
+          "code": "// Point Wrangle（Run Over: Point）\n// 获取与该 point 共享的第一个 linear vertex\nint vtx = pointvertex(0, @ptnum);\ni@firstvtx = vtx;\n\nif (vtx >= 0)\n{\n    // 通过 linear vertex 反查它所属的 primitive 与连接的 point\n    int pr = vertexprim(0, vtx);\n    int pt = vertexpoint(0, vtx);\n    printf(\"vertex %d: prim %d, point %d\\n\", vtx, pr, pt);\n}\n",
+          "note_zh": "pointvertex 返回共享该 point 的首个 linear vertex，未连接任何 vertex 时返回 -1；示例再用 vertexprim / vertexpoint 反查归属。"
+        }
+      ]
+    },
+    {
+      "id": "pointvertices",
+      "summary_zh": "返回连接到某个 point 的 vertex 列表。",
+      "description_zh": [],
+      "arguments_zh": [
+        "在节点上下文（例如 wrangle SOP）中运行时，该参数可以是一个整数，表示要读取几何体的输入端编号（从 0 开始）。\n\n该参数也可以是一个字符串，指定要读取的几何体文件（例如 .bgeo）。在 Houdini 内部运行时，还可以是 op:/path/to/sop 引用。",
+        "要查询 vertex 的 point 编号。"
+      ],
+      "returns_zh": "连接到给定 point 的 linear vertex 数组。不要依赖这些编号的具体顺序。\n\n如果给定的 point 不包含任何 vertex，数组为空。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "遍历 point 上的所有 vertex",
+          "code": "// Point Wrangle（Run Over: Point）\n// 列出连接到当前 point 的所有 vertex（linear 编号）\nint vtxs[] = pointvertices(0, @ptnum);\ni@numvtx = len(vtxs);\n\nforeach (int v; vtxs)\n{\n    // 每个 vertex 都连着一个 point，这里顺手求出它指向的 point\n    int pt = vertexpoint(0, v);\n    printf(\"vtx %d -> point %d\\n\", v, pt);\n}\n",
+          "note_zh": "pointvertices 返回该 point 上全部 linear vertex（顺序不保证）；示例遍历数组并用 vertexpoint 取出每个 vertex 实际连接的 point。"
+        }
+      ]
+    },
+    {
+      "id": "polyneighbours",
+      "summary_zh": "返回某个 polygon 的共边邻居 primitive 编号数组。",
+      "description_zh": [
+        "该函数返回与本 polygon 共享一条边的 polygon 的 primitive 编号数组。它使用 Half-Edge 数据结构，因此适用于支持该结构（即 polygon）的几何体。"
+      ],
+      "arguments_zh": [
+        "在节点上下文（例如 wrangle SOP）中运行时，该参数可以是一个整数，表示要读取几何体的输入端编号（从 0 开始）。\n\n该参数也可以是一个字符串，指定要读取的几何体文件（例如 .bgeo）。在 Houdini 内部运行时，还可以是 op:/path/to/sop 引用。"
+      ],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "把共边相邻的 polygon 写入 group",
+          "code": "// Primitive Wrangle（Run Over: Primitive）\n// 找出与当前 polygon 共边的相邻 polygon\nint nbrs[] = polyneighbours(0, @primnum);\ni@nbrcount = len(nbrs);\n\n// 逐个把邻居加入 edge_neighbour group，方便后续高亮检查\nforeach (int n; nbrs)\n{\n    setprimgroup(0, \"edge_neighbour\", n, 1, \"set\");\n}\n",
+          "note_zh": "polyneighbours 基于 Half-Edge 结构返回共边的邻居 primitive；示例统计邻居数量并用 setprimgroup 把它们标记进 group。"
+        }
+      ]
+    },
+    {
+      "id": "primfind",
+      "summary_zh": "返回可能与给定包围盒相交的 primitive 列表。",
+      "description_zh": [
+        "注意\n\n这些函数旨在作为一种优化手段，用来找出位于特定区域内、需要处理的 primitive。\n\n返回某个 primitive 只表示它“可能”相交，而非“一定”相交。但是，未被返回的 primitive 则一定不会相交。\n\n例如，要找出一个输入端上的所有 curve 与另一个输入端上的 polygon 的交点，最直接的做法是对每条 curve 遍历所有 polygon 来判断是否相交。为了加速这一过程，可以用这些函数找出可能与某条 curve 相交的 primitive，然后只在这些候选 primitive 上遍历。由于 primfind 使用底层树结构来加速搜索，这能显著提升性能。"
+      ],
+      "arguments_zh": [
+        "在节点上下文（例如 wrangle SOP）中运行时，该参数可以是一个整数，表示要读取几何体的输入端编号（从 0 开始）。\n\n该参数也可以是一个字符串，指定要读取的几何体文件（例如 .bgeo）。在 Houdini 内部运行时，还可以是 op:/path/to/sop 引用。",
+        "这两个 vector 定义搜索用包围盒的最小角和最大角。",
+        "若给出，则只匹配该 group 中的 primitive。空 group 字符串会包含所有 primitive。该字符串支持 0-10、@Cd.x>0 之类 Ad-hoc 模式。"
+      ],
+      "returns_zh": "primitive 编号数组。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "按包围盒筛选候选 primitive",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 只取与给定包围盒可能相交的 primitive，避免遍历整个几何体\nvector bmin = set(-1, -1, -1);\nvector bmax = set(1, 1, 1);\n\nint prims[] = primfind(0, bmin, bmax);   // 返回“可能相交”的候选 primitive\nprintf(\"bbox 内候选 primitive 数：%d\\n\", len(prims));\n\nforeach (int pr; prims)\n{\n    // 把候选 primitive 标记为高亮，便于在视口检查\n    setprimattrib(0, \"highlit\", pr, 1);\n}\n",
+          "note_zh": "primfind 用包围盒快速筛出可能相交的 primitive（只是候选，不代表一定相交）；示例统计候选数量并用 setprimattrib 打上 highlit 标记。"
+        }
+      ]
+    },
+    {
+      "id": "primpoint",
+      "summary_zh": "把 primitive/vertex 对转换为 point 编号。",
+      "description_zh": [],
+      "arguments_zh": [
+        "在节点上下文（例如 wrangle SOP）中运行时，该参数可以是一个整数，表示要读取几何体的输入端编号（从 0 开始）。\n\n该参数也可以是一个字符串，指定要读取的几何体文件（例如 .bgeo）。在 Houdini 内部运行时，还可以是 op:/path/to/sop 引用。",
+        "要从中取 vertex 的 primitive 编号。",
+        "primitive 内部的 vertex 编号。0 表示第一个 vertex。"
+      ],
+      "returns_zh": "该 vertex 连接的 point 编号。如果找不到对应的 point，返回 -1。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "把 primitive 的 vertex 转成 point 数组",
+          "code": "// Primitive Wrangle（Run Over: Primitive）\n// 把当前 primitive 的每个 vertex 转成对应的 point 编号\nint nvtx = primvertexcount(0, @primnum);\nint pts[] = {};\n\nfor (int i = 0; i < nvtx; i++)\n{\n    int pt = primpoint(0, @primnum, i);  // 第 i 个 vertex 对应的 point\n    push(pts, pt);\n}\n\ni[]@prim_points = pts;                   // 写回整数数组属性\n",
+          "note_zh": "按内部序号 0..n-1 调用 primpoint，把 primitive 的 vertex 逐个转换成 point，再用 push 收集成数组写进整数数组属性。"
+        }
+      ]
+    },
+    {
+      "id": "primpoints",
+      "summary_zh": "返回某个 primitive 上的 point 列表。",
+      "description_zh": [],
+      "arguments_zh": [
+        "在节点上下文（例如 wrangle SOP）中运行时，该参数可以是一个整数，表示要读取几何体的输入端编号（从 0 开始）。\n\n该参数也可以是一个字符串，指定要读取的几何体文件（例如 .bgeo）。在 Houdini 内部运行时，还可以是 op:/path/to/sop 引用。",
+        "要取其 point 的 primitive 编号。"
+      ],
+      "returns_zh": "point 数组，顺序与 primitive 自身存储的顺序一致。如果 primitive 编号无效，数组为空。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "用前三颗 point 估算 polygon 法线",
+          "code": "// Primitive Wrangle（Run Over: Primitive）\n// 读取当前 primitive 上的 point 列表（顺序与存储顺序一致）\nint pts[] = primpoints(0, @primnum);\ni@npts = len(pts);\n\nif (len(pts) >= 3)\n{\n    // 用前三颗 point 的位置做一个叉积，得到粗略法线\n    vector a = point(0, \"P\", pts[0]);\n    vector b = point(0, \"P\", pts[1]);\n    vector c = point(0, \"P\", pts[2]);\n    v@approxN = normalize(cross(b - a, c - a));\n}\n",
+          "note_zh": "primpoints 返回的 point 顺序与 primitive 存储顺序一致；示例取前三颗 point 的位置求叉积，得到该 primitive 的近似法线。"
+        }
+      ]
+    },
+    {
+      "id": "primvertex",
+      "summary_zh": "把 primitive/vertex 对转换为 linear vertex。",
+      "description_zh": [],
+      "arguments_zh": [
+        "在节点上下文（例如 wrangle SOP）中运行时，该参数可以是一个整数，表示要读取几何体的输入端编号（从 0 开始）。\n\n该参数也可以是一个字符串，指定要读取的几何体文件（例如 .bgeo）。在 Houdini 内部运行时，还可以是 op:/path/to/sop 引用。",
+        "要从中取 vertex 的 primitive 编号。",
+        "primitive 内部的 vertex 编号。0 表示第一个 vertex。"
+      ],
+      "returns_zh": "与给定 primitive vertex 对应的 linear vertex 索引。如果找不到 linear vertex 索引，返回 -1。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "遍历 primitive 的 linear vertex",
+          "code": "// Primitive Wrangle（Run Over: Primitive）\n// 把 (primnum, 内部 vertex 序号) 转成 linear vertex 编号\nfor (int i = 0; i < primvertexcount(0, @primnum); i++)\n{\n    int lin = primvertex(0, @primnum, i);\n    // 用 linear 编号反查它连接的 point\n    int pt = vertexpoint(0, lin);\n    printf(\"prim %d vtx %d -> linear %d -> point %d\\n\", @primnum, i, lin, pt);\n}\n",
+          "note_zh": "primvertex 负责把 primitive 内部的 vertex 序号转成全局 linear 编号；示例遍历一遍并用 vertexpoint 反查每个 linear vertex 连接的 point。"
+        }
+      ]
+    },
+    {
+      "id": "primvertexcount",
+      "summary_zh": "返回几何体中某个 primitive 的 vertex 数量。",
+      "description_zh": [],
+      "arguments_zh": [
+        "在节点上下文（例如 wrangle SOP）中运行时，该参数可以是一个整数，表示要读取几何体的输入端编号（从 0 开始）。\n\n该参数也可以是一个字符串，指定要读取的几何体文件（例如 .bgeo）。在 Houdini 内部运行时，还可以是 op:/path/to/sop 引用。",
+        "要统计 vertex 数的 primitive 编号。"
+      ],
+      "returns_zh": "给定 primitive 中的 vertex 数量；如果 primitive 不存在则返回 -1。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "按 vertex 数量给 primitive 分类",
+          "code": "// Primitive Wrangle（Run Over: Primitive）\n// 统计每个 primitive 的 vertex 数，并按顶点数打标签\nint nvtx = primvertexcount(0, @primnum);\ni@vtxcount = nvtx;\n\nif (nvtx == 4)\n    s@shape = \"quad\";        // 四边形\nelse if (nvtx == 3)\n    s@shape = \"tri\";         // 三角形\nelse\n    s@shape = \"other\";\n",
+          "note_zh": "primvertexcount 返回该 primitive 的 vertex 数量；示例据此把 quad、tri 和其他类型分别写入字符串属性 s@shape。"
+        }
+      ]
+    },
+    {
+      "id": "primvertices",
+      "summary_zh": "返回某个 primitive 上的 vertex 列表。",
+      "description_zh": [],
+      "arguments_zh": [
+        "在节点上下文（例如 wrangle SOP）中运行时，该参数可以是一个整数，表示要读取几何体的输入端编号（从 0 开始）。\n\n该参数也可以是一个字符串，指定要读取的几何体文件（例如 .bgeo）。在 Houdini 内部运行时，还可以是 op:/path/to/sop 引用。",
+        "要从中取 vertex 的 primitive 编号。"
+      ],
+      "returns_zh": "linear vertex 索引数组，顺序与 primitive 自身存储的顺序一致。如果 primitive 编号无效，数组为空。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "读取 primitive 的全部 linear vertex",
+          "code": "// Primitive Wrangle（Run Over: Primitive）\n// 取出当前 primitive 的全部 linear vertex 编号\nint vtxs[] = primvertices(0, @primnum);\ni[]@linvtx = vtxs;\n\nif (len(vtxs) > 0)\n{\n    int pt = vertexpoint(0, vtxs[0]);\n    i@firstpt = pt;\n    printf(\"prim %d: %d vertices, 首个 vertex 指向 point %d\\n\",\n           @primnum, len(vtxs), pt);\n}\n",
+          "note_zh": "primvertices 一次返回整个 primitive 的 linear vertex 数组，示例把数组写进属性，并用 vertexpoint 取出首个 vertex 连接的 point。"
+        }
+      ]
+    },
+    {
+      "id": "removeattrib",
+      "summary_zh": "从几何体中删除某个 attribute 或 group。",
+      "description_zh": [],
+      "arguments_zh": [
+        "要写入的几何体 handle。目前唯一有效的值是 0 或 geoself，表示节点中的当前几何体。（该参数将来可能用于写入其他几何体。）",
+        "\"detail\"（或 \"global\"）、\"point\"、\"prim\"（或 \"primitive\"）或 \"vertex\" 之一。\n\n也可以使用 \"primgroup\"、\"pointgroup\" 或 \"vertexgroup\" 来读取 group。",
+        "要删除的 attribute 或 group 名称。"
+      ],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "创建后删除临时 point attribute",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 先创建一个临时 attribute，再演示 removeattrib 的删除\nsetpointattrib(0, \"tmpval\", 0, 1.0, \"set\");   // 需要几何体中至少有一个 point\nprintf(\"has tmpval: %d\\n\", haspointattrib(0, \"tmpval\"));\n\nremoveattrib(0, \"point\", \"tmpval\");           // 按 attribclass + 名称删除\nprintf(\"has tmpval after: %d\\n\", haspointattrib(0, \"tmpval\"));\n",
+          "note_zh": "示例先给 point 0 写入 float 属性 tmpval，再用 removeattrib 以 \"point\" 类别删除它，前后用 haspointattrib 验证结果。"
+        }
+      ]
+    },
+    {
+      "id": "removepoint",
+      "summary_zh": "从几何体中删除一个 point。",
+      "description_zh": [],
+      "arguments_zh": [
+        "要写入的几何体 handle。目前唯一有效的值是 0 或 geoself，表示节点中的当前几何体。（该参数将来可能用于写入其他几何体。）",
+        "如果为 -1，函数不产生任何效果。",
+        "如果为 1，函数会删除引用了被删除 point 的退化 primitive（例如顶点数少于 3 的闭合 polygon，或顶点数少于 2 的开放 polygon）。\n\n如果为 0，函数只删除因该 point 被删除而变得无效的 primitive（例如顶点数少于 4 的 tetrahedron，或顶点数为 0 的 volume）。"
+      ],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "删除 y 小于 0 的 point",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 删除所有 y < 0 的 point，并同时清理因此退化的 primitive\nint npt = npoints(0);\n\nfor (int pt = npt - 1; pt >= 0; pt--)   // 倒序删除，避免编号变化\n{\n    vector P = point(0, \"P\", pt);\n    if (P.y < 0)\n        removepoint(0, pt, 1);          // and_prims=1：顺带删除退化 primitive\n}\n",
+          "note_zh": "示例倒序遍历 point 并按位置筛选，removepoint 的第三个参数传 1，让函数同时清理因删除 point 而退化的 primitive。"
+        }
+      ]
+    },
+    {
+      "id": "removeprim",
+      "summary_zh": "从几何体中删除一个 primitive。",
+      "description_zh": [
+        "注意\n\n如果一些 primitive 以 andpoints 为 0 删除，另一些以 andpoints 为 1 删除，那么所有 andpoints 为 0 的 primitive 会先于所有 andpoints 为 1 的 primitive 被删除。"
+      ],
+      "arguments_zh": [
+        "要写入的几何体 handle。目前唯一有效的值是 0 或 geoself，表示节点中的当前几何体。（该参数将来可能用于写入其他几何体。）",
+        "要删除的 primitive 索引。如果为 -1，函数不做任何事。",
+        "如果为 1，函数还会删除与该 primitive 关联、且不再被其他任何 primitive 关联的所有 point。"
+      ],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "删除顶点数不足的退化 polygon",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 删除顶点数少于 3 的退化 polygon，并顺带移除孤立 point\nint npr = nprimitives(0);\n\nfor (int pr = npr - 1; pr >= 0; pr--)   // 倒序，避免删除后编号错位\n{\n    if (primvertexcount(0, pr) < 3)\n        removeprim(0, pr, 1);           // andpoints=1：同时删除孤立 point\n}\n",
+          "note_zh": "示例倒序遍历 primitive，用 primvertexcount 判断退化后调用 removeprim；andpoints 传 1 会一并删除只被该 primitive 使用的 point。"
+        }
+      ]
+    },
+    {
+      "id": "removevertex",
+      "summary_zh": "从几何体中删除一个 vertex。",
+      "description_zh": [
+        "该函数从几何体中删除给定的 vertex。注意：删除是在后续处理阶段完成的，而不是调用时立即生效。",
+        "目前只有 polygon 支持删除 vertex。",
+        "由于 primitive 不会被删除，这可能产生退化（0 个 vertex）的 polygon。",
+        "从顶点数很多的 polygon 上删除大量 vertex 可能会很慢。"
+      ],
+      "arguments_zh": [
+        "要写入的几何体 handle。目前唯一有效的值是 0 或 geoself，表示节点中的当前几何体。（该参数将来可能用于写入其他几何体。）",
+        "如果为 -1，函数不产生任何效果。这是一个 linear vertex 索引，因此可能需要先用 vertexindex 从 primitive 编号和 vertex 编号转换得到。"
+      ],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "删除多边形最后一个 vertex",
+          "code": "// Primitive Wrangle（Run Over: Primitive）\n// 顶点数大于 4 的 polygon 删除最后一个 vertex（post-process 生效）\nint vtxs[] = primvertices(0, @primnum);\n\nif (len(vtxs) > 4)\n{\n    // 把 (primnum, 内部序号) 转成 linear vertex 编号\n    int lin = vertexindex(0, @primnum, len(vtxs) - 1);\n    removevertex(0, lin);   // 仅 polygon 有效，primitive 本身不会被删除\n}\n",
+          "note_zh": "removevertex 接受 linear vertex 索引，所以示例先用 vertexindex 转换；删除在后续处理阶段生效，且只会让 polygon 少一个 vertex，不会删除 primitive。"
+        }
+      ]
+    },
+    {
+      "id": "setedgegroup",
+      "summary_zh": "设置几何体中的 edge group 成员关系。",
+      "description_zh": [
+        "更改给定几何体上的 edge group 成员关系。如果该 group 不存在，会自动创建。",
+        "geohandle 是要写入的几何体 handle。可以用 geoself() 获取当前几何体的 handle。",
+        "name 是要修改的 group 名称。",
+        "pt0、pt1 是要更改 group 成员关系的边所对应的 point 对。",
+        "如果 value 为任何非 0 值，该 point 会位于该 group 中。",
+        "注意，只有合法的边才能这样创建；如果给出的 point 对并不构成边，则不会向 group 中添加任何边。"
+      ],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "把多边形边写入 edge group",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 遍历 point 的邻居，把每条边加入名为 edges 的 edge group\nint npt = npoints(0);\n\nfor (int pt = 0; pt < npt; pt++)\n{\n    int nbrs[] = neighbours(0, pt);\n    foreach (int nb; nbrs)\n    {\n        // 只处理 pt < nb 的方向，避免同一条边被加入两次\n        if (pt < nb)\n            setedgegroup(0, \"edges\", pt, nb, 1);\n    }\n}\n",
+          "note_zh": "setedgegroup 用一对 point 指定一条边，group 不存在时会自动创建；示例用 neighbours 遍历全部边并只按 pt < nb 的方向写入一次。"
+        }
+      ]
+    },
+    {
+      "id": "setprimvertex",
+      "summary_zh": "把几何体中的一个 vertex 重接到另一个 point 上。",
+      "description_zh": [
+        "把指定的 vertex 重接到某个 point 编号上。",
+        "如果 point 编号为 -1，则不进行重接。",
+        "如果 prim 为 -1，则把 vtxofprim 当作 linear 索引，反之亦然。否则使用 (prim, vtxofprim) 这一对值在 primitive 的 vertex 列表中标识一个 vertex。",
+        "由于该函数设置的是 vertex 的 point，而不是 primitive 的 vertex，为了表意清晰，建议改用等价的 setvertexpoint。"
+      ],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "把 primitive 的首个 vertex 重接到最后一个 point",
+          "code": "// Primitive Wrangle（Run Over: Primitive）\n// 把当前 primitive 的第 0 个 vertex 重接到它的最后一个 point 上\nint pts[] = primpoints(0, @primnum);\n\nif (len(pts) > 2)\n{\n    // (prim, vtxofprim) 定位 vertex，pt 是重接的目标 point\n    setprimvertex(0, @primnum, 0, pts[len(pts) - 1]);\n    printf(\"prim %d 的 vertex 0 重接到 point %d\\n\",\n           @primnum, pts[len(pts) - 1]);\n}\n",
+          "note_zh": "示例用 (primnum, 0) 定位 vertex，再把目标 point 设为该 primitive 的最后一个 point，从而改变 primitive 的顶点连接关系。"
+        }
+      ]
+    },
+    {
+      "id": "setvertexpoint",
+      "summary_zh": "把几何体中的一个 vertex 重接到另一个 point 上。",
+      "description_zh": [
+        "把指定的 vertex 重接到某个 point 编号上。",
+        "如果 point 编号为 -1，则不进行重接。",
+        "如果 prim 为 -1，则把 vtxofprim 当作 linear 索引，反之亦然。否则使用 (prim, vtxofprim) 这一对值在 primitive 的 vertex 列表中标识一个 vertex。",
+        "该函数是等价函数 setprimvertex 的新名称，目的是让含义更清晰。"
+      ],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "用 linear 索引重接 vertex",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 用 linear index 形式把 (prim 0, 内部 vertex 0) 重接到 point 1\nint vtx = vertexindex(0, 0, 0);   // (prim 0, vertex 0) -> linear 编号\n\nif (vtx >= 0)\n{\n    // prim 传 -1 表示 vtxofprim 是 linear index\n    setvertexpoint(0, -1, vtx, 1);\n    printf(\"linear vertex %d 现在指向 point 1\\n\", vtx);\n}\n",
+          "note_zh": "示例先把 (prim 0, vertex 0) 转成 linear 索引，再以 prim = -1 的形式调用 setvertexpoint，把该 vertex 改接到 point 1。"
+        }
+      ]
+    }
+  ]
+}

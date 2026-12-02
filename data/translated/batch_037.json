@@ -1,0 +1,137 @@
+{
+ "batch_id": "batch_037",
+ "functions": [
+  {
+   "id": "ocean_sample",
+   "summary_zh": "在给定的时间和位置对 ocean spectrum 求值并采样结果。",
+   "description_zh": [
+    "在给定的时间和位置对输入的 ocean spectrum 求值，返回 mode 指定的量。输入通常是 Ocean Spectrum SOP 的输出。"
+   ],
+   "arguments_zh": [
+    "要引用的几何体文件名。在 Houdini 内部，可以用 op: 加完整的 SOP 路径来引用某个 SOP。",
+    "表示波相位（wave phase）的 volume 的图元编号。",
+    "表示波频率（wave frequency）的 volume 的图元编号。",
+    "表示波振幅（wave amplitude）的 volume 的图元编号。",
+    "海浪水平运动的缩放量。",
+    "要从 ocean spectrum 中采样的值类型：0 表示 displacement（位移），1 表示 velocity（速度），2 表示水平方向的空间导数。",
+    "求值前对输入 spectrum 做降采样的次数。每提高一级降采样，输入的分辨率减半。",
+    "用于采样已求值海面的 object space 位置。"
+   ],
+   "returns_zh": "",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "用 ocean_sample 把海面位移应用到点上",
+     "note_zh": "Detail Wrangle 里用 op: 路径引用 Ocean Spectrum SOP 采样位移，并把结果叠加到点位置上；路径与图元编号需按实际场景调整。",
+     "code": "// Detail Wrangle（Run Over: Detail）\n// Ocean Spectrum SOP 的路径，op: 前缀表示引用场景内的 SOP\nstring geo = \"op:/obj/ocean/ocean_spectrum1\";\nint phase = 0, freq = 1, amp = 2;   // 三个 volume 的图元编号，按实际连接调整\nfloat hscale = 1.0;\nfloat t = @Time;                    // 用当前时间推动海浪\nint mode = 0;                       // 0 = 位移，1 = 速度，2 = 水平导数\nint downsample = 0;                 // 0 = 使用原始分辨率\nvector disp = ocean_sample(geo, phase, freq, amp, hscale, t, mode, downsample, @P);\n@P += disp;                         // 把海面位移应用到点上"
+    }
+   ]
+  },
+  {
+   "id": "rawcolormap",
+   "summary_zh": "从贴图文件中读取未经插值过滤的颜色。",
+   "description_zh": [
+    "该函数的参数与 colormap 相同，但不会对像素值做双线性插值。各参数的说明请参见 colormap。",
+    "如果用 vector4 作为返回类型调用，第四个分量是贴图的 alpha 通道。如果图像没有 alpha，第四个分量始终为 1。",
+    "要取得未经处理的原始像素值，可以把 wrangle 中的函数调用改成：",
+    "rawcolormap(texture, v@uv, \"srccolorspace\", \"raw\");",
+    "或者：",
+    "rawcolormap(texture, v@uv, \"srccolorspace\", \"linear\");",
+    "• 如果不指定 srccolorspace，贴图颜色会被转换到 scene_linear 色彩空间（OCIO）。\n• 如果使用 \"srccolorspace\"、\"raw\"，则得到原始线性化颜色，不应用 sRGB 格式的 gamma 曲线。"
+   ],
+   "arguments_zh": [],
+   "returns_zh": "",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "用 rawcolormap 读取原始贴图像素",
+     "note_zh": "Point Wrangle 中按 uv 直接取最近像素的颜色，不做滤色插值，适合需要精确像素值的场合。",
+     "code": "// Point Wrangle（Run Over: Points）\n// 以 raw 方式读取贴图：不做双线性插值，保留原始像素值\nstring tex = \"$HIP/maps/rock.rat\";\nvector4 c = rawcolormap(tex, v@uv, \"srccolorspace\", \"raw\");\nv@Cd = set(c.x, c.y, c.z);      // 前三个分量是颜色\nf@alpha = c.w;                  // 第四个分量是 alpha，贴图无 alpha 时为 1\nprintf(\"pixel = %g %g %g\\n\", c.x, c.y, c.z);"
+    }
+   ]
+  },
+  {
+   "id": "shadowmap",
+   "summary_zh": "把 shadow map 当作由光源渲染出的图像来查询可见性。",
+   "description_zh": [
+    "shadowmap 函数会把 shadow map 当作由光源渲染出的图像来处理。可以用它访问 depth map 和 deep shadow map。这两种情况下它都返回一个 vector，其中每个颜色分量表示该点在该颜色上对光源的可见性。",
+    "shadowmap() 接受与 texture() 相同的可变参数（variadic arguments）。更多信息请参见 texture。",
+    "Deep camera map 通道",
+    "如果 shadow map 是 Deep camera map，shadowmap 还接受一个可选参数 \"channel\"，其后跟要计算的通道名。\n\nshadowmap(mapname, pz, spread, bias, quality, \"channel\", channel);\n\n它沿用相同的 opacity 语义，因此函数返回的是实际颜色的补值。所以要得到准确结果，通常应当求值：\n\n{1,1,1} - shadowmap(...);"
+   ],
+   "arguments_zh": [
+    "shadow map 或 depth map 的路径。",
+    "被着色点在光源投影 NDC 空间中的位置。",
+    "阴影的柔和度控制。",
+    "控制深度采样需要多精确。",
+    "用于整体增减采样量的控制，1 为默认质量。"
+   ],
+   "returns_zh": "到达采样点的光照比例。例如点完全处于阴影中时返回 0，完全被照亮时返回 1。",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "用 shadowmap 查询深度贴图的可见性",
+     "note_zh": "在着色上下文中先由 teximport 取出世界空间到 NDC 的矩阵，把 @P 变换成 Pndc 后再查询可见性。",
+     "code": "// Surface Wrangle（Mantra 着色上下文）\n// 读取灯光的深度贴图并求该点的可见性\nstring map = \"$HIP/maps/key_depth.rat\";\nmatrix w2ndc;\nfloat vis = 1.0;\nif (teximport(map, \"texture:worldtoNDC\", w2ndc)) {\n    vector Pndc = @P * w2ndc;                 // 齐次坐标\n    Pndc /= Pndc.z;                           // 透视除法\n    Pndc = Pndc * 0.5 + {0.5, 0.5, 0.0};      // [-1,1] 映射到 [0,1]\n    vis = shadowmap(map, Pndc, 1.0, 0.01, 1.0);\n}\nf@shadow_vis = vis;"
+    }
+   ]
+  },
+  {
+   "id": "teximport",
+   "summary_zh": "从贴图文件中读取元数据属性。",
+   "description_zh": [
+    "该函数查询存储在图像文件中的元数据，适用于大多数贴图格式。",
+    "可以通过相机或灯光上的 vm_saveoptions Houdini 属性（IFD 中的 image:saveoptions）选择保存哪些属性。不过默认值通常已经包含你需要的信息。参见 rendering properties。",
+    "可查询的属性",
+    "有几个通用属性随时可以查询：\n\nint texture:xres\n\n贴图的 X 分辨率。\n\nint texture:yres\n\n贴图的 Y 分辨率。\n\nint texture:channels\n\n贴图中的通道数。\n\nvector texture:resolution\n\n贴图分辨率，以 vector (xres, yres, channels) 表示。\n\nfloat|vector2|vector|vector4 texture:mincolor\n\n贴图中存储的最小颜色值。如果最小值和最大值相同，说明该贴图是纯色。\n\nfloat|vector2|vector|vector4 texture:maxcolor\n\n贴图中存储的最大颜色值。如果最小值和最大值相同，说明该贴图是纯色。\n\nmatrix texture:worldtoview\n\n把世界空间点变换到生成该图像时所用相机空间的变换矩阵。\n\nmatrix texture:projection\n\n表示生成该图像所用相机投影矩阵的变换矩阵。\n\nmatrix texture:worldtondc\n\n把世界空间点变换到生成该图像所用相机的 NDC（Normalized Device Coordinates，归一化设备坐标）空间的变换矩阵。点以齐次坐标（homogeneous coordinates）生成。也就是说，要得到 0 到 1 范围内的值：\n\nmatrix ndc;\nif (teximport(map, \"texture:worldtoNDC\", ndc))\n{\n    vector P_ndc = pos * ndc;\n    // If the camera is a perspective camera,\n    // dehomogenize the point\n    if (getcomp(ndc, 2, 3) != 0)\n    {\n        P_ndc.x = P_ndc.x / P_ndc.z;\n        P_ndc.y = P_ndc.y / P_ndc.z;\n    }\n    // Finally, scale and offset XY\n    // from [-1,1] to [0,1]\n    P_ndc *= {.5, .5, 1};\n    P_ndc += {.5, .5, 0};\n}\n\nstring texture:tokens\n\n所有可查询属性名组成的、以空格分隔的列表。\n\nstring &values[] 版本还可以查询以下内容：\n\ntexture:channelnames\n\n所有 raster plane 通道名的列表。\n\ntexture:channelsize\n\n返回一个数组，给出每个图像通道中 float 的数量。\n\ntexture:channelstorage\n\n返回一个数组，用字符串给出每个通道的底层存储类型（例如 uint8 或 real16）。\n\ntexture:channelcolorspace\n\n每个通道对应色彩空间组成的数组。\n\ntexture:tokens\n\nteximport() 能理解的所有内置 token 列表。\n\nstring texture:device\n\n用于求值贴图的设备。可能的取值有：\n\n• native - 使用 Houdini 内置的贴图引擎求值\n• oiio - 使用 OpenImageIO 求值\n• ptex - 使用 Ptex 求值\n\nstring: texture:colorspace\n\n贴图库默认使用的色彩空间，即在没有提供 srccolorspace 关键字参数时使用。\n\nstring: texture:swrap\n\n某些贴图格式会存储元数据，给出贴图坐标默认的 wrap 模式。该键会查询元数据中 s 方向的 wrap 值（或空字符串）。\n\nstring: texture:twrap\n\n某些贴图格式会存储元数据，给出贴图坐标默认的 wrap 模式。该键会查询元数据中 t 方向的 wrap 值（或空字符串）。"
+   ],
+   "arguments_zh": [
+    "贴图的 X 分辨率。",
+    "贴图的 Y 分辨率。",
+    "贴图中的通道数。",
+    "贴图分辨率，以 vector (xres, yres, channels) 表示。",
+    "贴图中存储的最小颜色值。如果最小值和最大值相同，说明该贴图是纯色。",
+    "贴图中存储的最大颜色值。如果最小值和最大值相同，说明该贴图是纯色。",
+    "把世界空间点变换到生成该图像时所用相机空间的变换矩阵。",
+    "表示生成该图像所用相机投影矩阵的变换矩阵。",
+    "把世界空间点变换到生成该图像所用相机的 NDC（Normalized Device Coordinates，归一化设备坐标）空间的变换矩阵。点以齐次坐标（homogeneous coordinates）生成。也就是说，要得到 0 到 1 范围内的值：\n\nmatrix ndc;\nif (teximport(map, \"texture:worldtoNDC\", ndc))\n{\n    vector P_ndc = pos * ndc;\n    // If the camera is a perspective camera,\n    // dehomogenize the point\n    if (getcomp(ndc, 2, 3) != 0)\n    {\n        P_ndc.x = P_ndc.x / P_ndc.z;\n        P_ndc.y = P_ndc.y / P_ndc.z;\n    }\n    // Finally, scale and offset XY\n    // from [-1,1] to [0,1]\n    P_ndc *= {.5, .5, 1};\n    P_ndc += {.5, .5, 0};\n}",
+    "所有可查询属性名组成的、以空格分隔的列表。",
+    "用于求值贴图的设备。可能的取值有：\n\n• native - 使用 Houdini 内置的贴图引擎求值\n• oiio - 使用 OpenImageIO 求值\n• ptex - 使用 Ptex 求值",
+    "贴图库默认使用的色彩空间，即在没有提供 srccolorspace 关键字参数时使用。",
+    "某些贴图格式会存储元数据，给出贴图坐标默认的 wrap 模式。该键会查询元数据中 s 方向的 wrap 值（或空字符串）。",
+    "某些贴图格式会存储元数据，给出贴图坐标默认的 wrap 模式。该键会查询元数据中 t 方向的 wrap 值（或空字符串）。"
+   ],
+   "returns_zh": "",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "用 teximport 读取贴图的分辨率与通道名",
+     "note_zh": "Detail Wrangle 中查询贴图的 xres、yres、通道数，并用字符串数组版本取出所有通道名。",
+     "code": "// Detail Wrangle（Run Over: Detail）\n// 查询贴图的元数据：分辨率、通道数、通道名列表\nstring map = \"$HIP/maps/albedo.rat\";\nint xres = 0, yres = 0, chans = 0;\nint ok = teximport(map, \"texture:xres\", xres);      // 返回 0 表示查询失败\nteximport(map, \"texture:yres\", yres);\nteximport(map, \"texture:channels\", chans);\nstring channames[];\nteximport(map, \"texture:channelnames\", channames);  // 字符串数组版本的查询\nprintf(\"ok=%d  %d x %d, %d channels\\n\", ok, xres, yres, chans);"
+    }
+   ]
+  },
+  {
+   "id": "texprintf",
+   "summary_zh": "类似 sprintf，但会展开 UDIM 或 UVTILE 形式的贴图文件名。",
+   "description_zh": [
+    "像 sprintf 一样格式化字符串，但会扫描特殊的转换字符，执行 UDIM 或 UVTILE 风格的贴图文件名展开。",
+    "这通常比直接调用 sprintf() 高效得多。",
+    "特殊转换序列如下：",
+    "<UDIM>\n\nUDIM 坐标，按 1000 + int(u)+1 + int(v)*10 计算\n\n%(U)d\n\nUVTILE 风格的 u 坐标（int(u)+1）\n\n%(V)d\n\nUVTILE 风格的 v 坐标（int(v)+1）\n\n%(UVTILE)d\n\n展开为 u、v 两个坐标，形式为 u%d_v%d。",
+    "用于标识贴图的 d 转换说明符可以加上字段修饰符，例如 %(U)02d 或 %(V)04d。"
+   ],
+   "arguments_zh": [],
+   "returns_zh": "",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "用 texprintf 生成 UDIM 与 UVTILE 文件名",
+     "note_zh": "Detail Wrangle 中根据给定的 u、v 坐标展开 <UDIM> 和 %(UVTILE)d 两种文件名，并演示字段宽度修饰符。",
+     "code": "// Detail Wrangle（Run Over: Detail）\n// 为 u=1.3、v=0.2 的贴图坐标生成两种风格的文件名\nfloat u = 1.3;\nfloat v = 0.2;\nstring udim = texprintf(u, v, \"$HIP/maps/beauty.<UDIM>.exr\");\nstring uvtile = texprintf(u, v, \"$HIP/maps/beauty.%(UVTILE)d.exr\");\n// d 说明符可以加字段宽度，例如 %(U)04d、%(V)04d\nstring padded = texprintf(u, v, \"$HIP/maps/beauty.%(U)04d_%(V)04d.exr\");\nprintf(\"%s\\n%s\\n%s\\n\", udim, uvtile, padded);"
+    }
+   ]
+  }
+ ],
+ "count": 5
+}

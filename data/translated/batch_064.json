@@ -1,0 +1,222 @@
+{
+  "batch_id": "batch_064",
+  "functions": [
+    {
+      "id": "volumesamplep",
+      "summary_zh": "采样 volume primitive 的 vector4 值。",
+      "description_zh": [],
+      "arguments_zh": [
+        "当在节点（例如 wrangle SOP）的上下文中运行时，该参数可以是一个整数，表示要读取的输入几何体的编号（从 0 开始）。\n\n该参数也可以是一个字符串，指定要读取的几何体文件（例如 .bgeo）。在 Houdini 内部运行时，还可以是 op:/path/to/sop 形式的引用。"
+      ],
+      "returns_zh": "volume primitive 在给定位置上的采样值。体素之间的值会做三线性插值。\n\n对于标量 volume 和 vdb，如果 volumename 为 Cd，函数会尝试求值 Cd.x、Cd.y、Cd.z 和 Cd.w，并返回拼接后的值。（也可以使用 rgba 作为扩展）\n\n如果 primnum 或 inputnum 超出范围、几何体无效，或者给定的 primitive 不是 vdb 或 volume primitive，则返回 0。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "按体积名采样 vector4 体积",
+          "code": "// Detail Wrangle（Run Over: Detail）：输入 0 是带 Cd 体积的几何体\nvector pos = set(0.25, 0.5, 0.25);   // 采样位置，单位为体积的世界空间单位\n// 按体积名采样，Cd 会依次取 Cd.x/Cd.y/Cd.z/Cd.w 拼成 vector4\nvector4 c = volumesamplep(0, \"Cd\", pos);\nprintf(\"Cd = %g, %g, %g, %g\\n\", c.x, c.y, c.z, c.w);\n// 也可以改用 primnum 指定体积，例如对第 0 个 primitive 采样\nvector4 c0 = volumesamplep(0, 0, pos);\nprintf(\"prim 0 的 w 分量 = %g\\n\", c0.w);",
+          "note_zh": "在 Detail Wrangle 中分别用体积名和 primnum 两种签名采样 Cd 体积，并打印四个分量。"
+        }
+      ]
+    },
+    {
+      "id": "volumesampleu",
+      "summary_zh": "采样 volume primitive 的 vector2 值。",
+      "description_zh": [],
+      "arguments_zh": [
+        "当在节点（例如 wrangle SOP）的上下文中运行时，该参数可以是一个整数，表示要读取的输入几何体的编号（从 0 开始）。\n\n该参数也可以是一个字符串，指定要读取的几何体文件（例如 .bgeo）。在 Houdini 内部运行时，还可以是 op:/path/to/sop 形式的引用。"
+      ],
+      "returns_zh": "volume primitive 在给定位置上的采样值。体素之间的值会做三线性插值。\n\n对于标量 volume 和 vdb，如果 volumename 为 Cd，函数会尝试求值 Cd.x 和 Cd.y，并返回拼接后的值。（rg 和 uv 也可以作为扩展）\n\n如果 primnum 或 inputnum 超出范围、几何体无效，或者给定的 primitive 不是 vdb 或 volume primitive，则返回 0。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "采样二维（uv）体积",
+          "code": "// Detail Wrangle（Run Over: Detail）：输入 0 带有 uv 这样的 vector2 体积\nvector pos = set(0.3, 0.4, 0.5);\n// uv 体积的 u/v 分量会被拼成 vector2 返回\nvector2 uv = volumesampleu(0, \"uv\", pos);\nprintf(\"u = %g, v = %g\\n\", uv.x, uv.y);\n// 用 primnum 签名采样同一份体积，并手动求长度\nvector2 uv0 = volumesampleu(0, 0, pos);\nprintf(\"长度 = %g\\n\", sqrt(uv0.x * uv0.x + uv0.y * uv0.y));",
+          "note_zh": "对比按体积名和按 primnum 两种签名采样 uv 体积，并计算 vector2 结果的长度。"
+        }
+      ]
+    },
+    {
+      "id": "volumesamplev",
+      "summary_zh": "采样 volume primitive 的 vector 值。",
+      "description_zh": [],
+      "arguments_zh": [
+        "当在节点（例如 wrangle SOP）的上下文中运行时，该参数可以是一个整数，表示要读取的输入几何体的编号（从 0 开始）。\n\n该参数也可以是一个字符串，指定要读取的几何体文件（例如 .bgeo）。在 Houdini 内部运行时，还可以是 op:/path/to/sop 形式的引用。"
+      ],
+      "returns_zh": "volume primitive 在给定位置上的采样值。体素之间的值会做三线性插值。\n\n对于标量 volume 和 vdb，如果 volumename 为 Cd，函数会尝试求值 Cd.x、Cd.y 和 Cd.z，并返回拼接后的值。（rgb 和 uv 也可以作为扩展）\n\n如果 primnum 或 inputnum 超出范围、几何体无效，或者给定的 primitive 不是 vdb 或 volume primitive，则返回 0。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "用点位置采样速度体积",
+          "code": "// Point Wrangle（Run Over: Points）：输入 0 是带 vector 体积的几何体\n// 每个点在自己的位置上采样名为 vel 的速度体积\nvector vel = volumesamplev(0, \"vel\", v@P);\nv@v = vel;   // 采样结果写成速度属性，便于可视化\n// primnum 签名适合在 Detail Wrangle 里对指定体积采样\nvector center = volumesamplev(0, 0, set(0, 0, 0));\nprintf(\"原点处速度 = (%g, %g, %g)\\n\", center.x, center.y, center.z);",
+          "note_zh": "在 Point Wrangle 中逐点采样 vel 体积并写入 v 属性，再演示 primnum 签名。"
+        }
+      ]
+    },
+    {
+      "id": "volumesmoothsample",
+      "summary_zh": "以平滑插值采样 volume primitive 的标量值。",
+      "description_zh": [
+        "volumesmoothsample 对一维和二维数据做平滑插值的示例。图中显示的法线由 grad 参数计算得到。"
+      ],
+      "arguments_zh": [
+        "当在节点（例如 wrangle SOP）的上下文中运行时，该参数可以是一个整数，表示要读取的输入几何体的编号（从 0 开始）。\n\n该参数也可以是一个字符串，指定要读取的几何体文件（例如 .bgeo）。在 Houdini 内部运行时，还可以是 op:/path/to/sop 形式的引用。"
+      ],
+      "returns_zh": "volume primitive 在给定位置上的采样值。体素之间的值使用平滑插值求值。\n\ngrad 和 hess 参数会返回该采样函数的梯度或 Hessian，可与数值一并计算。\n\n如果 primnum 或 inputnum 超出范围、几何体无效，或者给定的 primitive 不是 volume 或 vdb primitive，则返回 0。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "平滑采样标量体积并取得梯度",
+          "code": "// Detail Wrangle（Run Over: Detail）：输入 0 是标量体积（例如 density）\nvector pos = set(0.1, 0.6, 0.3);\nvector grad;    // 输出：采样位置的梯度\nmatrix3 hess;   // 输出：采样位置的 Hessian\n// 一次调用同时得到数值、梯度和 Hessian\nfloat d = volumesmoothsample(0, 0, pos, grad, hess);\nprintf(\"density = %g, 梯度 = (%g, %g, %g)\\n\", d, grad.x, grad.y, grad.z);\n// 梯度长度可用来估计该处密度变化的剧烈程度\nprintf(\"|grad| = %g\\n\", length(grad));",
+          "note_zh": "在 Detail Wrangle 中平滑采样 density 体积，同时用 grad 和 hess 取得梯度与二阶导信息。"
+        }
+      ]
+    },
+    {
+      "id": "volumesmoothsamplev",
+      "summary_zh": "以平滑插值采样 volume primitive 的 vector 值。",
+      "description_zh": [],
+      "arguments_zh": [
+        "当在节点（例如 wrangle SOP）的上下文中运行时，该参数可以是一个整数，表示要读取的输入几何体的编号（从 0 开始）。\n\n该参数也可以是一个字符串，指定要读取的几何体文件（例如 .bgeo）。在 Houdini 内部运行时，还可以是 op:/path/to/sop 形式的引用。"
+      ],
+      "returns_zh": "volume primitive 在给定位置上的采样值。体素之间的值使用平滑插值求值。\n\ngrad 是一个矩阵，其第 i 列是 volume 第 i 个分量的梯度。\n\n矩阵 hessX、hessY、hessZ 分别是 x、y、z 分量的二阶导数。\n\n如果 primnum 或 inputnum 超出范围、几何体无效，或者给定的 primitive 不是 volume 或 vdb primitive，则返回 0。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "平滑采样 vector 体积并取其梯度矩阵",
+          "code": "// Point Wrangle（Run Over: Points）：输入 0 是带 vector 体积的几何体\nmatrix3 grad;   // 输出：第 i 列是该体积第 i 个分量的梯度\n// 在点的位置上平滑采样名为 vel 的 vector 体积\nvector val = volumesmoothsamplev(0, \"vel\", v@P, grad);\nv@vel = val;   // 采样结果写回点属性\n// grad 乘以基向量即可取出对应分量的梯度方向\nvector gx = grad * set(1, 0, 0);\nprintf(\"x 分量梯度 = (%g, %g, %g)\\n\", gx.x, gx.y, gx.z);",
+          "note_zh": "逐点平滑采样 vel 体积并保存梯度矩阵，再用矩阵乘基向量取出 x 分量的梯度。"
+        }
+      ]
+    },
+    {
+      "id": "volumetransform",
+      "summary_zh": "返回与 volume 相关的各坐标空间之间的变换矩阵。",
+      "description_zh": [
+        "对于给定的 volume，此函数返回从 src 空间到 trg 空间的变换矩阵。两个空间都必须是 \"texture\"、\"local\"、\"voxel\"、\"index\" 或 \"world\" 之一。",
+        "此函数与 primintrinsic(geo, \"transform\", primnum) 非常相似，后者返回从参考空间到世界空间的变换。不过，volumetransform 能更精确地控制变换的源空间和目标空间。",
+        "空间",
+        "下面展示了各种空间的可视化图示。为便于说明，仅以二维 volume 为例。\n\n• \"texture\" — 单位立方体 [0,1]³。\n• \"local\" — 参考立方体 [-1,1]³。\n• \"voxel\" — 体素空间 [0,xres]×[0,yres]×[0,zres]，体素中心位于半整数坐标上。\n• \"index\" — 索引空间 [-0.5,xres-0.5]×[-0.5,yres-0.5]×[-0.5,zres-0.5]，体素中心位于整数坐标上。\n• \"world\" — 世界空间。",
+        "参数\n\n<geometry>\n\n当在节点（例如 wrangle SOP）的上下文中运行时，该参数可以是一个整数，表示要读取的输入几何体的编号（从 0 开始）。\n\n该参数也可以是一个字符串，指定要读取的几何体文件（例如 .bgeo）。在 Houdini 内部运行时，还可以是 op:/path/to/sop 形式的引用。\n\nprimnum\n\nvolume primitive 的索引。\n\nvolumename\n\nvolume primitive 的名称。\n\nsrc\n\n要变换的源坐标空间。必须是以下之一：\"texture\"、\"local\"、\"voxel\"、\"index\" 或 \"world\"。\n\ntrg\n\n要变换到的目标坐标空间。必须是以下之一：\"texture\"、\"local\"、\"voxel\"、\"index\" 或 \"world\"。\n\n返回值\n\n给定 volume 在 src 与 trg 空间之间的变换矩阵。\n\n如果 primnum 或 inputnum 超出范围、几何体无效、给定的 primitive 不是 volume primitive，或者源空间或目标空间无效，则返回 0。",
+        "与 intrinsic transform 的关系",
+        "primitive intrinsic 的 \"transform\" 在 volume 和 VDB 上的行为不同。\n\n对于 volume，该 intrinsic 返回从 \"local\" 到 \"world\" 的 3×3 矩阵，其中缺少按 volume 位置进行的平移。\n\nmatrix3 A = primintrinsic(geo, \"transform\", vol);\nmatrix B = volumetransform(geo, vol, \"local\", \"world\");\n\nmatrix3(B) == A;",
+        "对于 VDB，该 intrinsic 返回从 \"index\" 到 \"world\" 的 4×4 矩阵。\n\nmatrix A = primintrinsic(geo, \"transform\", vdb);\nmatrix B = volumetransform(geo, vdb, \"index\", \"world\");\n\nB == A;"
+      ],
+      "arguments_zh": [
+        "当在节点（例如 wrangle SOP）的上下文中运行时，该参数可以是一个整数，表示要读取的输入几何体的编号（从 0 开始）。\n\n该参数也可以是一个字符串，指定要读取的几何体文件（例如 .bgeo）。在 Houdini 内部运行时，还可以是 op:/path/to/sop 形式的引用。",
+        "volume primitive 的索引。",
+        "volume primitive 的名称。",
+        "要变换的源坐标空间。必须是以下之一：\"texture\"、\"local\"、\"voxel\"、\"index\" 或 \"world\"。",
+        "要变换到的目标坐标空间。必须是以下之一：\"texture\"、\"local\"、\"voxel\"、\"index\" 或 \"world\"。"
+      ],
+      "returns_zh": "给定 volume 在 src 与 trg 空间之间的变换矩阵。\n\n如果 primnum 或 inputnum 超出范围、几何体无效、给定的 primitive 不是 volume primitive，或者源空间或目标空间无效，则返回 0。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "在 texture 与 world 空间之间变换采样点",
+          "code": "// Detail Wrangle（Run Over: Detail）：输入 0 含一个 volume primitive\nint vol = 0;   // 第 0 个 primitive，可用 volumetypeid 先确认类型\n// 取得 texture 空间（单位立方体 [0,1]³）到 world 空间的矩阵\nmatrix xform = volumetransform(0, vol, \"texture\", \"world\");\n// texture 空间中的点乘矩阵即得到世界坐标\nvector pworld = set(0.5, 0.5, 0.5) * xform;\nprintf(\"世界坐标 = (%g, %g, %g)\\n\", pworld.x, pworld.y, pworld.z);\n// 交换 src/trg 即可得到反向变换\nmatrix inv = volumetransform(0, vol, \"world\", \"texture\");",
+          "note_zh": "取 texture 到 world 的变换矩阵，把单位立方体中心变换到世界空间，再构造反向矩阵。"
+        }
+      ]
+    },
+    {
+      "id": "volumetypeid",
+      "summary_zh": "获取 volume 或 VDB primitive 中数据的 typeid。",
+      "description_zh": [],
+      "arguments_zh": [
+        "当在节点（例如 wrangle SOP）的上下文中运行时，该参数可以是一个整数，表示要读取的输入几何体的编号（从 0 开始）。\n\n该参数也可以是一个字符串，指定要读取的几何体文件（例如 .bgeo）。在 Houdini 内部运行时，还可以是 op:/path/to/sop 形式的引用。"
+      ],
+      "returns_zh": "volume 或 VDB 中存储数据的整数 typeid。它与对同类型值调用 VEX 的 typeid() 函数所得结果一致。\n\n如果不是 volume 或 VDB，或者不是 VEX 兼容的类型，则返回 -1。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "判断体积里存的数据类型",
+          "code": "// Detail Wrangle（Run Over: Detail）：输入 0 带 volume 或 VDB primitive\nint tid = volumetypeid(0, 0);   // 第 0 个 primitive 的数据类型 id\nif (tid == -1) {\n    printf(\"prim 0 不是 VEX 兼容的 volume 或 VDB\\n\");\n} else {\n    printf(\"prim 0 的 typeid = %d\\n\", tid);\n}\n// 类型相同的体积会得到相同的 typeid，可用于配对\nint tid2 = volumetypeid(0, 1);\nif (tid2 == tid) printf(\"两个体积的类型一致\\n\");",
+          "note_zh": "读取第 0 个 primitive 的 typeid：返回 -1 说明它不是 VEX 兼容的 volume 或 VDB，否则可用它与另一个体积的 typeid 比较来配对同类数据。"
+        }
+      ]
+    },
+    {
+      "id": "volumevoxeldiameter",
+      "summary_zh": "计算体素的近似直径。",
+      "description_zh": [],
+      "arguments_zh": [
+        "当在节点（例如 wrangle SOP）的上下文中运行时，该参数可以是一个整数，表示要读取的输入几何体的编号（从 0 开始）。\n\n该参数也可以是一个字符串，指定要读取的几何体文件（例如 .bgeo）。在 Houdini 内部运行时，还可以是 op:/path/to/sop 形式的引用。"
+      ],
+      "returns_zh": "给定 primitive 中体素的直径。要得到体素一条边的长度，请除以 sqrt(3)。\n\n如果 primnum 或 inputnum 超出范围、几何体无效，或者给定的 primitive 不是 vector volume primitive，则返回 0。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "用体素直径推算光线步长",
+          "code": "// Detail Wrangle（Run Over: Detail）：输入 0 含一个 volume primitive\n// 体素直径是体素对角线的长度\nfloat diag = volumevoxeldiameter(0, 0);\nfloat side = diag / sqrt(3.0);   // 换算成单条边长\nprintf(\"体素直径 = %g, 边长 = %g\\n\", diag, side);\n// Ray March 时用边长的一半作为步长可以避免跳过细节\nfloat step = side * 0.5;\nprintf(\"建议步长 = %g\\n\", step);",
+          "note_zh": "读取体素直径并换算成边长，用边长的一半作为体积光线步进的建议步长。"
+        }
+      ]
+    },
+    {
+      "id": "weightarrayblend",
+      "summary_zh": "把已有的名称/权重数组与另一个数组或具名条目混合。",
+      "description_zh": [
+        "新加入的具名条目被假定权重为 1.0。"
+      ],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "把一个具名条目混合进权重表",
+          "code": "// Detail Wrangle（Run Over: Detail）：构造并混合权重表\nstring names[] = {\"boneA\"};   // 现有条目\nfloat weights[] = {1.0};      // 现有权重，总和为 1\n// 新条目 boneB 被假定权重为 1.0，按 0.25 的比例混入\nweightarrayblend(names, weights, \"boneB\", 0.25);\n// 混合后两个条目都有权重，且总和仍为 1\nfor (int i = 0; i < len(names); i++)\n    printf(\"%s = %g\\n\", names[i], weights[i]);",
+          "note_zh": "从只含 boneA 的权重表出发，按 0.25 的混合比例加入假定权重为 1.0 的 boneB，并打印结果。"
+        }
+      ]
+    },
+    {
+      "id": "weightarrayfromname",
+      "summary_zh": "用一个具名条目初始化索引数组与权重数组对。",
+      "description_zh": [
+        "该条目的权重初始化为 1.0。"
+      ],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "从单个名字建立权重表",
+          "code": "// Detail Wrangle（Run Over: Detail）：用单个名字初始化权重表\nstring names[];    // 输出：名称数组\nfloat weights[];   // 输出：对应的权重数组\n// 只给一个名字时，权重被初始化为 1.0\nweightarrayfromname(names, weights, \"boneA\");\nprintf(\"条目数 = %d, %s = %g\\n\", len(names), names[0], weights[0]);\n// 之后可以继续用 weightarrayblend 追加更多名字\nweightarrayblend(names, weights, \"boneB\", 0.5);",
+          "note_zh": "用 weightarrayfromname 建立只有 boneA（权重 1.0）的权重表，再用 weightarrayblend 追加 boneB。"
+        }
+      ]
+    },
+    {
+      "id": "weightarraynormalize",
+      "summary_zh": "归一化浮点数组，使其总和为 1.0。",
+      "description_zh": [
+        "如果输入数组的总和为 0.0，仍然会做归一化，并把所有权重都设为相同的值：1.0 除以数值个数。"
+      ],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "把任意权重缩放到总和为 1",
+          "code": "// Detail Wrangle（Run Over: Detail）：归一化一组权重\nfloat weights[] = {2.0, 3.0, 5.0};\n// 归一化后三项分别是 0.2、0.3、0.5\nweightarraynormalize(weights);\nfloat total = 0;\nfor (int i = 0; i < len(weights); i++)\n    total += weights[i];\nprintf(\"总和 = %g\\n\", total);",
+          "note_zh": "把 {2, 3, 5} 归一化成总和为 1 的权重数组，并求和验证结果。"
+        }
+      ]
+    },
+    {
+      "id": "weightarraythreshold",
+      "summary_zh": "从名称/权重数组对中丢弃低于阈值的权重。",
+      "description_zh": [],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "剔除过小的权重条目",
+          "code": "// Detail Wrangle（Run Over: Detail）：丢弃过小的权重\nstring names[] = {\"boneA\", \"boneB\", \"boneC\"};\nfloat weights[] = {0.6, 0.05, 0.35};\n// 低于 0.1 的条目会从名称数组和权重数组里一起删掉\nweightarraythreshold(names, weights, 0.1);\nfor (int i = 0; i < len(names); i++)\n    printf(\"%s = %g\\n\", names[i], weights[i]);\n// 剔除后权重可能不再归一化，需要时再归一化一次\nweightarraynormalize(weights);",
+          "note_zh": "从三项权重中删掉低于 0.1 的 boneB，打印剩余条目后重新归一化权重。"
+        }
+      ]
+    }
+  ]
+}

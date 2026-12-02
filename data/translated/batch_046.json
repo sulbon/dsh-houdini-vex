@@ -1,0 +1,172 @@
+{
+  "batch_id": "batch_046",
+  "functions": [
+    {
+      "id": "usd_blockattrib",
+      "summary_zh": "block 指定的 attribute。",
+      "description_zh": [
+        "此函数会 block 该 attribute，即删除所有 time sample，并把 block 设为默认值。"
+      ],
+      "arguments_zh": [
+        "要写入的 stage 的 handle。目前唯一有效的值是 0，表示当前节点中的 stage。（此参数将来可能用于写入其他 stage。）",
+        "primitive 的路径。",
+        "attribute 名称。"
+      ],
+      "returns_zh": "成功时返回 stagehandle 的值，失败时返回 -1。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "block primitive 上的 displayColor attribute",
+          "code": "// LOP Wrangle（Run Over: Detail），在 LOP 节点中运行\n// stagehandle 为 0 表示当前节点正在处理的 stage\nstring primpath = \"/World/geo\";\n// 删除 primvars:displayColor 的所有 time sample，并写入 block\nint ok = usd_blockattrib(0, primpath, \"primvars:displayColor\");\nif (ok < 0)\n    printf(\"block attribute failed on %s\\n\", primpath);\nelse\n    printf(\"blocked primvars:displayColor on %s\\n\", primpath);",
+          "note_zh": "对 /World/geo 的 displayColor attribute 调用 usd_blockattrib，用返回值判断是否成功；block 之后该 attribute 不再带有动画 time sample。"
+        }
+      ]
+    },
+    {
+      "id": "usd_blockprimvar",
+      "summary_zh": "block 指定的 primvar。",
+      "description_zh": [
+        "此函数会 block 该 primvar，即删除所有 time sample，并把 block 设为默认值。",
+        "注意，如果 primvar 是 indexed 的，可能还需要用 usd_blockprimvarindices 一并 block 它的 indices。"
+      ],
+      "arguments_zh": [
+        "要写入的 stage 的 handle。目前唯一有效的值是 0，表示当前节点中的 stage。（此参数将来可能用于写入其他 stage。）",
+        "primitive 的路径。",
+        "Primvar 名称（不带 namespace）。"
+      ],
+      "returns_zh": "成功时返回 stagehandle 的值，失败时返回 -1。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "block primvar 及其 indices",
+          "code": "// LOP Wrangle（Run Over: Detail）\nstring primpath = \"/World/geo\";\n// 先 block displayColor 这个 primvar 本身\nint ok = usd_blockprimvar(0, primpath, \"displayColor\");\n// indexed primvar 还要单独 block indices，否则索引仍会生效\nint ok2 = usd_blockprimvarindices(0, primpath, \"displayColor\");\nprintf(\"primvar=%d indices=%d\\n\", ok, ok2);",
+          "note_zh": "对 /World/geo 的 displayColor primvar 调用 usd_blockprimvar，并示范 indexed primvar 需要额外 block indices；两个调用都返回 -1 表示失败。"
+        }
+      ]
+    },
+    {
+      "id": "usd_blockprimvarindices",
+      "summary_zh": "block 指定 primvar 的 indices。",
+      "description_zh": [
+        "此函数会 block 该 primvar 的 indices，即删除所有 time sample，并把 block 设为默认值；这样会把 indexed primvar 变成 non-indexed primvar。",
+        "注意，可能还需要用 usd_blockprimvar 一并 block primvar 本身。"
+      ],
+      "arguments_zh": [
+        "要写入的 stage 的 handle。目前唯一有效的值是 0，表示当前节点中的 stage。（此参数将来可能用于写入其他 stage。）",
+        "primitive 的路径。",
+        "Primvar 名称（不带 namespace）。"
+      ],
+      "returns_zh": "成功时返回 stagehandle 的值，失败时返回 -1。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "去掉 primvar 的索引",
+          "code": "// LOP Wrangle（Run Over: Detail）\nstring primpath = \"/World/geo\";\n// block displayColor 的 indices，让它变成 non-indexed primvar\nint ok = usd_blockprimvarindices(0, primpath, \"displayColor\");\n// 如果连 primvar 本身也要移除，再调用 usd_blockprimvar\nif (ok < 0)\n    printf(\"block primvar indices failed on %s\\n\", primpath);\nelse\n    printf(\"displayColor is no longer indexed on %s\\n\", primpath);",
+          "note_zh": "对 /World/geo 的 displayColor 调用 usd_blockprimvarindices，删除其索引 time sample，使这个 indexed primvar 退化为 non-indexed。"
+        }
+      ]
+    },
+    {
+      "id": "usd_blockrelationship",
+      "summary_zh": "block primitive 的 relationship。",
+      "description_zh": [
+        "此函数会 block 该 primitive 的 relationship，即清除该 relationship 上的所有 target。"
+      ],
+      "arguments_zh": [
+        "要写入的 stage 的 handle。目前唯一有效的值是 0，表示当前节点中的 stage。（此参数将来可能用于写入其他 stage。）",
+        "primitive 的路径。",
+        "relationship 名称。"
+      ],
+      "returns_zh": "成功时返回 stagehandle 的值，失败时返回 -1。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "清除 material:binding 的 target",
+          "code": "// LOP Wrangle（Run Over: Detail）\nstring primpath = \"/World/geo\";\n// 清空 material:binding relationship 上已有的 target\nint ok = usd_blockrelationship(0, primpath, \"material:binding\");\nif (ok < 0)\n    printf(\"block relationship failed on %s\\n\", primpath);\nelse\n    printf(\"cleared material:binding on %s\\n\", primpath);",
+          "note_zh": "用 usd_blockrelationship 清掉 /World/geo 上 material:binding 的 target，相当于取消该 primitive 当前的 material 绑定。"
+        }
+      ]
+    },
+    {
+      "id": "usd_boundmaterialpath",
+      "summary_zh": "返回绑定到指定 primitive 的 material 路径。",
+      "description_zh": [
+        "此函数返回指定 primitive 的 material 路径。如果没有绑定 material，可能返回空字符串。"
+      ],
+      "arguments_zh": [
+        "在节点（例如 wrangle LOP）的上下文中运行时，此参数可以是一个整数，表示要读取的输入编号（从 0 开始）。整数等价于引用特定输入的字符串形式，例如 “opinput:0”。\n\n也可以用此参数引用一个 USD 文件（例如 “/path/to/file.usd”），或用 op: 前缀引用另一个 LOP 节点 cooked 出的 stage（例如 “op:/stage/lop_node”）。",
+        "primitive 的路径。"
+      ],
+      "returns_zh": "给定 primitive 上绑定的 material。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "查询 primitive 绑定的 material",
+          "code": "// LOP Wrangle（Run Over: Detail），在 LOP 节点中运行\nstring primpath = \"/World/geo\";\n// 读取该 primitive 上绑定的 material 路径，0 表示当前 stage\nstring matpath = usd_boundmaterialpath(0, primpath);\nif (matpath == \"\")\n    printf(\"%s has no bound material\\n\", primpath);\nelse\n    printf(\"%s -> %s\\n\", primpath, matpath);",
+          "note_zh": "用 usd_boundmaterialpath 读取 /World/geo 绑定的 material 路径，返回空字符串时说明该 primitive 还没有绑定 material。"
+        }
+      ]
+    },
+    {
+      "id": "usd_childnames",
+      "summary_zh": "返回 primitive 子节点的名称。",
+      "description_zh": [
+        "此函数返回直接 author 在给定 parent primitive 命名空间下的子节点名称。"
+      ],
+      "arguments_zh": [
+        "在节点（例如 wrangle LOP）的上下文中运行时，此参数可以是一个整数，表示要读取的输入编号（从 0 开始）。整数等价于引用特定输入的字符串形式，例如 “opinput:0”。\n\n也可以用此参数引用一个 USD 文件（例如 “/path/to/file.usd”），或用 op: 前缀引用另一个 LOP 节点 cooked 出的 stage（例如 “op:/stage/lop_node”）。",
+        "primitive 的路径。"
+      ],
+      "returns_zh": "给定 primitive 的子节点名称。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "列出 /World 下的子 primitive",
+          "code": "// LOP Wrangle（Run Over: Detail）\nstring primpath = \"/World\";\n// 取 /World 下直接 author 的子 primitive 名称\nstring names[] = usd_childnames(0, primpath);\n// 逐个打印；拼绝对路径时用 usd_makevalidprimpath 更安全\nforeach (string n; names)\n{\n    printf(\"child: %s\\n\", n);\n}",
+          "note_zh": "调用 usd_childnames 取 /World 的直接子 primitive 名称数组，再用 foreach 逐个输出，便于批量处理场景层级中的对象。"
+        }
+      ]
+    },
+    {
+      "id": "usd_clearmetadata",
+      "summary_zh": "清除 metadata 的值。",
+      "description_zh": [
+        "此函数清除指定 metadata 的值。"
+      ],
+      "arguments_zh": [
+        "要写入的 stage 的 handle。目前唯一有效的值是 0，表示当前节点中的 stage。（此参数将来可能用于写入其他 stage。）",
+        "对象的路径，即 primitive、attribute 或 relationship。",
+        "metadata 名称。\n\n名称可以带 namespace，用于访问（可能嵌套的）VtDictionary 中的值，例如 custom data 字典，如 “customData:name” 或 “customData:name:subname”。对于不带 namespace 的名称，对象的 schema 需要声明对应的 metadata 才能访问，例如 “active” 或 “documentation”。"
+      ],
+      "returns_zh": "成功时返回 stagehandle 的值，失败时返回 -1。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "清除 primitive 的 documentation 与自定义数据",
+          "code": "// LOP Wrangle（Run Over: Detail）\nstring primpath = \"/World/geo\";\n// 清除 schema 声明的 metadata\nint ok = usd_clearmetadata(0, primpath, \"documentation\");\n// 带 namespace 的名称可清除 custom data 字典里的项\nint ok2 = usd_clearmetadata(0, primpath, \"customData:name\");\nprintf(\"documentation=%d customData:name=%d\\n\", ok, ok2);",
+          "note_zh": "用 usd_clearmetadata 分别清除 /World/geo 上的 documentation 和 customData:name；带 namespace 的写法可深入 VtDictionary 内部取值。"
+        }
+      ]
+    },
+    {
+      "id": "usd_cleartransformorder",
+      "summary_zh": "清除 primitive 的 transform order。",
+      "description_zh": [
+        "此函数清除 primitive 的 transform order。Transform order 是一系列 transform 操作，其完整名称以 string 数组的形式存储在 xformOpOrder attribute 中，因此该函数会清除这个 attribute。"
+      ],
+      "arguments_zh": [
+        "要写入的 stage 的 handle。目前唯一有效的值是 0，表示当前节点中的 stage。（此参数将来可能用于写入其他 stage。）",
+        "primitive 的路径。"
+      ],
+      "returns_zh": "成功时返回 stagehandle 的值，失败时返回 -1。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "清空 xformOpOrder",
+          "code": "// LOP Wrangle（Run Over: Detail）\nstring primpath = \"/World/geo\";\n// 清除 xformOpOrder，相当于移除该 primitive 的所有 transform 操作\nint ok = usd_cleartransformorder(0, primpath);\nif (ok < 0)\n    printf(\"clear transform order failed on %s\\n\", primpath);\nelse\n    printf(\"transform order cleared on %s\\n\", primpath);",
+          "note_zh": "调用 usd_cleartransformorder 清空 /World/geo 的 xformOpOrder attribute，让该 primitive 不再带有任何 transform 操作。"
+        }
+      ]
+    }
+  ]
+}

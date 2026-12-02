@@ -1,0 +1,293 @@
+{
+  "batch_id": "batch_001",
+  "functions": [
+    {
+      "id": "append",
+      "summary_zh": "向数组或字符串末尾添加一项。",
+      "description_zh": [
+        "提示：可以直接用 array[n] = x 给数组中的单个元素赋值。"
+      ],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "追加单个值、整个数组和字符串",
+          "code": "// 上下文：detail wrangle（Run Over: Detail）\nstring items[] = {};               // 空数组\nappend(items, \"geo\");              // 追加单个字符串\nappend(items, \"sim\");\n\nstring more[] = {\"fx\", \"cfx\"};\nappend(items, more);               // 追加整个数组\nprintf(\"items=%s\\n\", items);       // {geo, sim, fx, cfx}\n\nstring s = \"Houdini\";\nappend(s, \" VEX\");                 // 字符串版：在末尾拼接\nprintf(\"s=%s\\n\", s);\n",
+          "note_zh": "演示 append 的三种用法：向数组追加单个值、追加整个数组，以及向字符串末尾拼接文本。"
+        }
+      ]
+    },
+    {
+      "id": "argsort",
+      "summary_zh": "返回数组排序后各元素对应的原始下标数组。",
+      "description_zh": [
+        "• argsort 和 sort 都使用稳定排序。\n• 可以用 reverse 反转排序顺序。"
+      ],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [
+        ""
+      ],
+      "generated_examples": []
+    },
+    {
+      "id": "array",
+      "summary_zh": "由参数高效地构造一个数组。",
+      "description_zh": [
+        "应当用函数式转换确保数组成员的类型正确：",
+        "vector v[] = vector[](array( 1, {1,2,3}, 3, s, t, Cl, P, N));\nfloat  f[] = float[](array(1, 2, s, t, length(P-L), length(N)));"
+      ],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "用 array() 构造 vector 和 float 数组",
+          "code": "// 上下文：detail wrangle（Run Over: Detail）\nfloat s = 0.5;\nvector P = {1, 2, 3};\n\n// array() 接受任意类型参数，再用函数式转换统一成员类型\nvector v[] = vector[](array(1, {1, 2, 3}, 3, P));\nfloat f[] = float[](array(1, 2, s, length(P), len(v)));\n\nprintf(\"len(v)=%d len(f)=%d\\n\", len(v), len(f));\nprintf(\"v[0].x=%g v[1].y=%g\\n\", v[0].x, v[1].y);\nprintf(\"f[2]=%g f[4]=%g\\n\", f[2], f[4]);\n",
+          "note_zh": "演示用 array() 收集不同类型的参数，再用函数式转换得到 vector 数组和 float 数组。"
+        }
+      ]
+    },
+    {
+      "id": "findlowerbound",
+      "summary_zh": "在数组中查找比目标值小的最大项。",
+      "description_zh": [],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "查找比目标值小的最大项",
+          "code": "// 上下文：detail wrangle（Run Over: Detail）\nint nums[] = {10, 30, 20, 50};      // 数组无需有序\nint t = 35;\nint i = findlowerbound(nums, t);    // 比 35 小的最大项是 30，位于下标 1\nprintf(\"i=%d value=%d\\n\", i, nums[i]);\n\n// 从下标 2 开始搜索：该范围内没有比 35 更小的项，返回负数\nint j = findlowerbound(nums, t, 2);\nprintf(\"j=%d\\n\", j);\n",
+          "note_zh": "在无需排序的数组中查找比目标值小的最大项，并用 start 参数限定搜索起点。"
+        }
+      ]
+    },
+    {
+      "id": "findlowerboundsorted",
+      "summary_zh": "在有序数组中查找比目标值小的最大项。",
+      "description_zh": [],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "在升序数组中查找下界",
+          "code": "// 上下文：detail wrangle（Run Over: Detail）\nfloat keys[] = {0.5, 1.5, 2.5, 3.5};      // 必须升序\nfloat t = 2.0;\nint i = findlowerboundsorted(keys, t);\nprintf(\"i=%d value=%f\\n\", i, keys[i]);    // 1 和 1.500000\n\n// 从下标 2 开始：之后的项都大于 2.0，返回负数\nint j = findlowerboundsorted(keys, t, 2);\nprintf(\"j=%d\\n\", j);\n",
+          "note_zh": "在升序数组中查找比目标值小的最大项；若指定范围内所有项都更大则返回负数。"
+        }
+      ]
+    },
+    {
+      "id": "findsorted",
+      "summary_zh": "在有序数组中查找某一项。",
+      "description_zh": [],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "在升序数组中二分查找",
+          "code": "// 上下文：detail wrangle（Run Over: Detail）\nstring names[] = {\"Ann\", \"Bob\", \"Cid\", \"Dan\"};  // 必须升序\nint i = findsorted(names, \"Cid\");\nprintf(\"i=%d name=%s\\n\", i, names[i]);          // 2 和 Cid\n\nint j = findsorted(names, \"Zoe\");                // 未找到时返回负数\nprintf(\"j=%d\\n\", j);\n",
+          "note_zh": "对升序数组做二分查找，返回目标值首次出现的下标，未找到时返回负数。"
+        }
+      ]
+    },
+    {
+      "id": "foreach",
+      "summary_zh": "遍历数组中的元素，可选同时获取下标。",
+      "description_zh": [
+        "数组长度在第一次迭代前就已确定，因此如果在 foreach 过程中修改数组，迭代次数不会随之改变。",
+        "简单形式",
+        "foreach ([element_type] value; array) {\n\n}\n\n该形式遍历 ‹array› 的成员：每次迭代把当前成员拷贝给 ‹value›，然后执行循环体。例如：\n\nint an_array[] = {1, 2}\nforeach (int num; an_array) {\n    printf(\"%d\", num);\n}",
+        "枚举形式",
+        "第二种形式可以额外指定一个枚举变量：\n\nforeach (index; value; array) statement;\nforeach (int index; element_type value; array) statement;\n\n每次迭代会把元素在数组中的位置赋给 ‹index›，把当前成员拷贝给 ‹value›，然后执行语句。例如：\n\nstring days[] = { \"Mon\", \"Tue\", \"Wed\", \"Thu\", \"Fri\" }\nforeach (int i; string name; days) {\n    printf(\"Day number %d is %s\", i, name);\n}\n\n这类似于 Python 中常见的 for i, x in enumerate(xs): 写法。"
+      ],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "遍历数组：简单形式与枚举形式",
+          "code": "// 上下文：detail wrangle（Run Over: Detail）\nint nums[] = {3, 5, 7};\n\n// 简单形式：只取值\nforeach (int n; nums) {\n    printf(\"n=%d\\n\", n);\n}\n\n// 枚举形式：同时取得下标和值\nstring days[] = {\"Mon\", \"Tue\", \"Wed\"};\nforeach (int i; string d; days) {\n    printf(\"%d -> %s\\n\", i, d);\n}\n",
+          "note_zh": "分别演示 foreach 的简单形式和枚举形式：前者只取值，后者同时获取下标。"
+        }
+      ]
+    },
+    {
+      "id": "insert",
+      "summary_zh": "把一项、一个数组或一个字符串插入数组或字符串中。",
+      "description_zh": [
+        "• 如果下标为负数，则从被插入的字符串或数组末尾开始计数（负数绝对值大于长度时按 0 处理）。例如，要把数字 100 插入为数组的倒数第二项：insert(numbers; -1; 100)"
+      ],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "按下标插入值、数组和子串",
+          "code": "// 上下文：detail wrangle（Run Over: Detail）\nint nums[] = {10, 30};\ninsert(nums, 1, 20);            // 在下标 1 处插入，得到 {10, 20, 30}\nprintf(\"nums[1]=%d len=%d\\n\", nums[1], len(nums));\n\nstring s = \"Houdini VEX\";\ninsert(s, 8, \"for \");           // 字符串版：在字符位置插入\nprintf(\"s=%s\\n\", s);            // Houdini for VEX\n\nint tail[] = {40, 50};\ninsert(nums, -1, tail);         // 负索引从末尾计数，一次插入整个数组\nprintf(\"len=%d last=%d\\n\", len(nums), nums[len(nums)-1]);\n",
+          "note_zh": "演示向数组下标处插入单个值、向字符串指定字符位置插入文本，以及用负索引插入整个数组。"
+        }
+      ]
+    },
+    {
+      "id": "isvalidindex",
+      "summary_zh": "检查给定下标对数组或字符串是否有效。",
+      "description_zh": [],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "检查数组与字符串下标",
+          "code": "// 上下文：detail wrangle（Run Over: Detail）\nstring names[] = {\"Ann\", \"Bob\"};\nprintf(\"0:%d 2:%d\\n\", isvalidindex(names, 0), isvalidindex(names, 2));\n\nstring s = \"vex\";\nprintf(\"s[2]:%d s[3]:%d\\n\", isvalidindex(s, 2), isvalidindex(s, 3));\n\n// 负下标同样有效：-1 表示最后一个元素\nprintf(\"names[-1]:%d\\n\", isvalidindex(names, -1));\n",
+          "note_zh": "检查数组下标和字符串下标是否有效，返回 1 或 0；负下标从末尾计数。"
+        }
+      ]
+    },
+    {
+      "id": "len",
+      "summary_zh": "返回数组的长度。",
+      "description_zh": [],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "数组、字符串与 vector 的长度",
+          "code": "// 上下文：detail wrangle（Run Over: Detail）\nint nums[] = {10, 20, 30, 40};\nprintf(\"array len=%d\\n\", len(nums));\n\nstring s = \"Houdini\";\nprintf(\"string len=%d\\n\", len(s));   // 按字节计数，不是字符数\n\nvector v = {3, 4, 0};\nprintf(\"vector components=%d\\n\", len(v));\n",
+          "note_zh": "演示 len 对数组、字符串和 vector 的返回值：字符串按字节计数，vector 返回分量个数。"
+        }
+      ]
+    },
+    {
+      "id": "pop",
+      "summary_zh": "移除数组的最后一个元素并返回它。",
+      "description_zh": [],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "弹出末尾元素或指定下标元素",
+          "code": "// 上下文：detail wrangle（Run Over: Detail）\nint nums[] = {10, 20, 30, 40};\n\nint last = pop(nums);          // 移除并返回最后一项 40\nprintf(\"last=%d len=%d\\n\", last, len(nums));\n\nint second = pop(nums, 1);     // 按下标移除并返回 20\nprintf(\"second=%d len=%d\\n\", second, len(nums));\n",
+          "note_zh": "分别弹出数组最后一项和指定下标处的项，原数组会被就地修改。"
+        }
+      ]
+    },
+    {
+      "id": "push",
+      "summary_zh": "向数组末尾添加一项。",
+      "description_zh": [
+        "提示：可以直接用 array[n] = x 给数组中的单个元素赋值。"
+      ],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "追加单个值或整个数组",
+          "code": "// 上下文：detail wrangle（Run Over: Detail）\nstring tags[] = {\"geo\"};\npush(tags, \"sim\");                   // 追加单个值\nprintf(\"tags=%s\\n\", tags);\n\nstring extra[] = {\"fx\", \"cfx\"};\npush(tags, extra);                   // 追加整个数组\nprintf(\"tags=%s len=%d\\n\", tags, len(tags));\n",
+          "note_zh": "演示 push 追加单个值和追加整个数组，两者都会就地扩展原数组。"
+        }
+      ]
+    },
+    {
+      "id": "removeindex",
+      "summary_zh": "移除数组中给定下标处的项。",
+      "description_zh": [],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "按下标移除数组元素",
+          "code": "// 上下文：detail wrangle（Run Over: Detail）\nstring names[] = {\"Ann\", \"Bob\", \"Cid\"};\n\nstring removed = removeindex(names, 1);   // 移除下标 1，返回 \"Bob\"\nprintf(\"removed=%s\\n\", removed);\nprintf(\"names=%s\\n\", names);\n\nint nums[] = {10, 20, 30};\nint tail = removeindex(nums, -1);         // 负下标从末尾计数\nprintf(\"tail=%d len=%d\\n\", tail, len(nums));\n",
+          "note_zh": "按下标移除数组元素并返回被移除的值；负下标会从数组末尾计数。"
+        }
+      ]
+    },
+    {
+      "id": "removevalue",
+      "summary_zh": "从数组中移除某一项。",
+      "description_zh": [],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "按值删除第一个匹配项",
+          "code": "// 上下文：detail wrangle（Run Over: Detail）\nfloat nums[] = {0, 1, 2, 3, 1, 2, 3};\n\n// 只删除第一个匹配到的值，返回 1 表示删除成功\nint r = removevalue(nums, 2);\nprintf(\"r=%d nums[2]=%f len=%d\\n\", r, nums[2], len(nums));\n\n// 值不存在时返回 0，数组保持不变\nint r2 = removevalue(nums, 99);\nprintf(\"r2=%d len=%d\\n\", r2, len(nums));\n",
+          "note_zh": "removevalue 只删除第一个匹配项并返回 1；找不到时返回 0 且数组不变。"
+        }
+      ]
+    },
+    {
+      "id": "reorder",
+      "summary_zh": "按给定下标顺序重排数组或字符串中的项。",
+      "description_zh": [
+        "它通常配合 argsort 生成的下标列表使用，示例见 argsort 页面。",
+        "• 下标列表中的负数会从数组末尾读取。\n• 结果数组/字符串的长度与 indices 的长度相同。\n• 越界下标会插入零值，但这应被视为错误。"
+      ],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "按索引列表重排数组和字符串",
+          "code": "// 上下文：detail wrangle（Run Over: Detail）\nstring names[] = {\"Ann\", \"Bob\", \"Cid\"};\nint order[] = {2, 0, 1};                  // 新顺序：下标 2、0、1\nstring sorted[] = reorder(names, order);\nprintf(\"sorted=%s\\n\", sorted);            // {Cid, Ann, Bob}\n\nint rev[] = {2, 1, 0};\nprintf(\"s=%s\\n\", reorder(\"abc\", rev));    // 字符串版：cba\n",
+          "note_zh": "按给定下标顺序重排数组和字符串，下标列表通常由 argsort 生成。"
+        }
+      ]
+    },
+    {
+      "id": "resize",
+      "summary_zh": "设置数组的长度。",
+      "description_zh": [],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "扩大、缩小与填充数组",
+          "code": "// 上下文：detail wrangle（Run Over: Detail）\nint nums[] = {1, 2, 3};\nresize(nums, 5);                 // 扩大，新增项用默认值 0 填充\nprintf(\"len=%d nums[4]=%d\\n\", len(nums), nums[4]);\n\nresize(nums, 2);                 // 缩小，多余项被丢弃\nprintf(\"len=%d nums[1]=%d\\n\", len(nums), nums[1]);\n\nstring tags[] = {\"fx\"};\nresize(tags, 3, \"none\");         // 扩大并用指定值填充新元素\nprintf(\"tags=%s\\n\", tags);\n",
+          "note_zh": "演示扩大、缩小数组，以及扩容时用指定值填充新元素。"
+        }
+      ]
+    },
+    {
+      "id": "reverse",
+      "summary_zh": "返回顺序反转后的数组或字符串。",
+      "description_zh": [],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "反转数组与字符串",
+          "code": "// 上下文：detail wrangle（Run Over: Detail）\nint nums[] = {1, 2, 3, 4};\nint rev[] = reverse(nums);       // 返回新数组，nums 本身不变\nprintf(\"rev[0]=%d rev[3]=%d\\n\", rev[0], rev[3]);\n\nstring s = reverse(\"hello\");\nprintf(\"s=%s\\n\", s);             // olleh\n",
+          "note_zh": "返回反转后的新数组或新字符串，原数组保持不变。"
+        }
+      ]
+    },
+    {
+      "id": "slice",
+      "summary_zh": "截取字符串或数组的子串/子数组。",
+      "description_zh": [
+        "• 该函数等价于 value[start:end:step] 切片语法。\n• start 或 end 为负数时，从字符串/数组末尾开始计数。\n• 计算出的区间会被限制在原字符串/数组的范围内。\n• step 为 0 时返回空字符串/空数组。\n• step 为负数时，元素按倒序返回，此时 end 应小于 start。"
+      ],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "截取子数组与子串",
+          "code": "// 上下文：detail wrangle（Run Over: Detail）\nint nums[] = {0, 10, 20, 30, 40, 50};\nint sub[] = slice(nums, 1, 4);        // [1, 4)：{10, 20, 30}\nprintf(\"sub len=%d sub[0]=%d\\n\", len(sub), sub[0]);\n\nint stepped[] = slice(nums, 0, 6, 2); // 步长 2：{0, 20, 40}\nprintf(\"stepped[0]=%d stepped[2]=%d\\n\", stepped[0], stepped[2]);\n\nstring s = slice(\"Houdini\", 0, 3);    // \"Hou\"\nprintf(\"s=%s\\n\", s);\n",
+          "note_zh": "演示按下标区间、按步长截取数组，以及截取字符串子串。"
+        }
+      ]
+    }
+  ]
+}

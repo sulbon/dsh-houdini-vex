@@ -1,0 +1,179 @@
+{
+ "batch_id": "batch_060",
+ "functions": [
+  {
+   "id": "usd_setkind",
+   "summary_zh": "设置 primitive 的 kind。",
+   "description_zh": [
+    "该函数设置 primitive 的 kind。"
+   ],
+   "arguments_zh": [
+    "要写入的 stage 的 handle。目前唯一合法的值是 0，表示节点中的当前 stage。（该参数未来可能用于写入其他 stage。）",
+    "primitive 的路径。",
+    "要设置给该 primitive 的 kind。"
+   ],
+   "returns_zh": "成功时返回 stagehandle 的值，失败时返回 -1。",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "把 primitive 的 kind 设为 component",
+     "code": "// Detail Wrangle（Run Over: Detail，LOP 中）\nstring primpath = \"/World/geo\";\n// kind 常用取值：group、assembly、component\nint ok = usd_setkind(0, primpath, \"component\");\nif (ok < 0)\n{\n    warning(\"failed to set kind on %s\", primpath);\n}\nelse\n{\n    // 读回确认设置结果\n    printf(\"%s kind = %s\\n\", primpath, usd_kind(0, primpath));\n}",
+     "note_zh": "把 /World/geo 的 kind 设置为 component，并用 usd_kind 读回验证；返回 -1 表示设置失败。"
+    }
+   ]
+  },
+  {
+   "id": "usd_setmetadata",
+   "summary_zh": "设置 metadata 的值。",
+   "description_zh": [
+    "该函数设置 metadata 的值。"
+   ],
+   "arguments_zh": [
+    "要写入的 stage 的 handle。目前唯一合法的值是 0，表示节点中的当前 stage。（该参数未来可能用于写入其他 stage。）",
+    "对象的路径，即 primitive、attribute 或 relationship。",
+    "metadata 名称。\n\n名称可以带命名空间，以访问（可能嵌套的）VtDictionary 中的值，例如 custom data 字典，如 “customData:name” 或 “customData:name:subname”。对于不带命名空间的名称，对象 schema 必须声明该 metadata 才能访问，例如 “active” 或 “documentation”。"
+   ],
+   "returns_zh": "成功时返回 stagehandle 的值，失败时返回 -1。",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "写入 documentation 与 customData metadata",
+     "code": "// Detail Wrangle（Run Over: Detail，LOP 中）\nstring primpath = \"/World/geo\";\n// documentation 是所有 prim 都声明的字符串 metadata\nint ok = usd_setmetadata(0, primpath, \"documentation\", \"Made by the FX team\");\nif (ok < 0)\n{\n    warning(\"failed to set documentation on %s\", primpath);\n}\n// 带命名空间的名字可写入 customData 字典\nusd_setmetadata(0, primpath, \"customData:assetName\", \"geo_v002\");\nstring doc = usd_metadata(0, primpath, \"documentation\");\nprintf(\"documentation: %s\\n\", doc);",
+     "note_zh": "先用非命名空间的 documentation 演示普通 metadata 写入，再用 customData:assetName 演示字典内路径，最后读回 documentation。"
+    }
+   ]
+  },
+  {
+   "id": "usd_setmetadataelement",
+   "summary_zh": "设置数组 metadata 中某个元素的值。",
+   "description_zh": [
+    "该函数设置数组 metadata 中的元素值。"
+   ],
+   "arguments_zh": [
+    "要写入的 stage 的 handle。目前唯一合法的值是 0，表示节点中的当前 stage。（该参数未来可能用于写入其他 stage。）",
+    "对象的路径，即 primitive、attribute 或 relationship。",
+    "metadata 名称。\n\n名称可以带命名空间，以访问（可能嵌套的）VtDictionary 中的值，例如 custom data 字典，如 “customData:name” 或 “customData:name:subname”。对于不带命名空间的名称，对象 schema 必须声明该 metadata 才能访问，例如 “active” 或 “documentation”。",
+    "数组 metadata 中元素的索引。"
+   ],
+   "returns_zh": "成功时返回 stagehandle 的值，失败时返回 -1。",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "修改 customData 数组 metadata 的第二个元素",
+     "code": "// Detail Wrangle（Run Over: Detail，LOP 中）\nstring primpath = \"/World/geo\";\n// 先写入一个字符串数组 metadata，再逐个元素修改\nstring tags[] = array(\"hero\", \"rig\");\nusd_setmetadata(0, primpath, \"customData:tags\", tags);\n// 索引 1 指向第二个元素 \"rig\"，数组长度保持不变\nint ok = usd_setmetadataelement(0, primpath, \"customData:tags\", 1, \"proxy\");\nif (ok < 0)\n{\n    warning(\"failed to set element 1 of customData:tags\");\n}",
+     "note_zh": "用 usd_setmetadata 建立数组 metadata 后，再用 usd_setmetadataelement 按索引把第二个元素改成 proxy。"
+    }
+   ]
+  },
+  {
+   "id": "usd_setprimvar",
+   "summary_zh": "设置 primvar 的值。",
+   "description_zh": [
+    "该函数设置 primvar 的值。"
+   ],
+   "arguments_zh": [
+    "要写入的 stage 的 handle。目前唯一合法的值是 0，表示节点中的当前 stage。（该参数未来可能用于写入其他 stage。）",
+    "primitive 的路径。",
+    "primvar 名称（不含命名空间）。"
+   ],
+   "returns_zh": "成功时返回 stagehandle 的值，失败时返回 -1。",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "写入 vector 类型的 Cd primvar",
+     "code": "// Detail Wrangle（Run Over: Detail，LOP 中）\nstring primpath = \"/World/geo/cube1\";\n// 传入的 vector 会按 primvar 已有类型写回，这里改成橙色\nint ok = usd_setprimvar(0, primpath, \"Cd\", {1.0, 0.5, 0.0});\nif (ok < 0)\n{\n    warning(\"failed to set primvar Cd on %s\", primpath);\n}\nelse\n{\n    printf(\"Cd updated on %s\\n\", primpath);\n}",
+     "note_zh": "把 /World/geo/cube1 上 Cd primvar 的值设为橙色 vector，返回 -1 时给出警告。"
+    }
+   ]
+  },
+  {
+   "id": "usd_setprimvarelement",
+   "summary_zh": "设置数组 primvar 中某个元素的值。",
+   "description_zh": [
+    "该函数设置数组 primvar 中的元素值。"
+   ],
+   "arguments_zh": [
+    "要写入的 stage 的 handle。目前唯一合法的值是 0，表示节点中的当前 stage。（该参数未来可能用于写入其他 stage。）",
+    "primitive 的路径。",
+    "primvar 名称（不含命名空间）。",
+    "数组 primvar 中元素的索引。"
+   ],
+   "returns_zh": "成功时返回 stagehandle 的值，失败时返回 -1。",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "按索引修改 uv primvar 的单个元素",
+     "code": "// Detail Wrangle（Run Over: Detail，LOP 中）\nstring primpath = \"/World/geo/cube1\";\nstring pvname = \"uv\";\n// 只在 primvar 存在时修改，避免对不存在的名字写值\nif (usd_isprimvar(0, primpath, pvname))\n{\n    vector2 uv = {0.5, 0.5};\n    // 索引 3 是数组中的第 4 个元素\n    int ok = usd_setprimvarelement(0, primpath, pvname, 3, uv);\n    if (ok < 0) warning(\"failed to set element 3 of %s\", pvname);\n    else printf(\"element 3 of %s updated\\n\", pvname);\n}",
+     "note_zh": "先确认 uv primvar 存在，再用 usd_setprimvarelement 把索引 3 的 vector2 值改为 (0.5, 0.5)。"
+    }
+   ]
+  },
+  {
+   "id": "usd_setprimvarelementsize",
+   "summary_zh": "设置 primvar 的元素大小。",
+   "description_zh": [
+    "该函数设置给定 primvar 的元素大小。",
+    "primvar 的元素大小只对数组 primvar 有意义，但它并不编码数组的长度。它指定将多少个连续的数组元素视为一个原子元素，以便在 gprim 上做插值。因此在 mesh 上，数组长度与元素大小的关系为：array_length = element_size * face_count。"
+   ],
+   "arguments_zh": [
+    "要写入的 stage 的 handle。目前唯一合法的值是 0，表示节点中的当前 stage。（该参数未来可能用于写入其他 stage。）",
+    "primitive 的路径。",
+    "primvar 名称（不含命名空间）。",
+    "primvar 新的元素大小。"
+   ],
+   "returns_zh": "成功时返回 stagehandle 的值，失败时返回 -1。",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "把 faceVarying uv 的元素大小设为 4",
+     "code": "// Detail Wrangle（Run Over: Detail，LOP 中）\nstring primpath = \"/World/geo/cube1\";\nstring pvname = \"uv\";\n// 读回当前元素大小，faceVarying 的 uv 通常为 4（每面 4 个元素）\nint oldsize = usd_primvarelementsize(0, primpath, pvname);\nprintf(\"old element size of %s: %d\\n\", pvname, oldsize);\n// 数组长度 = element size × 面数，设置前要保证二者匹配\nint ok = usd_setprimvarelementsize(0, primpath, pvname, 4);\nif (ok < 0) warning(\"failed to set element size of %s\", pvname);",
+     "note_zh": "先读出 uv primvar 旧的元素大小，再把它设为 4，使每个面容纳 4 个 faceVarying 元素。"
+    }
+   ]
+  },
+  {
+   "id": "usd_setprimvarindices",
+   "summary_zh": "设置指定 primvar 的索引。",
+   "description_zh": [
+    "该函数设置给定 primvar 的索引；如果它原本不是 indexed primvar，调用后会变为 indexed primvar。"
+   ],
+   "arguments_zh": [
+    "要写入的 stage 的 handle。目前唯一合法的值是 0，表示节点中的当前 stage。（该参数未来可能用于写入其他 stage。）",
+    "primitive 的路径。",
+    "primvar 名称（不含命名空间）。",
+    "要设置的索引数组。"
+   ],
+   "returns_zh": "成功时返回 stagehandle 的值，失败时返回 -1。",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "为 uv primvar 设置索引数组",
+     "code": "// Detail Wrangle（Run Over: Detail，LOP 中）\nstring primpath = \"/World/geo/cube1\";\nstring pvname = \"uv\";\n// 每个元素是值数组中的下标，使 primvar 成为 indexed primvar\nint indices[] = {0, 1, 2, 3};\nint ok = usd_setprimvarindices(0, primpath, pvname, indices);\nif (ok < 0)\n{\n    warning(\"failed to set indices for %s\", pvname);\n}\nelse\n{\n    printf(\"%s now has %d indices\\n\", pvname, len(indices));\n}",
+     "note_zh": "给 uv primvar 写入 4 个索引，把它变成 indexed primvar，并打印索引个数。"
+    }
+   ]
+  },
+  {
+   "id": "usd_setprimvarinterpolation",
+   "summary_zh": "设置 primvar 的插值方式。",
+   "description_zh": [
+    "该函数设置给定 primvar 的插值方式。"
+   ],
+   "arguments_zh": [
+    "要写入的 stage 的 handle。目前唯一合法的值是 0，表示节点中的当前 stage。（该参数未来可能用于写入其他 stage。）",
+    "primitive 的路径。",
+    "primvar 名称（不含命名空间）。",
+    "该 primvar 新的插值方式。\n\n标准插值方式有：\n\n• “constant”——整个表面使用同一个值（即 detail）\n• “uniform”——每个 uv patch 或每个面使用一个值（即 primitive）\n• “vertex”——使用表面基函数在每个顶点之间插值（即 point）\n• “varying”——每个 uv patch 或每个面之间插值四个值（即 vertex）\n• “faceVarying”——对于多边形和 subdivision surface，在 mesh 的每个面之间插值四个值（即 vertex）"
+   ],
+   "returns_zh": "成功时返回 stagehandle 的值，失败时返回 -1。",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "把 Cd primvar 的插值方式设为 faceVarying",
+     "code": "// Detail Wrangle（Run Over: Detail，LOP 中）\nstring primpath = \"/World/geo/cube1\";\n// 常用插值方式：constant、uniform、vertex、varying、faceVarying\nint ok = usd_setprimvarinterpolation(0, primpath, \"Cd\", \"faceVarying\");\nif (ok < 0)\n{\n    warning(\"failed to set interpolation on %s\", primpath);\n}\nelse\n{\n    // 读回确认新的插值方式\n    printf(\"Cd interpolation: %s\\n\", usd_primvarinterpolation(0, primpath, \"Cd\"));\n}",
+     "note_zh": "把 Cd primvar 改为 faceVarying 插值，让颜色可以逐面变化，并用 usd_primvarinterpolation 读回验证。"
+    }
+   ]
+  }
+ ]
+}

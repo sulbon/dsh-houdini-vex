@@ -1,0 +1,344 @@
+{
+ "batch_id": "batch_028",
+ "functions": [
+  {
+   "id": "sample_circle_uniform",
+   "summary_zh": "给定一对 0 到 1 的均匀随机数，生成单位圆内长度小于 1 的均匀 vector2。",
+   "description_zh": [
+    "根据 u 返回长度小于 1 的 vector2。给定 [0,1) 内的均匀随机 u 数对，返回的向量在单位圆内关于 u 均匀且连续。具体地，它返回 scale*(cos(angle),sin(angle))，其中 angle 为 2*pi*u.x，scale 为 sqrt(u.y)。"
+   ],
+   "arguments_zh": [
+    "0 到 1 之间的一对数值。"
+   ],
+   "returns_zh": "",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "在单位圆内均匀撒点",
+     "note_zh": "u.x 决定绕圆的角度、u.y 决定半径的平方，因此 sample_circle_uniform 能在圆盘内给出无偏的均匀分布；示例用它在 XY 平面上撒点。",
+     "code": "// Detail Wrangle（Run Over: Detail）\n// 在单位圆内均匀撒点：u 的分量分别控制角度与半径\nfor (int i = 0; i < 200; i++) {\n    vector2 u = set(rand(i * 2.0 + 0.1), rand(i * 2.0 + 1.1));\n    vector2 p2 = sample_circle_uniform(u);       // 长度 < 1 的圆内均匀点\n    int pt = addpoint(0, set(p2.x, p2.y, 0.0));  // 摊到 XY 平面\n    setpointattrib(0, \"u\", pt, set(u.x, u.y, 0.0));  // 记录输入便于对照\n}"
+    }
+   ]
+  },
+  {
+   "id": "sample_direction_cone",
+   "summary_zh": "给定一对 0 到 1 的均匀随机数，生成与 center 夹角不超过 maxangle 的均匀单位向量。",
+   "description_zh": [
+    "根据 u 返回长度为 1 的单位向量。给定 [0,1) 内的均匀随机 u 数对，返回的单位向量在单位球面上、以 center 指向为中心、张角不超过 maxangle 的区域内均匀且连续。"
+   ],
+   "arguments_zh": [
+    "锥体中心方向。无需归一化。",
+    "偏离 center 的最大角度（弧度）。只要所有 u 值都在 0 到 1 之间，锥体内的任何采样都不会超出该角度。",
+    "0 到 1 之间的一对数值。"
+   ],
+   "returns_zh": "",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "在锥体内均匀采样方向",
+     "note_zh": "示例把采样方向画成从原点出发的短线段，可以直接看到 30 度锥体内均匀且连续的方向分布。",
+     "code": "// Detail Wrangle（Run Over: Detail）\n// 围绕 +Y 轴、张角 30 度的锥体内均匀取方向，并画成短线段\nvector center = set(0, 1, 0);\nfloat maxangle = radians(30);\nfor (int i = 0; i < 50; i++) {\n    vector2 u = set(rand(i + 0.1), rand(i + 0.9));\n    vector dir = sample_direction_cone(center, maxangle, u);\n    int a = addpoint(0, dir * 0.2);   // 线段起点（靠近原点）\n    int b = addpoint(0, dir);         // 终点落在单位球面上\n    addprim(0, \"polyline\", a, b);\n}"
+    }
+   ]
+  },
+  {
+   "id": "sample_direction_uniform",
+   "summary_zh": "给定一对 0 到 1 的均匀随机数，生成均匀分布于球面的单位向量。",
+   "description_zh": [
+    "根据 u 返回长度为 1 的单位向量。给定 [0,1) 内的均匀随机 u 数对，返回的单位向量在单位球面上关于 u 均匀且连续。"
+   ],
+   "arguments_zh": [
+    "0 到 1 之间的一对数值。"
+   ],
+   "returns_zh": "",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "在单位球面上均匀生成方向",
+     "note_zh": "均匀的球面方向常用于散射、随机法线或各向同性模拟；示例直接以采样结果作为点的位置，并写入 N 属性。",
+     "code": "// Detail Wrangle（Run Over: Detail）\n// 在单位球面上均匀取方向，生成点云并把方向写入 N\nfor (int i = 0; i < 300; i++) {\n    vector2 u = set(rand(i * 1.7 + 0.2), rand(i * 2.3 + 0.6));\n    vector dir = sample_direction_uniform(u);  // 长度为 1 的均匀球面方向\n    int pt = addpoint(0, dir);                 // 点直接放在单位球面上\n    setpointattrib(0, \"N\", pt, dir, \"set\");\n}"
+    }
+   ]
+  },
+  {
+   "id": "sample_discrete",
+   "summary_zh": "给定 0 到 1 之间的均匀随机数，返回均匀分布或加权分布的整数。",
+   "description_zh": [
+    "根据 u 返回一个整数：可以在 0 到 nvalues-1 上均匀分布，也可以按 weights 数组加权分布在 0 到 len(weights)-1 上。给定 [0,1) 内均匀随机的 u 时，接受 nvalues 的版本会返回 [0,nvalues-1] 内均匀随机的整数；接受 weights 的版本会返回 [0,len(weights)-1] 内的随机整数，其中 i 的概率为 weights[i]/权重总和。"
+   ],
+   "arguments_zh": [
+    "返回的整数将在 [0,nvalues-1] 内均匀分布：u==0 时返回 0，u==1 时返回 nvalues-1。若 u 超出 [0,1)，输出会被钳制到该范围，以降低 u 的舍入误差带来的问题。",
+    "每个整数值（范围 [0,len(weights)-1]）的相对权重（总和不必为 1）。",
+    "0 到 1 之间的一个数值。"
+   ],
+   "returns_zh": "",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "按权重随机挑选编号",
+     "note_zh": "weights 版本让权重大的编号更容易被选中，nvalues 版本则是等概率；示例同时给出两种结果并存成颜色，方便并排比较。",
+     "code": "// Detail Wrangle（Run Over: Detail）\n// 按权重挑选编号，再映射成颜色写回点属性\nfloat weights[] = {1.0, 4.0, 2.0, 1.0};   // 权重越大越容易被选中\nint n = len(weights);\nfor (int i = 0; i < 200; i++) {\n    float u = rand(i + 0.37);\n    int pick = sample_discrete(weights, u);   // 加权版本\n    int uni = sample_discrete(n, u);          // 均匀版本，便于对比\n    int pt = addpoint(0, set(i % 20, i / 20, 0));\n    setpointattrib(0, \"Cd\", pt, set(pick / 3.0, uni / 3.0, 0.2));\n}"
+    }
+   ]
+  },
+  {
+   "id": "sample_exponential",
+   "summary_zh": "采样指数分布。",
+   "description_zh": [
+    "以指定的均值采样指数分布，可选 maxvalue 限制取值范围。给定 [0,1) 内均匀随机的 u 值，将返回服从指数分布的随机数。返回值关于 u 单调递增。"
+   ],
+   "arguments_zh": [
+    "[0,1) 范围内的一个数值。",
+    "分布的均值；未指定时为 1。",
+    "若没有 maxvalue 限制范围，该分布本应具有的均值。",
+    "给定时，不再采样完整的指数分布，而是在取值限制为 [0,maxvalue] 的分布上采样。"
+   ],
+   "returns_zh": "",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "用指数分布生成点的间距",
+     "note_zh": "指数分布常用来描述事件间隔；示例沿 X 轴依次累加指数分布的间距生成点，并对照展示被 maxvalue 截断后的取值。",
+     "code": "// Detail Wrangle（Run Over: Detail）\n// 指数分布常用来描述事件间隔：相邻点的距离服从指数分布\nvector pos = set(0, 0, 0);\nfor (int i = 0; i < 20; i++) {\n    float u = rand(i * 3.1 + 0.5);\n    float gap = sample_exponential(0.15, u);           // 均值 0.15\n    float clipped = sample_exponential(0.15, 0.4, u);  // 限制在 [0,0.4]\n    pos += set(gap, 0, 0);\n    int pt = addpoint(0, pos);\n    setpointattrib(0, \"gap\", pt, gap);\n    setpointattrib(0, \"clip\", pt, clipped);\n}"
+    }
+   ]
+  },
+  {
+   "id": "sample_geometry",
+   "summary_zh": "在场景几何体上采样，并返回被采样表面 shader 输出的信息。",
+   "description_zh": [
+    "VEX 中的 sample_geometry 操作用于在场景中的几何体对象上分布单个采样点，并在该点执行 surface shader。该操作与 trace、gather 函数类似：它接受一个可变参数列表，用于导出操作产生的 shader 输出。但 sample_geometry 与光线追踪函数不同，它并不会真正向场景发出光线来决定在何处运行 shader。‹origin› 与 ‹sample› 参数的含义取决于分布类型。‹time› 可与运动模糊一起使用，从而在时间上以及空间上分布采样点。",
+    "面积分布",
+    "在该模式下，点会按面积分布到多个 primitive 上：表面积大的 primitive 会得到比表面积小的 primitive 更多的采样。‹sample› 参数应包含 0 到 1 范围内的均匀随机变量。‹origin› 参数不起作用。",
+    "参数化分布",
+    "在该模式下，primitive 与 subdivision ID 连同参数化表面坐标一起映射到表面位置。当希望在多帧之间保持一组连贯的表面位置（例如点云）时，该模式很有用，因为即使网格发生形变，相同的 primitive ID、subdivision ID 以及 s、t 坐标也会映射到相近的表面位置。‹sample› 参数包含 s 与 t 坐标（分别位于第一、第二分量），‹origin› 参数包含 primitive 与 subdivision ID（同样位于第一、第二分量）。",
+    "立体角分布",
+    "该模式与“area”模式类似，区别在于某个 primitive 上的点按立体角而非面积分布。更具体地说，采样会按照相对于 ‹origin› 的半球覆盖度分布。‹sample› 参数应包含 0 到 1 范围内的均匀随机变量。",
+    "细节"
+   ],
+   "arguments_zh": [
+    "\"categories\"，string =\"*\"：按灯光的 “category” 标签指定要包含/排除的灯光。相比用 \"lightmask\" 关键字参数按灯光名称做模式匹配，这是更推荐的包含/排除灯光方式。\n\n例如：\n\ndiff = diffuse(nml, \"lightmask\", \"hero | fill\");\n\n更多信息参见 light categories。",
+    "\"lightmask\"，string =\"*\"：求值灯光与阴影 shader 时，对象带有预定义的 light mask。该 mask 通常由几何体对象指定，列出用于照亮某个表面或雾 shader 的灯光。可以通过指定 “lightmask” 参数覆盖默认的 light mask。\n\n例如：\n\ndiff = diffuse(nml, \"lightmask\", \"light*,^light2\");\n\n……将让所有名字以 “light” 开头的灯光参与漫反射照明，名为 “light2” 的灯光除外。\n\n除 group 展开外，支持所有 Houdini 作用域模式：\n\n• * - 通配符匹配\n• ? - 单字符匹配\n• ^ - 排除运算符\n• [list] - 字符列表匹配",
+    "\"scope\"，string：可被光线命中的对象列表。指定后，scope 会覆盖针对给定 raystyle 本应选择的默认 scope。\"scope:default\" 值会让 scope 参数使用当前上下文的默认 scope，等同于未指定该参数。\n\n允许覆盖光线求交的 scope。特殊 scope 参数 scope:self 会匹配当前正在着色的对象。",
+    "\"currentobject\"，material：用于指定当前正在着色的对象。例如与 scope 参数一起使用时，scope:self 会匹配此参数传入的对象。",
+    "\"maxdist\"，float =-1：搜索对象的最大距离。可用于把搜索限制在附近对象上。若给定的 maxdist 为负数，则视作没有最大距离。\n\n允许覆盖光线在求交时能行进的最大距离。某些函数（如 fastshadow）隐含地定义了最大距离（由光线长度决定），通常应避免使用此选项。但在计算反射、全局照明、折射等时，该选项可以有效地使用。",
+    "\"variancevar\"，string：用于方差抗锯齿的 VEX 导出变量名。渲染器在 micropolygon 渲染中把该值与相邻 micropolygon 比较，以决定哪些着色点需要额外采样（用 vm_variance 属性作为阈值）。若需要更多采样，算法会采样到指定的最大光线采样数。\n\n该变量必须从被命中的表面导入，因此必须位于导入名称列表中（参见下文“从光线导入信息”）。若指定的变量未导入，该选项会被忽略。\n\n方差抗锯齿会在图像方差大的区域（例如锐利的阴影边缘）投放更多采样。它只在启用 vm_dorayvariance 时使用；否则 gather 循环只使用最小光线采样数（或显式提供的 \"samples\" 值）做抗锯齿。\n\n覆盖用于决定光线追踪抗锯齿质量的全局方差控制（mantra 的 -v 选项）。更多信息请参阅 mantra 文档。",
+    "\"angle\"，float =0：分布角度（以弧度计）。对 gather()，光线会在此角度范围内分布；对 trace()，该角度表示滤波器宽度随求交距离增加而增大的速率。角度越大，越远的命中表面会使用越大的导数，从而改善纹理与置换的表现。\n\n要生效，还应指定 samples 参数。",
+    "\"samples\"，int|float =1：为滤波光线发出多少采样。对 irradiance 和 occlusion 函数，指定 samples 参数会覆盖默认的 irradiance 采样。",
+    "\"environment\"，string：如果发出的光线在场景中没有命中任何东西，可以指定一张环境贴图来求值。\n\n使用光线方向对环境贴图求值，并返回得到的颜色。通常还需要为环境贴图求值指定一个变换空间。\n\n对 refractlight 和 trace，无论指定的背景色是什么，Of 和 Af 变量都会被设为 0。\n\n指定环境贴图时，也支持 texture() 的滤波选项。\n\n参见如何创建环境/反射贴图。",
+    "\"envobject\"，string：如果使用了环境贴图，可以通过把光线变换到场景中另一个对象、灯光或雾对象的空间来指定环境贴图的朝向。在 Houdini 中可以用 null 对象指定朝向。例如：\n\nCf = R*reflectlight(bias, max(R), \"environment\", \"map.rat\", \"envobject\", \"null_object_name\");",
+    "\"envlight\"，string：如果使用了环境贴图，可以通过把光线变换到场景中某个灯光的空间来指定环境贴图的朝向。",
+    "\"envtint\"，vector：如果使用了环境贴图，用此颜色为其着色。",
+    "\"background\"，vector：如果光线没有命中任何对象，使用该颜色作为场景背景色。对 refractlight 和 trace，无论指定的背景色是什么，Of 和 Af 变量都会被设为 0。",
+    "\"distribution\"，string：适用于 irradiance、occlusion。\n\n计算 irradiance 时的分布方式。默认使用余弦分布（漫反射照明）。可选值为 \"nonweighted\"（均匀采样）或 \"cosine\"（余弦加权采样）。",
+    "\"width\"，float =-1：指定光线源处的滤波器宽度。若同时指定 angle，滤波器宽度会随光线距离增加而变大。默认情况下滤波器宽度由当前着色上下文初始化，因此通常不必直接指定 width。负值会被忽略，并且同样会导致滤波器宽度由当前着色上下文初始化。",
+    "\"distribution\"，string =\"cosine\"：决定采样分布。\n\n对 gather：\n\n• cosine – 光线按余弦（漫反射）函数分布到半球上。\n• uniform – 光线在半球上均匀分布。\n\n对 sample_geometry：\n\n• area – 采样按 primitive 面积分布\n• parametric – 采样按 primitive ID、subdivision ID 与参数化表面坐标 (s, t) 分布\n• solidangle – 采样按 primitive 面积，或按 primitive 面积与其张开的立体角分布。",
+    "\"biasdir\"，vector =Ng：在启用 Bias Along Normal 时覆盖偏置方向。未指定 biasdir 时使用几何法线 Ng。禁用 bias along normal 时，该选项无效。",
+    "\"SID\"，int =0：传递给被调用 shader 的采样标识符。若调用方 shader 用 SID 生成采样，把修改后的采样标识符传给被调用 shader 会很有用，这样它可以从指定偏移开始采样。该值用于初始化命中表面中的 SID 全局变量。",
+    "\"rayweight\"，float =1：给 mantra 的提示，表示该光线对最终着色的相对贡献。该值被光线裁剪阈值用于限制光线的发出（类似 ray bounce）。",
+    "\"raystyle\"，string =\"refract\"：你发出的光线类型。Mantra 会用 raystyle 同时决定默认的光线追踪 mask 与用于终止光线追踪的反弹上限。\n\n• reflect – 发出反射光线。Mantra 使用反射 mask 与反射上限来终止光线追踪。\n• refract –（默认）发出折射光线。Mantra 使用折射 mask 与折射上限来终止光线追踪。\n• diffuse – 发出漫反射光线。Mantra 对漫反射光线使用漫反射上限。\n• shadow – 发出阴影光线。Mantra 不会修改光线追踪级别；若处于阴影或灯光 shader 内，会针对 shadowmask 进行追踪。\n• primary – 发出主光线。当着色器需要改变主光线方向、又不希望影响仅适用于直接可见对象的渲染设置（如 matte 和 phantom）时，可使用该类型。发出主光线时 Mantra 仍会增加光线追踪级别。\n• nolimit – 发出反射光线，且不限制光线追踪反弹次数。发出 nolimit 光线时 Mantra 仍会增加光线追踪级别。",
+    "\"categories\"，string：用于选择可被光线命中的对象的 category 表达式。指定后会覆盖已有的 reflectcategories 与 refractcategories 参数。\n\n例如，^hidden 会命中所有没有 hidden category 的对象，shiny|happy 会命中具有 shiny 或 happy category 的对象。\n\n可被光线命中的对象由 scope 与 categories 参数的交集决定。",
+    "\"samplebase\"，float =0：通常光线会分布在正在着色的 micropolygon 表面上。该参数可用于控制这个区域。值为 0 会强制所有光线从同一点发出；值为 1 会覆盖整个 micropolygon。（仅 gather）",
+    "\"transparentsamples\"，int =1：配合数组输出做随机透明时使用的透明采样数。通常应设为 1，除非你请求了数组变量形式的导出——此时光线追踪器会为光线上的每个采样在数组中插入一项。\n\n注意\n\n使用 screendoor samplefilter 导入 F 或 ray:material 时，transparentsamples 必须为 1。",
+    "\"ray:origin\"，&vector：光线的原点（在 else 分支中也会定义）。",
+    "\"ray:direction\"，&vector：光线的方向（在 else 分支中也会定义）。",
+    "\"ray:length\"，&float：光线到第一个命中表面的距离。",
+    "\"ray:area\"，&float：光线追踪 scope 中所有几何体的总表面积。",
+    "\"ray:solidangle\"，&float：光线追踪 scope 中所有几何体张开的估计立体角。对于靠近或包围光线原点的大对象，这个估计可能很不准确；而对单个 primitive，估计可以相当准确。",
+    "\"samplefilter\"，string：当参数列表中出现 samplefilter 关键字时，其后所有导入变量都会使用指定的滤波模式。你可以在一条 gather 语句中多次指定 samplefilter，以不同方式滤波不同变量。\n\nsamplefilter 允许的取值有\n\nminimum\n\n取所有采样的最小值。注意对元组值，会逐分量取最小值。\n\nmaximum\n\n取所有采样的最大值。注意对元组值，会逐分量取最大值。\n\nopacity\n\n用 over 操作合成采样。\n\nclosest\n\n这是默认行为，只返回最近的表面。\n\nscreendoor\n\n对采样做随机合成。\n\nsum\n\n返回所有采样值之和。\n\nsum_square\n\n返回所有采样值平方之和。\n\nsum_reciprocal\n\n返回每个采样的倒数之和。",
+    "\"pipeline\"，string：在指定变量时，可以穿插 pipeline 关键字选项，以控制填充读/写变量所处的管线阶段。取值可以是 surface、atmosphere 或 displacement。pipeline 选项可以多次指定，每次使用都会影响其后指定的变量（直到下一次使用 pipeline 为止）。\n\ngather(p, d, \"pipeline\", \"surface\", \"Cf\", surfCf,\n             \"pipeline\", \"atmosphere\" \"Cf\", fogCf, \"P\", hitP)"
+   ],
+   "returns_zh": "",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "按面积采样场景几何体",
+     "note_zh": "示例用 “area” 分布把采样点撒在场景几何体上，并导入被采样表面的 P、Cf 与 scale 输出，模拟一次简单的全局照明近似。",
+     "code": "// Surface Shader（Material VEX：surface main，可用 vcc 编译）\n// 在场景几何体上按面积分布采样，并用采样到的 shader 结果着色当前表面\nsurface main()\n{\n    vector hitP, hitClr;\n    float hitScale;\n    int mask = sample_geometry(P, set(rand(1), rand(2), 0.0), Time,\n                               \"distribution\", \"area\",\n                               \"P\", hitP, \"Cf\", hitClr, \"scale\", hitScale);\n    Cf = hitClr * hitScale;   // 采样点越亮，当前着色越亮\n}"
+    }
+   ]
+  },
+  {
+   "id": "sample_hemisphere",
+   "summary_zh": "给定一对 0 到 1 的均匀随机数，生成半球内的单位向量，可选偏置。",
+   "description_zh": [
+    "根据 u 返回长度为 1 的单位向量。给定 [0,1) 内的均匀随机 u 数对：若 bias 为 0，返回的单位向量在以 center 为中心的单位半球面上关于 u 均匀且连续；若 bias 大于 0，单位向量会平滑地偏向 center；若 bias 介于 -1 和 0 之间，单位向量会偏离 center，偏向地平线。"
+   ],
+   "arguments_zh": [
+    "半球中心的方向。无需归一化。若未指定，中心方向为 (1,0,0)，即沿 x 轴。",
+    "朝 center 方向的偏置，取值介于 -1 与正无穷之间：0 表示无偏，-1 会把所有点压到地平线，正无穷会把所有点收向 center。给定时，u.y 会被替换为 1-pow(1-u.y, 1.0/(bias+1.0))。若想在使用更通用的 sample_direction_cone、sample_sphere_cone 等函数时获得类似偏置，请在调用前对 u.x 做同样的替换。",
+    "0 到 1 之间的一对数值。"
+   ],
+   "returns_zh": "",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "在带偏置的半球内采样方向",
+     "note_zh": "bias 为 0 时是均匀半球采样，bias 越大越集中在 center 附近；示例用 bias=2 让方向更贴近中心方向，并把结果写成 N。",
+     "code": "// Detail Wrangle（Run Over: Detail）\n// 在给定中心方向（这里取 +Y）的半球内取方向，bias 让结果更偏向中心\nvector center = set(0, 1, 0);\nfor (int i = 0; i < 120; i++) {\n    vector2 u = set(rand(i + 0.11), rand(i + 0.77));\n    vector dir = sample_hemisphere(center, 2.0, u);  // bias=0 时为均匀半球\n    int pt = addpoint(0, dir * 0.5);\n    setpointattrib(0, \"N\", pt, dir, \"set\");\n}"
+    }
+   ]
+  },
+  {
+   "id": "sample_hypersphere_cone",
+   "summary_zh": "给定四个 0 到 1 的均匀随机数，生成 4D 单位超球内、与 center 夹角不超过 maxangle 的均匀 vector4。",
+   "description_zh": [
+    "根据 u 返回长度小于 1 的 vector4。给定 [0,1) 内均匀随机的四元 u 向量，返回的向量在单位超球体内、以 center 指向为中心、张角不超过 maxangle 的超体积内，关于 u 均匀且连续。"
+   ],
+   "arguments_zh": [
+    "锥体中心方向。无需归一化。",
+    "偏离 center 的最大角度（弧度）。只要所有 u 值都在 0 到 1 之间，锥体内的任何采样都不会超出该角度。",
+    "0 到 1 之间的四个数值。"
+   ],
+   "returns_zh": "",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "在 4D 超球锥内采样",
+     "note_zh": "4D 采样常用于四元数朝向或 4D 噪声；示例把前三个分量投影到 3D 便于查看，第四个分量单独存成 w 属性。",
+     "code": "// Detail Wrangle（Run Over: Detail）\n// 在 4D 单位超球内、围绕给定 4D 方向的锥体中取采样\nvector4 center = set(0, 0, 0, 1);\nfor (int i = 0; i < 60; i++) {\n    vector4 u = set(rand(i + 0.1), rand(i + 0.3), rand(i + 0.5), rand(i + 0.7));\n    vector4 s = sample_hypersphere_cone(center, radians(40), u);\n    int pt = addpoint(0, set(s.x, s.y, s.z));   // 投影到 3D 便于查看\n    setpointattrib(0, \"w\", pt, s.w);            // 第 4 分量单独存为属性\n}"
+    }
+   ]
+  },
+  {
+   "id": "sample_hypersphere_uniform",
+   "summary_zh": "给定四个 0 到 1 的均匀随机数，生成 4D 单位超球内长度小于 1 的均匀 vector4。",
+   "description_zh": [
+    "根据 u 返回长度小于 1 的 vector4。给定 [0,1) 内均匀随机的四元 u 向量，返回的向量在单位超球体内关于 u 均匀且连续。"
+   ],
+   "arguments_zh": [
+    "0 到 1 之间的四个数值。"
+   ],
+   "returns_zh": "",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "在 4D 单位超球内均匀取点",
+     "note_zh": "示例在 4D 单位超球内均匀采样，并把 4D 长度写成属性，用于校验结果确实落在 0 到 1 之间。",
+     "code": "// Detail Wrangle（Run Over: Detail）\n// 在 4D 单位超球内均匀取点，并把 4D 结果压缩存储到属性上\nfor (int i = 0; i < 100; i++) {\n    vector4 u = set(rand(i + 0.2), rand(i + 0.4), rand(i + 0.6), rand(i + 0.8));\n    vector4 s = sample_hypersphere_uniform(u);  // 长度 < 1\n    int pt = addpoint(0, set(s.x, s.y, s.z));\n    setpointattrib(0, \"w\", pt, s.w);\n    setpointattrib(0, \"len4\", pt, length(s));   // 4D 长度应在 0 到 1 之间\n}"
+    }
+   ]
+  },
+  {
+   "id": "sample_light",
+   "summary_zh": "在光源上采样一个 3D 位置，并在该点运行灯光 shader。",
+   "description_zh": [
+    "该函数会修改下列参数的值：",
+    "Tip\n\n如果你用 sample_light 生成灯光颜色（例如复现 illuminance 循环会产生的 Cl 值），需要把 clr 归一化到 scale：\n\nclr *= scale / luminance(clr);"
+   ],
+   "arguments_zh": [
+    "标识灯光的整数。可以用 getlights 取得影响当前着色表面的灯光 ID 列表。",
+    "应从何处采样灯光的表面点。面光源会尝试按该位置的立体角分布采样——也就是说，离该位置更近的灯光几何体（primitive）会得到更多采样。",
+    "随机值向量，例如由 nextsample 生成的值。目前只使用 sam 的前两个分量。不同的 sam 值对应光源几何体上不同的随机位置。",
+    "着色所用的时间。",
+    "灯光上被采样到的位置。",
+    "灯光 shader 设置的灯光颜色。",
+    "灯光的平均半球强度（对面光源而言）。"
+   ],
+   "returns_zh": "返回一个分量位掩码，指示该灯光影响哪些类型的 component bounce。",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "在光源上采样并着色",
+     "note_zh": "sample_light 通过输出参数返回采样位置、颜色与强度，返回的位掩码表示灯光影响哪些反弹分量；示例把采样结果当作直接光照使用。",
+     "code": "// Surface Shader（Material VEX：surface main，可用 vcc 编译）\n// 从当前表面点 P 向编号 0 的灯光采样，得到采样位置与灯光颜色\nsurface main()\n{\n    int lightid = 0;   // 实际可先用 getlights 取得影响本点的灯光 ID 列表\n    vector lpos, lclr;\n    float lscale;\n    int mask = sample_light(lightid, P, set(rand(1), rand(2), 0.0), Time,\n                            lpos, lclr, lscale);\n    Cf = lclr * lscale;   // clr 需按 scale 归一化后再使用\n}"
+    }
+   ]
+  },
+  {
+   "id": "sample_lognormal",
+   "summary_zh": "基于底层正态分布的参数采样对数正态分布。",
+   "description_zh": [
+    "minvalue,maxvalue\n\n给定时，不再采样完整的对数正态分布，而是在取值限制为 [minvalue,maxvalue] 的分布上采样。",
+    "以指定的 mu 和 sigma 采样对数正态分布，可选 minvalue 和 maxvalue。若想使用更直观的参数 median 与 stddev，请改用 sample_lognormal_by_median。给定 [0,1) 内均匀随机的 u 值，将返回服从对数正态分布的随机数。返回值关于 u 单调递增。",
+    "对数正态分布的采样方式是先采样正态分布再对结果取指数，因此结果始终为正，该分布常用于生成随机的点缩放。"
+   ],
+   "arguments_zh": [
+    "底层正态分布的均值。",
+    "底层正态分布的标准差。",
+    "[0,1) 范围内的一个数值。"
+   ],
+   "returns_zh": "",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "用对数正态分布生成随机缩放",
+     "note_zh": "对数正态分布的结果恒为正，适合做 pscale 这类缩放；示例同时给出未截断与限制在 [0.5,2.0] 内的取值。",
+     "code": "// Detail Wrangle（Run Over: Detail）\n// 用对数正态分布生成正值的随机缩放，适合做大小不一的复制\nfor (int i = 0; i < 80; i++) {\n    float u = rand(i + 0.21);\n    float s = sample_lognormal(0.0, 0.4, u);             // mu=0, sigma=0.4\n    float s2 = sample_lognormal(0.0, 0.4, 0.5, 2.0, u);  // 限制在 [0.5,2.0]\n    int pt = addpoint(0, set(i % 10, i / 10, 0));\n    setpointattrib(0, \"scale\", pt, s);\n    setpointattrib(0, \"scale_clamped\", pt, s2);\n}"
+    }
+   ]
+  },
+  {
+   "id": "sample_lognormal_by_median",
+   "summary_zh": "基于中位数与标准差采样对数正态分布。",
+   "description_zh": [
+    "minvalue,maxvalue\n\n给定时，不再采样完整的对数正态分布，而是在取值限制为 [minvalue,maxvalue] 的分布上采样。",
+    "以指定的 median 和 stddev 采样对数正态分布，可选 minvalue 和 maxvalue。若想改用底层正态分布的参数 mu 与 sigma，请使用 sample_lognormal。给定 [0,1) 内均匀随机的 u 值，将返回服从对数正态分布的随机数。返回值关于 u 单调递增。",
+    "对数正态分布的采样方式是先采样正态分布再对结果取指数，因此结果始终为正，该分布常用于生成随机的点缩放。"
+   ],
+   "arguments_zh": [
+    "分布的中位数。",
+    "若没有 minvalue 与 maxvalue 限制范围，该分布本应具有的中位数。",
+    "分布的标准差。",
+    "若没有 minvalue 与 maxvalue 限制范围，该分布本应具有的标准差（scale）。",
+    "[0,1) 范围内的一个数值。"
+   ],
+   "returns_zh": "",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "以中位数控制对数正态缩放",
+     "note_zh": "相比 mu/sigma，median 与 stddev 更直观；示例以中位数 1.0、标准差 0.25 生成缩放，并对照展示截断到 [0.5,1.5] 后的结果。",
+     "code": "// Detail Wrangle（Run Over: Detail）\n// 直接以 median 与 stddev 控制对数正态缩放，比 mu/sigma 更直观\nfor (int i = 0; i < 80; i++) {\n    float u = rand(i + 0.33);\n    float s = sample_lognormal_by_median(1.0, 0.25, u);            // 中位数 1.0\n    float s2 = sample_lognormal_by_median(1.0, 0.25, 0.5, 1.5, u); // 截断版本\n    int pt = addpoint(0, set(i % 10, i / 10, 0));\n    setpointattrib(0, \"scale\", pt, s);\n    setpointattrib(0, \"scale_clamped\", pt, s2);\n}"
+    }
+   ]
+  },
+  {
+   "id": "sample_normal",
+   "summary_zh": "采样正态（高斯）分布。",
+   "description_zh": [
+    "minvalue,maxvalue\n\n给定时，不再采样完整的正态分布，而是在取值限制为 [minvalue,maxvalue] 的分布上采样。",
+    "以指定的 mean 和 stddev 采样正态分布，可选 minvalue 和 maxvalue。给定 [0,1) 内均匀随机的 u 值，将返回服从正态分布的随机数。返回值关于 u 单调递增。",
+    "vector2、vector 与 vector4 版本返回多个均值为 0、标准差为 1 的采样。这些向量的分布天然是各向同性的，即旋转分布不会改变它，这在模拟中很有用。若要同时限制到原点的最大距离并保持分布各向同性，可以使用：",
+    "sample_normal(0,1,0,maxdist,u.x) * sample_direction_uniform(set(u.y,u.z))"
+   ],
+   "arguments_zh": [
+    "[0,1) 范围内的一个数值，或多个数值。",
+    "分布的均值；未指定时为 0。",
+    "若没有 minvalue 与 maxvalue 限制范围，该分布本应具有的均值。",
+    "分布的标准差（scale）；未指定时为 1。",
+    "若没有 minvalue 与 maxvalue 限制范围，该分布本应具有的标准差（scale）。"
+   ],
+   "returns_zh": "",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "用正态分布做随机抖动",
+     "note_zh": "vector 版本一次给出三个独立的标准正态采样，天然各向同性；示例用它做点位置抖动，并对照演示带 minvalue/maxvalue 的标量版本。",
+     "code": "// Detail Wrangle（Run Over: Detail）\n// vector 版本返回各向同性的正态采样，适合做随机抖动\nfor (int i = 0; i < 100; i++) {\n    vector u = set(rand(i + 0.13), rand(i + 0.41), rand(i + 0.87));\n    vector jitter = sample_normal(u) * 0.1;   // 均值 0、标准差 1\n    int pt = addpoint(0, set(0, 0, 0) + jitter);\n    // 标量版本：均值 0.5、标准差 0.1，并限制在 [0.2,0.8]\n    float f = sample_normal(0.5, 0.1, 0.2, 0.8, u.x);\n    setpointattrib(0, \"f\", pt, f);\n}"
+    }
+   ]
+  },
+  {
+   "id": "sample_orientation_cone",
+   "summary_zh": "给定三个 0 到 1 的均匀随机数，生成与 center 夹角不超过 maxangle 的均匀单位 vector4 朝向。",
+   "description_zh": [
+    "根据 u 返回长度为 1 的单位 vector4。给定 [0,1) 内均匀随机的三元 u 向量，返回的四元数朝向在 center 附近 maxangle 范围内的朝向区域中，关于 u 均匀且连续。"
+   ],
+   "arguments_zh": [
+    "锥体中心的朝向。无需归一化。",
+    "偏离 center 的最大角度（弧度）。只要所有 u 值都在 0 到 1 之间，锥体内的任何采样都不会超出该角度。\n\n注意\n\n该角度是输出所代表的朝向四元数与 center 之间的最大四元数旋转角，它是所采样的单位 4D 超球锥角的 2 倍。maxangle 为 π 会采样所有朝向，但只覆盖全部 4D 单位向量的一半；maxangle 为 2π 才会采样全部 4D 单位向量。",
+    "0 到 1 之间的三个数值。"
+   ],
+   "returns_zh": "",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "在朝向锥内随机取向",
+     "note_zh": "返回值是单位四元数，可直接用 qrotate 旋转向量；示例在无旋转朝向附近取 25 度内的随机朝向，并把朝向与旋转后的方向写入属性。",
+     "code": "// Detail Wrangle（Run Over: Detail）\n// 在单位四元数朝向附近取随机朝向，并把参考向量旋转过去\nvector4 center = set(0, 0, 0, 1);   // 单位四元数：无旋转\nvector4 q = sample_orientation_cone(center, radians(25), set(rand(1), rand(2), rand(3)));\nvector dir = qrotate(q, set(0, 0, 1));   // 用采样到的朝向旋转 +Z\nint pt = addpoint(0, dir);\nsetpointattrib(0, \"orient\", pt, q);      // vector4 属性保存朝向\nsetpointattrib(0, \"N\", pt, dir, \"set\");"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,480 @@
+{
+  "batch_id": "batch_001",
+  "count": 18,
+  "functions": [
+    {
+      "id": "append",
+      "name": "append",
+      "category": "Arrays",
+      "summary_en": "Adds an item to an array or string.",
+      "signatures": [
+        "void append(string &array, string value)",
+        "void append(<type>&array[], <type>value)",
+        "void append(<type>&array[], <type>values[])"
+      ],
+      "description_en": [
+        "Tip\n\nYou can set an individual item in an array using array[n] = x."
+      ],
+      "arguments": [],
+      "returns_en": "",
+      "related": [
+        "Arrays",
+        "len",
+        "push",
+        "resize"
+      ],
+      "official_examples": []
+    },
+    {
+      "id": "argsort",
+      "name": "argsort",
+      "category": "Arrays",
+      "summary_en": "Returns the indices of a sorted version of an array.",
+      "signatures": [
+        "int [] argsort(<type>value[])"
+      ],
+      "description_en": [
+        "• argsort and sort use a stable sort.\n• Use reverse to reverse the order of the sort."
+      ],
+      "arguments": [],
+      "returns_en": "",
+      "related": [
+        "Arrays",
+        "reorder",
+        "sort"
+      ],
+      "official_examples": [
+        {
+          "title": "Sort strings by their length",
+          "code": "cvex main()\n{\n    // Given an array of strings...\n    string colors[] = {\"Red\", \"Green\", \"Blue\", \"Orange\", \"Violet\", \"Indigo\"};\n\n    // Create an array with the corresponding lengths\n    int[] lengths = {};\n    foreach (string name; colors) {\n        push(lengths, len(name));\n    }\n\n    // Sort the lengths and return an array containing the new ordering\n    int[] ordering = argsort(lengths);\n\n    // Get the array of color names but sorted by name length\n    string colors_by_len[] = reorder(colors, ordering);\n\n    printf(\"%s\\n\", colors_by_len);\n}\n\n// Prints {Red, Blue, Green, Orange, Violet, Indigo}",
+          "note_en": ""
+        }
+      ]
+    },
+    {
+      "id": "array",
+      "name": "array",
+      "category": "Arrays",
+      "summary_en": "Efficiently creates an array from its arguments.",
+      "signatures": [
+        "<type>[] array(...)"
+      ],
+      "description_en": [
+        "You should use function-style casting to ensure the array members have the correct type:",
+        "vector v[] = vector[](array( 1, {1,2,3}, 3, s, t, Cl, P, N));\nfloat  f[] = float[](array(1, 2, s, t, length(P-L), length(N)));"
+      ],
+      "arguments": [],
+      "returns_en": "",
+      "related": [
+        "Arrays",
+        "len",
+        "resize"
+      ],
+      "official_examples": []
+    },
+    {
+      "id": "findlowerbound",
+      "name": "findlowerbound",
+      "category": "Arrays",
+      "summary_en": "Finds the largest item smaller than a target value in an array.",
+      "signatures": [
+        "int findlowerbound(<type>array[], <type>target)",
+        "int findlowerbound(<type>array[], <type>target, int start)",
+        "int findlowerbound(<type>array[], <type>target, int start, int end)"
+      ],
+      "description_en": [],
+      "arguments": [],
+      "returns_en": "",
+      "related": [
+        "find",
+        "findsorted",
+        "findlowerboundsorted",
+        "Arrays",
+        "insert",
+        "isvalidindex"
+      ],
+      "official_examples": []
+    },
+    {
+      "id": "findlowerboundsorted",
+      "name": "findlowerboundsorted",
+      "category": "Arrays",
+      "summary_en": "Finds the largest item smaller than a target value in a sorted array.",
+      "signatures": [
+        "int findlowerboundsorted(<type>array[], <type>target)",
+        "int findlowerboundsorted(<type>array[], <type>target, int start)",
+        "int findlowerboundsorted(<type>array[], <type>target, int start, int end)"
+      ],
+      "description_en": [],
+      "arguments": [],
+      "returns_en": "",
+      "related": [
+        "find",
+        "findsorted",
+        "findlowerbound",
+        "sort",
+        "Arrays",
+        "insert",
+        "isvalidindex"
+      ],
+      "official_examples": []
+    },
+    {
+      "id": "findsorted",
+      "name": "findsorted",
+      "category": "Arrays",
+      "summary_en": "Finds an item in a sorted array.",
+      "signatures": [
+        "int findsorted(<type>array[], <type>target)",
+        "int findsorted(<type>array[], <type>target, int start)",
+        "int findsorted(<type>array[], <type>target, int start, int end)"
+      ],
+      "description_en": [],
+      "arguments": [],
+      "returns_en": "",
+      "related": [
+        "find",
+        "findlowerbound",
+        "findlowerboundsorted",
+        "sort",
+        "Arrays",
+        "insert",
+        "isvalidindex"
+      ],
+      "official_examples": []
+    },
+    {
+      "id": "foreach",
+      "name": "foreach",
+      "category": "Arrays",
+      "summary_en": "Loops over the items in an array, with optional enumeration.",
+      "signatures": [],
+      "description_en": [
+        "The length of the array is determined before the first iteration, so if the array is changed during the foreach this will not be reflected in the number of iterations.",
+        "Simple form",
+        "foreach ([element_type] value; array) {\n\n}\n\nThis loops over the members of ‹array›. For each iteration, it copies the current member to ‹value› and then executes ‹statement›. For example:\n\nint an_array[] = {1, 2}\nforeach (int num; an_array) {\n    printf(\"%d\", num);\n}",
+        "Enumerated form",
+        "The second form lets you specify an enumeration variable:\n\nforeach (index; value; array) statement;\nforeach (int index; element_type value; array) statement;\n\nFor each iteration, this form assigns the current position in the array to ‹index›, copies the current member to ‹value›, and executes ‹statement›. For example:\n\nstring days[] = { \"Mon\", \"Tue\", \"Wed\", \"Thu\", \"Fri\" }\nforeach (int i; string name; days) {\n    printf(\"Day number %d is %s\", i, name);\n}\n\nThis is similar to the common Python idiom for i, x in enumerate(xs):."
+      ],
+      "arguments": [],
+      "returns_en": "",
+      "related": [
+        "Arrays"
+      ],
+      "official_examples": []
+    },
+    {
+      "id": "insert",
+      "name": "insert",
+      "category": "Arrays",
+      "summary_en": "Inserts an item, array, or string into an array or string.",
+      "signatures": [
+        "void insert(string &str, int index, string value)",
+        "void insert(<type>&array[], int index, <type>value)",
+        "void insert(<type>&array[], int index, <type>values[])",
+        "int insert(dict &dstdict, string dstkey, dict srcdict, string srckey)",
+        "void insert(dict &dstdict, dict srcdict)"
+      ],
+      "description_en": [
+        "• If the index is negative, it counts from the end of the string or array you're inserting into. (If the negative number is greater than the string/array length, it is clamped to 0.) For example, to insert the number 100 as the second-to-last item in an array: insert(numbers; -1; 100)"
+      ],
+      "arguments": [],
+      "returns_en": "",
+      "related": [
+        "Arrays",
+        "len",
+        "push",
+        "append",
+        "resize",
+        "find",
+        "findlowerbound",
+        "findlowerboundsorted",
+        "findsorted",
+        "isvalidindex",
+        "atof",
+        "atoi",
+        "concat",
+        "decode",
+        "decodeattrib",
+        "decodeparm",
+        "decodeutf8",
+        "encode",
+        "encodeattrib",
+        "encodeparm",
+        "encodeutf8",
+        "error",
+        "expand_udim",
+        "has_udim",
+        "itoa",
+        "join",
+        "lstrip",
+        "makevalidvarname",
+        "match",
+        "pluralize",
+        "print_once",
+        "printf",
+        "relativepath",
+        "replace",
+        "replace_match",
+        "rstrip",
+        "split",
+        "splitpath",
+        "sprintf",
+        "strip",
+        "strlen",
+        "texprintf",
+        "warning"
+      ],
+      "official_examples": []
+    },
+    {
+      "id": "isvalidindex",
+      "name": "isvalidindex",
+      "category": "Arrays",
+      "summary_en": "Checks if the index given is valid for the array or string given.",
+      "signatures": [
+        "int isvalidindex(<type>&array[], int index)",
+        "int isvalidindex(string str, int index)",
+        "int isvalidindex(dict d, string key)"
+      ],
+      "description_en": [],
+      "arguments": [],
+      "returns_en": "",
+      "related": [
+        "Arrays",
+        "len",
+        "find",
+        "findlowerbound",
+        "findlowerboundsorted",
+        "findsorted",
+        "insert",
+        "atof",
+        "atoi",
+        "concat",
+        "decode",
+        "decodeattrib",
+        "decodeparm",
+        "decodeutf8",
+        "encode",
+        "encodeattrib",
+        "encodeparm",
+        "encodeutf8",
+        "error",
+        "expand_udim",
+        "has_udim",
+        "itoa",
+        "join",
+        "lstrip",
+        "makevalidvarname",
+        "match",
+        "pluralize",
+        "print_once",
+        "printf",
+        "relativepath",
+        "replace",
+        "replace_match",
+        "rstrip",
+        "split",
+        "splitpath",
+        "sprintf",
+        "strip",
+        "strlen",
+        "texprintf",
+        "warning"
+      ],
+      "official_examples": []
+    },
+    {
+      "id": "len",
+      "name": "len",
+      "category": "Arrays",
+      "summary_en": "Returns the length of an array.",
+      "signatures": [
+        "int len(<vector>v)",
+        "int len(<matrix>m)",
+        "int len(<type>array[])",
+        "int len(string s)",
+        "int len(dict d)"
+      ],
+      "description_en": [],
+      "arguments": [],
+      "returns_en": "",
+      "related": [
+        "Arrays",
+        "resize"
+      ],
+      "official_examples": []
+    },
+    {
+      "id": "pop",
+      "name": "pop",
+      "category": "Arrays",
+      "summary_en": "Removes the last element of an array and returns it.",
+      "signatures": [
+        "<type> pop(<type>&array[])",
+        "<type> pop(<type>&array[], int index)"
+      ],
+      "description_en": [],
+      "arguments": [],
+      "returns_en": "",
+      "related": [
+        "Arrays",
+        "len",
+        "append",
+        "push",
+        "resize"
+      ],
+      "official_examples": []
+    },
+    {
+      "id": "push",
+      "name": "push",
+      "category": "Arrays",
+      "summary_en": "Adds an item to an array.",
+      "signatures": [
+        "void push(<type>&array[], <type>value)",
+        "void push(<type>&array[], <type>values[])"
+      ],
+      "description_en": [
+        "Tip\n\nYou can set an individual item in an array using array[n] = x."
+      ],
+      "arguments": [],
+      "returns_en": "",
+      "related": [
+        "Arrays",
+        "len",
+        "append",
+        "resize"
+      ],
+      "official_examples": []
+    },
+    {
+      "id": "removeindex",
+      "name": "removeindex",
+      "category": "Arrays",
+      "summary_en": "Removes an item at the given index from an array.",
+      "signatures": [
+        "<type> removeindex(<type>&array[], int index)",
+        "int removeindex(dict &dictionary, string index)"
+      ],
+      "description_en": [],
+      "arguments": [],
+      "returns_en": "",
+      "related": [
+        "Arrays",
+        "pop",
+        "removevalue"
+      ],
+      "official_examples": []
+    },
+    {
+      "id": "removevalue",
+      "name": "removevalue",
+      "category": "Arrays",
+      "summary_en": "Removes an item from an array.",
+      "signatures": [
+        "int removevalue(<type>&array[], <type>value)"
+      ],
+      "description_en": [],
+      "arguments": [],
+      "returns_en": "",
+      "related": [
+        "Arrays",
+        "push",
+        "find",
+        "append",
+        "resize"
+      ],
+      "official_examples": []
+    },
+    {
+      "id": "reorder",
+      "name": "reorder",
+      "category": "Arrays",
+      "summary_en": "Reorders items in an array or string.",
+      "signatures": [
+        "string reorder(string value, int indices[])",
+        "<type>[] reorder(<type>values[], int indices[])"
+      ],
+      "description_en": [
+        "This usually uses a list of indices generated by argsort. See the argsort page for an example.",
+        "• Negative numbers in the index list will read from the end of the array.\n• The length of the resulting array/string is the same as the length of the indices.\n• Out of bound values will insert zeros, but this should be considered an error."
+      ],
+      "arguments": [],
+      "returns_en": "",
+      "related": [
+        "Arrays",
+        "argsort",
+        "reverse",
+        "sort"
+      ],
+      "official_examples": []
+    },
+    {
+      "id": "resize",
+      "name": "resize",
+      "category": "Arrays",
+      "summary_en": "Sets the length of an array.",
+      "signatures": [
+        "void resize(<type>&array[], int size)",
+        "void resize(<type>&array[], int size, <type>val)"
+      ],
+      "description_en": [],
+      "arguments": [],
+      "returns_en": "",
+      "related": [
+        "Arrays",
+        "append",
+        "push",
+        "len"
+      ],
+      "official_examples": []
+    },
+    {
+      "id": "reverse",
+      "name": "reverse",
+      "category": "Arrays",
+      "summary_en": "Returns an array or string in reverse order.",
+      "signatures": [
+        "string reverse(string str)",
+        "<type>[] reverse(<type>values[])"
+      ],
+      "description_en": [],
+      "arguments": [],
+      "returns_en": "",
+      "related": [
+        "Arrays",
+        "reorder",
+        "sort"
+      ],
+      "official_examples": []
+    },
+    {
+      "id": "slice",
+      "name": "slice",
+      "category": "Arrays",
+      "summary_en": "Slices a sub-string or sub-array of a string or array.",
+      "signatures": [
+        "string slice(string s, int start, int end)",
+        "string slice(string s, int start, int end, int step)",
+        "<type>[] slice(<type>s[], int start, int end)",
+        "<type>[] slice(<type>s[], int start, int end, int step)",
+        "string slice(string s, int hasstart, int start, int hasend, int end, int hasstep, int step)",
+        "<type>[] slice(<type>array[], int hasstart, int start, int hasend, int end, int hasstep, int step)"
+      ],
+      "description_en": [
+        "• This is the function equivalent of using value[start:end:step] slicing syntax.\n• If start or end are negative, they count from the end of the string/array.\n• The computed range is clamped to the bounds of the original string/array.\n• If step is zero, the function returns an empty string/array.\n• If step is negative, the items are returned in reverse, and end should be less than start."
+      ],
+      "arguments": [],
+      "returns_en": "",
+      "related": [
+        "Arrays",
+        "len",
+        "push",
+        "append",
+        "resize"
+      ],
+      "official_examples": []
+    }
+  ]
+}

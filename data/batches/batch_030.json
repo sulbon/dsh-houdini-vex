@@ -1,0 +1,673 @@
+{
+  "batch_id": "batch_030",
+  "count": 18,
+  "functions": [
+    {
+      "id": "endswith",
+      "name": "endswith",
+      "category": "Strings",
+      "summary_en": "Indicates the string ends with the specified string.",
+      "signatures": [
+        "int endswith(string haystack, string needle)"
+      ],
+      "description_en": [
+        "Returns 1 if the string ends with the given string. 0 otherwise."
+      ],
+      "arguments": [],
+      "returns_en": "",
+      "related": [
+        "startswith"
+      ],
+      "official_examples": []
+    },
+    {
+      "id": "find",
+      "name": "find",
+      "category": "Strings",
+      "summary_en": "Finds an item in an array or string.",
+      "signatures": [
+        "int find(string haystack, string needle)",
+        "int find(string haystack, string needle, int start)",
+        "int find(string haystack, string needle, int start, int end)",
+        "int [] find(string haystack, string needle)",
+        "int [] find(string haystack, string needle, int start)",
+        "int [] find(string haystack, string needle, int start, int end)",
+        "int find(<type>array[], <type>target)",
+        "int find(<type>array[], <type>target, int start)",
+        "int find(<type>array[], <type>target, int start, int end)",
+        "int [] find(<type>array[], <type>target)",
+        "int [] find(<type>array[], <type>target, int start)",
+        "int [] find(<type>array[], <type>target, int start, int end)"
+      ],
+      "description_en": [
+        "• When you specify an end position, it means the matching substring must start before the end.\n• The scalar versions return -len(haystack)-1 to indicate no matches. This value is intended to cause an error if you try to use it as an index into the string/array.\n• Searching for the empty string always fails. This differs from Python.\n• You cannot use negative indices for the start and end arguments."
+      ],
+      "arguments": [],
+      "returns_en": "",
+      "related": [
+        "len",
+        "push",
+        "append",
+        "resize",
+        "findsorted",
+        "findlowerboundsorted",
+        "findlowerbound",
+        "Arrays",
+        "insert",
+        "isvalidindex",
+        "atof",
+        "atoi",
+        "concat",
+        "decode",
+        "decodeattrib",
+        "decodeparm",
+        "decodeutf8",
+        "encode",
+        "encodeattrib",
+        "encodeparm",
+        "encodeutf8",
+        "error",
+        "expand_udim",
+        "has_udim",
+        "itoa",
+        "join",
+        "lstrip",
+        "makevalidvarname",
+        "match",
+        "pluralize",
+        "print_once",
+        "printf",
+        "relativepath",
+        "replace",
+        "replace_match",
+        "rstrip",
+        "split",
+        "splitpath",
+        "sprintf",
+        "strip",
+        "strlen",
+        "texprintf",
+        "warning"
+      ],
+      "official_examples": []
+    },
+    {
+      "id": "isalpha",
+      "name": "isalpha",
+      "category": "Strings",
+      "summary_en": "Returns 1 if all the characters in the string are alphabetic",
+      "signatures": [
+        "int isalpha(string str)"
+      ],
+      "description_en": [
+        "Returns 1 if all the characters in the string are alphabetic. No numerals, punctuation or other special characters. If any are present then returns 0."
+      ],
+      "arguments": [],
+      "returns_en": "",
+      "related": [
+        "isdigit"
+      ],
+      "official_examples": []
+    },
+    {
+      "id": "isdigit",
+      "name": "isdigit",
+      "category": "Strings",
+      "summary_en": "Returns 1 if all the characters in the string are numeric",
+      "signatures": [
+        "int isdigit(string str)"
+      ],
+      "description_en": [
+        "Returns 1 if all the characters in the string are numeric (0-9). No alphabetic characters, punctuation or other special characters. If any are present then returns 0.",
+        "If passed the string “543.34”, this function will return 0 because “.” is not a digit."
+      ],
+      "arguments": [],
+      "returns_en": "",
+      "related": [
+        "isalpha"
+      ],
+      "official_examples": []
+    },
+    {
+      "id": "itoa",
+      "name": "itoa",
+      "category": "Strings",
+      "summary_en": "Converts an integer to a string.",
+      "signatures": [
+        "string itoa(int number)"
+      ],
+      "description_en": [
+        "Converts an integer to a string."
+      ],
+      "arguments": [],
+      "returns_en": "",
+      "related": [
+        "atof",
+        "atoi",
+        "concat",
+        "decode",
+        "decodeattrib",
+        "decodeparm",
+        "decodeutf8",
+        "encode",
+        "encodeattrib",
+        "encodeparm",
+        "encodeutf8",
+        "error",
+        "expand_udim",
+        "find",
+        "has_udim",
+        "insert",
+        "isvalidindex",
+        "join",
+        "lstrip",
+        "makevalidvarname",
+        "match",
+        "pluralize",
+        "print_once",
+        "printf",
+        "relativepath",
+        "replace",
+        "replace_match",
+        "rstrip",
+        "split",
+        "splitpath",
+        "sprintf",
+        "strip",
+        "strlen",
+        "texprintf",
+        "warning"
+      ],
+      "official_examples": []
+    },
+    {
+      "id": "join",
+      "name": "join",
+      "category": "Strings",
+      "summary_en": "Concatenate all the strings of an array inserting a common spacer.",
+      "signatures": [
+        "string join(string s[], string spacer)"
+      ],
+      "description_en": [
+        "Concatenate all the strings in the array to form a single string. The spacer will be placed between each pair of strings."
+      ],
+      "arguments": [],
+      "returns_en": "",
+      "related": [
+        "atof",
+        "atoi",
+        "concat",
+        "decode",
+        "decodeattrib",
+        "decodeparm",
+        "decodeutf8",
+        "encode",
+        "encodeattrib",
+        "encodeparm",
+        "encodeutf8",
+        "error",
+        "expand_udim",
+        "find",
+        "has_udim",
+        "insert",
+        "isvalidindex",
+        "itoa",
+        "lstrip",
+        "makevalidvarname",
+        "match",
+        "pluralize",
+        "print_once",
+        "printf",
+        "relativepath",
+        "replace",
+        "replace_match",
+        "rstrip",
+        "split",
+        "splitpath",
+        "sprintf",
+        "strip",
+        "strlen",
+        "texprintf",
+        "warning"
+      ],
+      "official_examples": []
+    },
+    {
+      "id": "lstrip",
+      "name": "lstrip",
+      "category": "Strings",
+      "summary_en": "Strips leading whitespace from a string.",
+      "signatures": [
+        "string lstrip(string value)",
+        "string lstrip(string value, string whitespace)"
+      ],
+      "description_en": [
+        "Returns a string with the leading whitespace removed. If whitespace is provided, it is a string of characters that will be stripped."
+      ],
+      "arguments": [],
+      "returns_en": "",
+      "related": [
+        "rstrip",
+        "strip",
+        "atof",
+        "atoi",
+        "concat",
+        "decode",
+        "decodeattrib",
+        "decodeparm",
+        "decodeutf8",
+        "encode",
+        "encodeattrib",
+        "encodeparm",
+        "encodeutf8",
+        "error",
+        "expand_udim",
+        "find",
+        "has_udim",
+        "insert",
+        "isvalidindex",
+        "itoa",
+        "join",
+        "makevalidvarname",
+        "match",
+        "pluralize",
+        "print_once",
+        "printf",
+        "relativepath",
+        "replace",
+        "replace_match",
+        "split",
+        "splitpath",
+        "sprintf",
+        "strlen",
+        "texprintf",
+        "warning"
+      ],
+      "official_examples": []
+    },
+    {
+      "id": "makevalidvarname",
+      "name": "makevalidvarname",
+      "category": "Strings",
+      "summary_en": "Forces a string to conform to the rules for variable names.",
+      "signatures": [
+        "string makevalidvarname(string name)",
+        "string makevalidvarname(string name, string safe_chars)"
+      ],
+      "description_en": [
+        "Variable names in languages such as VEX are only allowed to contain letters, numbers, and underscores, and must not begin with a number. Node names and attribute names in Houdini have similar requirements. This function takes any string, and converts it into a string that obeys these restrictions by replacing invalid characters with an underscore."
+      ],
+      "arguments": [
+        {
+          "name": "name",
+          "description_en": "String that should be turned into a valid variable name."
+        },
+        {
+          "name": "safe_chars",
+          "description_en": "String specifying any extra characters to allow instead of replacing with underscores."
+        }
+      ],
+      "returns_en": "",
+      "related": [
+        "encode",
+        "decode",
+        "hou.text.variableName",
+        "atof",
+        "atoi",
+        "concat",
+        "decodeattrib",
+        "decodeparm",
+        "decodeutf8",
+        "encodeattrib",
+        "encodeparm",
+        "encodeutf8",
+        "error",
+        "expand_udim",
+        "find",
+        "has_udim",
+        "insert",
+        "isvalidindex",
+        "itoa",
+        "join",
+        "lstrip",
+        "match",
+        "pluralize",
+        "print_once",
+        "printf",
+        "relativepath",
+        "replace",
+        "replace_match",
+        "rstrip",
+        "split",
+        "splitpath",
+        "sprintf",
+        "strip",
+        "strlen",
+        "texprintf",
+        "warning"
+      ],
+      "official_examples": []
+    },
+    {
+      "id": "match",
+      "name": "match",
+      "category": "Strings",
+      "summary_en": "This function returns 1 if the subject matches the pattern specified, or 0 if the subject doesn’t match.",
+      "signatures": [
+        "int match(string pattern, string subject)"
+      ],
+      "description_en": [
+        "This function returns 1 if the subject matches the pattern specified, or 0 if the subject doesn’t match. The standard Houdini pattern matching is used. Multiple patterns may be separated by spaces or commas. The special characters for matching are:",
+        "• ? Match any character\n• * Match any substring\n• [list] Match any of the characters specified in the list.\n• If a pattern is prefixed by a caret (^), then subjects which match this pattern will be excluded from the match.",
+        "Examples:",
+        "• a* - Match any string beginning with a.\n• a*,^aardvark - Match any string beginning with a except for aardvark.\n• [abc]*z - Match any string beginning with a, b or c and ending with z.\n• g*,^geo* - Match any string beginning with g, but not any string beginning with geo."
+      ],
+      "arguments": [],
+      "returns_en": "",
+      "related": [
+        "atof",
+        "atoi",
+        "concat",
+        "decode",
+        "decodeattrib",
+        "decodeparm",
+        "decodeutf8",
+        "encode",
+        "encodeattrib",
+        "encodeparm",
+        "encodeutf8",
+        "error",
+        "expand_udim",
+        "find",
+        "has_udim",
+        "insert",
+        "isvalidindex",
+        "itoa",
+        "join",
+        "lstrip",
+        "makevalidvarname",
+        "pluralize",
+        "print_once",
+        "printf",
+        "relativepath",
+        "replace",
+        "replace_match",
+        "rstrip",
+        "split",
+        "splitpath",
+        "sprintf",
+        "strip",
+        "strlen",
+        "texprintf",
+        "warning"
+      ],
+      "official_examples": []
+    },
+    {
+      "id": "opdigits",
+      "name": "opdigits",
+      "category": "Strings",
+      "summary_en": "Returns the integer value of the last sequence of digits of a string",
+      "signatures": [
+        "int opdigits(string str)",
+        "int opdigits()"
+      ],
+      "description_en": [
+        "Returns the integer value of the last sequence of digits in the input string.",
+        "If no argument is passed, the code is equivalent to",
+        "string dir, name;\nsplitpath(opfullpath(\".\"), dir, name);\nreturn opdigits(name);"
+      ],
+      "arguments": [],
+      "returns_en": "",
+      "related": [
+        "isdigit",
+        "atoi"
+      ],
+      "official_examples": []
+    },
+    {
+      "id": "ord",
+      "name": "ord",
+      "category": "Strings",
+      "summary_en": "Converts an UTF8 string into a codepoint.",
+      "signatures": [
+        "int ord(string value)"
+      ],
+      "description_en": [
+        "Returns the code point of the first UTF8 character in the given string.",
+        "If the prefix of the string isn’t a valid UTF8 encoding, or is empty, -1 is returned.",
+        "Overlong UTF8 encodings will return -1."
+      ],
+      "arguments": [],
+      "returns_en": "",
+      "related": [
+        "chr"
+      ],
+      "official_examples": []
+    },
+    {
+      "id": "pluralize",
+      "name": "pluralize",
+      "category": "Strings",
+      "summary_en": "Converts an English noun to its plural.",
+      "signatures": [
+        "string pluralize(string noun)"
+      ],
+      "description_en": [
+        "The English language is full of nonstandard rules for pluralizing nouns. This function will properly create the plural ending for the input string. Only the end of the input string is used."
+      ],
+      "arguments": [],
+      "returns_en": "",
+      "related": [
+        "atof",
+        "atoi",
+        "concat",
+        "decode",
+        "decodeattrib",
+        "decodeparm",
+        "decodeutf8",
+        "encode",
+        "encodeattrib",
+        "encodeparm",
+        "encodeutf8",
+        "error",
+        "expand_udim",
+        "find",
+        "has_udim",
+        "insert",
+        "isvalidindex",
+        "itoa",
+        "join",
+        "lstrip",
+        "makevalidvarname",
+        "match",
+        "print_once",
+        "printf",
+        "relativepath",
+        "replace",
+        "replace_match",
+        "rstrip",
+        "split",
+        "splitpath",
+        "sprintf",
+        "strip",
+        "strlen",
+        "texprintf",
+        "warning"
+      ],
+      "official_examples": []
+    },
+    {
+      "id": "re_find",
+      "name": "re_find",
+      "category": "Strings",
+      "summary_en": "Matches a regular expression in a string",
+      "signatures": [
+        "int re_find(string regex, string input)",
+        "int re_find(string regex, string input, int start)",
+        "int re_find(string regex, string input, int start, int end)",
+        "string re_find(string regex, string input)",
+        "string re_find(string regex, string input, int start)",
+        "string re_find(string regex, string input, int start, int end)",
+        "int re_find(int &start_pos[], int &end_pos[], string regex, string input)",
+        "int re_find(int &start_pos[], int &end_pos[], string regex, string input, int start)",
+        "int re_find(int &start_pos[], int &end_pos[], string regex, string input, int start, int end)",
+        "string [] re_find(string regex, string input)",
+        "string [] re_find(string regex, string input, int start)",
+        "string [] re_find(string regex, string input, int start, int end)"
+      ],
+      "description_en": [],
+      "arguments": [],
+      "returns_en": "",
+      "related": [
+        "re_match",
+        "re_findall",
+        "re_replace",
+        "re_split"
+      ],
+      "official_examples": []
+    },
+    {
+      "id": "re_findall",
+      "name": "re_findall",
+      "category": "Strings",
+      "summary_en": "Finds all instances of the given regular expression in the string",
+      "signatures": [
+        "string [] re_findall(string regex, string input)",
+        "string [] re_findall(string regex, string input, int start)",
+        "string [] re_findall(string regex, string input, int start, int end)"
+      ],
+      "description_en": [
+        "Returns an array of all strings that match the entire regex expression (no capture groups)."
+      ],
+      "arguments": [],
+      "returns_en": "",
+      "related": [
+        "re_find",
+        "re_match",
+        "re_replace",
+        "re_split"
+      ],
+      "official_examples": []
+    },
+    {
+      "id": "re_match",
+      "name": "re_match",
+      "category": "Strings",
+      "summary_en": "Returns 1 if the entire input string matches the expression",
+      "signatures": [
+        "int re_match(string regex, string input)"
+      ],
+      "description_en": [
+        "Returns 1 if the entire input string matches the regex, or 0 if it doesn’t match."
+      ],
+      "arguments": [],
+      "returns_en": "",
+      "related": [
+        "re_find",
+        "re_findall",
+        "re_replace",
+        "re_split"
+      ],
+      "official_examples": []
+    },
+    {
+      "id": "re_replace",
+      "name": "re_replace",
+      "category": "Strings",
+      "summary_en": "Replaces instances of regex_find with regex_replace",
+      "signatures": [
+        "string re_replace(string regex, string replacement, string input, int maxreplace=0)"
+      ],
+      "description_en": [
+        "Returns a string where each non-overlapping match of regex is replaced with replacement. The replacement string can reference captured groups from the regex using $1 syntax.",
+        "If maxreplace is given and not 0, it specifies the maximum number of replacements to do."
+      ],
+      "arguments": [],
+      "returns_en": "",
+      "related": [
+        "re_match",
+        "re_find",
+        "re_findall",
+        "re_split"
+      ],
+      "official_examples": []
+    },
+    {
+      "id": "re_split",
+      "name": "re_split",
+      "category": "Strings",
+      "summary_en": "Splits the given string based on regex match.",
+      "signatures": [
+        "string [] re_split(string regex, string input, int maxsplits=0)"
+      ],
+      "description_en": [
+        "Splits the input string into substrings between matches of regex.",
+        "If maxsplits is given and not 0, it specifies the maximum number of splits to do.",
+        "NOTE: This does not match Python and other split methods as it behaves differently with trailing delimiters. a,b, will only split into two strings. The regex string can be augmented with |($(?!\\s)) to split three tokens. In VEX you frequently will need \\\\s. In a wrangle another escape is needed and \\\\\\\\s is required."
+      ],
+      "arguments": [],
+      "returns_en": "",
+      "related": [
+        "split",
+        "re_match",
+        "re_find",
+        "re_findall",
+        "re_replace"
+      ],
+      "official_examples": []
+    },
+    {
+      "id": "relativepath",
+      "name": "relativepath",
+      "category": "Strings",
+      "summary_en": "Computes the relative path for two full paths.",
+      "signatures": [
+        "string relativepath(string src, string dest)"
+      ],
+      "description_en": [
+        "Computes the relative path required to get from the src path to the dest path."
+      ],
+      "arguments": [],
+      "returns_en": "",
+      "related": [
+        "atof",
+        "atoi",
+        "concat",
+        "decode",
+        "decodeattrib",
+        "decodeparm",
+        "decodeutf8",
+        "encode",
+        "encodeattrib",
+        "encodeparm",
+        "encodeutf8",
+        "error",
+        "expand_udim",
+        "find",
+        "has_udim",
+        "insert",
+        "isvalidindex",
+        "itoa",
+        "join",
+        "lstrip",
+        "makevalidvarname",
+        "match",
+        "pluralize",
+        "print_once",
+        "printf",
+        "replace",
+        "replace_match",
+        "rstrip",
+        "split",
+        "splitpath",
+        "sprintf",
+        "strip",
+        "strlen",
+        "texprintf",
+        "warning"
+      ],
+      "official_examples": []
+    }
+  ]
+}

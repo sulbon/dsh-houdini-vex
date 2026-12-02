@@ -1,0 +1,196 @@
+{
+ "batch_id": "batch_041",
+ "functions": [
+  {
+   "id": "tw_nspace",
+   "summary_zh": "将法线向量从 Texture 空间变换到 World 空间。",
+   "description_zh": [
+    "把法线向量从 Texture 空间变换到 World 空间。"
+   ],
+   "arguments_zh": [],
+   "returns_zh": "",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "把纹理空间法线转到世界空间",
+     "code": "// Snippet（着色上下文，如 Mantra Surface Shader）\n// 从纹理里读到一个法线，它处于 Texture 空间\nvector n_tex = set(0.0, 0.0, 1.0);\n// 变换到 World 空间，供光照模型使用\nvector n_world = tw_nspace(n_tex);\n// 变换只保证方向正确，长度受缩放影响，使用前归一化\nn_world = normalize(n_world);\nprintf(\"world normal = %g, %g, %g\\n\", n_world.x, n_world.y, n_world.z);",
+     "note_zh": "在着色上下文里，把从纹理采样得到的法线从 Texture 空间转到 World 空间，再归一化后参与光照计算。"
+    }
+   ]
+  },
+  {
+   "id": "tw_space",
+   "summary_zh": "将位置值从 Texture 空间变换到 World 空间。",
+   "description_zh": [
+    "把位置值从 Texture 空间变换到 World 空间。"
+   ],
+   "arguments_zh": [],
+   "returns_zh": "",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "把纹理空间位置变换到世界空间",
+     "code": "// Snippet（着色上下文）：Texture 空间位置 -> World 空间\n// 纹理坐标 (u, v) 加一个深度值，构成 Texture 空间的位置\nvector p_tex = set(0.5, 0.25, 0.0);\n// 直接变换一个位置\nvector p_world = tw_space(p_tex);\n// 齐次坐标形式可以完整保留平移分量\nvector4 p4 = set(p_tex.x, p_tex.y, p_tex.z, 1.0);\nvector4 w4 = tw_space(p4);\nprintf(\"world = %g, %g, %g\\n\", p_world.x, p_world.y, p_world.z);\nprintf(\"world4 = %g, %g, %g\\n\", w4.x, w4.y, w4.z);",
+     "note_zh": "用 tw_space 把纹理坐标构成的位置搬到 World 空间，向量形式与齐次坐标形式各演示一次。"
+    }
+   ]
+  },
+  {
+   "id": "tw_vspace",
+   "summary_zh": "将方向向量从 Texture 空间变换到 World 空间。",
+   "description_zh": [
+    "把方向向量从 Texture 空间变换到 World 空间。"
+   ],
+   "arguments_zh": [],
+   "returns_zh": "",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "把纹理空间方向向量转到世界空间",
+     "code": "// Snippet（着色上下文）：Texture 空间方向 -> World 空间\n// 纹理空间里沿 u 方向的单位向量\nvector d_tex = set(1.0, 0.0, 0.0);\n// 方向变换不带平移分量\nvector d_world = tw_vspace(d_tex);\n// 输出前检查长度，非等比缩放会改变方向向量的模\nprintf(\"dir = %g, %g, %g, len = %g\\n\",\n       d_world.x, d_world.y, d_world.z, length(d_world));",
+     "note_zh": "方向向量只受旋转和缩放影响、不含平移，因此和位置要用不同的转换函数；示例把纹理空间的 u 方向搬到世界空间。"
+    }
+   ]
+  },
+  {
+   "id": "vtransform",
+   "summary_zh": "变换一个方向向量。",
+   "description_zh": [
+    "变换表示方向的向量。更多说明见 ptransform。"
+   ],
+   "arguments_zh": [],
+   "returns_zh": "",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "变换方向向量到世界空间",
+     "code": "// Point Wrangle（Run Over: Points）\n// 物体空间的法线方向\nvector n_obj = v@N;\n// 用空间名把方向从当前空间变到 World 空间\nvector n_world = vtransform(\"space:world\", n_obj);\n// 也可以自己取矩阵，再调用矩阵版本的 vtransform\nmatrix m = getspace(\"space:object\", \"space:world\");\nvector n_world2 = vtransform(n_obj, m);\nv@Nworld = normalize(n_world2);\nprintf(\"n_world = %g, %g, %g\\n\", n_world.x, n_world.y, n_world.z);",
+     "note_zh": "用 vtransform 把点上的法线方向换到 World 空间：既可以用空间名直接变换，也可以传入 getspace 得到的矩阵。"
+    }
+   ]
+  },
+  {
+   "id": "wo_nspace",
+   "summary_zh": "将法线向量从 World 空间变换到 Object 空间。",
+   "description_zh": [
+    "把法线向量从 World 空间变换到 Object 空间。"
+   ],
+   "arguments_zh": [],
+   "returns_zh": "",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "把世界空间法线转回物体空间",
+     "code": "// Point Wrangle（Run Over: Points）\n// 假设 @N 已经处于 World 空间（例如由外部数据导入）\nvector n_world = v@N;\n// 换回 Object 空间，方便在局部坐标里做判断\nvector n_obj = wo_nspace(n_world);\n// Object 空间的 x 分量符号反映模型自身的左右朝向\nf@nx_obj = n_obj.x;\nprintf(\"object normal = %g, %g, %g\\n\", n_obj.x, n_obj.y, n_obj.z);",
+     "note_zh": "假设点的法线已经处于 World 空间，用 wo_nspace 换回 Object 空间，之后就能按模型自身的朝向做左右判断。"
+    }
+   ]
+  },
+  {
+   "id": "wo_space",
+   "summary_zh": "将位置值从 World 空间变换到 Object 空间。",
+   "description_zh": [
+    "把位置值从 World 空间变换到 Object 空间。"
+   ],
+   "arguments_zh": [],
+   "returns_zh": "",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "把世界空间位置变换到物体空间",
+     "code": "// Point Wrangle（Run Over: Points）\n// 假设这个位置来自 World 空间\nvector p_world = v@P;\n// 变换到当前物体的 Object 空间\nvector p_obj = wo_space(p_world);\n// 齐次坐标形式可以保留平移分量\nvector4 p4 = set(p_world.x, p_world.y, p_world.z, 1.0);\nvector4 o4 = wo_space(p4);\n// 变换结果存成属性，供后续节点在局部坐标下使用\nv@Pobj = p_obj;\nprintf(\"object pos = %g, %g, %g\\n\", o4.x, o4.y, o4.z);",
+     "note_zh": "用 wo_space 的世界坐标 -> 物体坐标转换，把外部传入的世界坐标位置写成局部坐标属性；向量与齐次坐标两种写法都会走到。"
+    }
+   ]
+  },
+  {
+   "id": "wo_vspace",
+   "summary_zh": "将方向向量从 World 空间变换到 Object 空间。",
+   "description_zh": [
+    "把方向向量从 World 空间变换到 Object 空间。"
+   ],
+   "arguments_zh": [],
+   "returns_zh": "",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "把世界空间方向向量转到物体空间",
+     "code": "// Point Wrangle（Run Over: Points）\n// World 空间里的一个方向，先归一化保证只表示朝向\nvector d_world = normalize(set(1.0, 1.0, 0.0));\n// 方向变换不受平移影响\nvector d_obj = wo_vspace(d_world);\n// 缩放会改变长度，写入属性前归一化\nv@dir_obj = normalize(d_obj);\nprintf(\"object dir = %g, %g, %g\\n\", d_obj.x, d_obj.y, d_obj.z);",
+     "note_zh": "方向向量用 wo_vspace 做 World -> Object 转换，不含平移；示例把世界空间的斜方向换到物体空间后写回属性。"
+    }
+   ]
+  },
+  {
+   "id": "wt_nspace",
+   "summary_zh": "将法线向量从 World 空间变换到 Texture 空间。",
+   "description_zh": [
+    "把法线向量从 World 空间变换到 Texture 空间。"
+   ],
+   "arguments_zh": [],
+   "returns_zh": "",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "把世界空间法线转到纹理空间",
+     "code": "// Snippet（着色上下文）：World 空间法线 -> Texture 空间\n// World 空间里的一个法线方向\nvector n_world = set(0.0, 1.0, 0.0);\n// 变换到当前着色环境的 Texture 空间\nvector n_tex = wt_nspace(n_world);\n// Texture 空间的法线可直接用于和纹理里烘焙好的法线做比较\nprintf(\"texture normal = %g, %g, %g\\n\", n_tex.x, n_tex.y, n_tex.z);",
+     "note_zh": "在着色上下文里用 wt_nspace 把世界空间法线变换到 Texture 空间，可用于按纹理空间方向烘焙或比较法线。"
+    }
+   ]
+  },
+  {
+   "id": "wt_space",
+   "summary_zh": "将位置值从 World 空间变换到 Texture 空间。",
+   "description_zh": [
+    "把位置值从 World 空间变换到 Texture 空间。"
+   ],
+   "arguments_zh": [],
+   "returns_zh": "",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "把世界空间位置投影到纹理空间",
+     "code": "// Snippet（着色上下文）：World 空间位置 -> Texture 空间\n// World 空间里的一个位置\nvector p_world = set(0.0, 1.0, 2.0);\n// 变换后 xy 通常落在 [0, 1]，可作为纹理坐标使用\nvector st = wt_space(p_world);\n// 齐次坐标形式同样可用，额外保留平移\nvector4 p4 = set(p_world.x, p_world.y, p_world.z, 1.0);\nvector4 st4 = wt_space(p4);\nprintf(\"st = %g, %g, depth = %g\\n\", st.x, st.y, st.z);\nprintf(\"st4 = %g, %g\\n\", st4.x, st4.y);",
+     "note_zh": "用 wt_space 把 World 空间的位置换成 Texture 空间坐标，xy 一般落在 0–1，可当作纹理查找的 uv 使用。"
+    }
+   ]
+  },
+  {
+   "id": "wt_vspace",
+   "summary_zh": "将方向向量从 World 空间变换到 Texture 空间。",
+   "description_zh": [
+    "把方向向量从 World 空间变换到 Texture 空间。"
+   ],
+   "arguments_zh": [],
+   "returns_zh": "",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "把世界空间方向向量转到纹理空间",
+     "code": "// Snippet（着色上下文）：World 空间方向 -> Texture 空间\n// 世界空间中的视线方向\nvector view_dir = normalize(set(0.0, 0.0, -1.0));\n// 换到 Texture 空间，方向不含平移\nvector v_tex = wt_vspace(view_dir);\n// 归一化后再参与后续的反射/高光计算\nv_tex = normalize(v_tex);\nprintf(\"texture dir = %g, %g, %g\\n\", v_tex.x, v_tex.y, v_tex.z);",
+     "note_zh": "方向向量用 wt_vspace 做 World -> Texture 转换；示例把视线方向换到 Texture 空间，供基于纹理空间的高光或各向异性计算使用。"
+    }
+   ]
+  },
+  {
+   "id": "usd_addcollectionexclude",
+   "summary_zh": "将一个对象从集合中排除。",
+   "description_zh": [
+    "该函数把对象从集合中排除。通常的做法是往集合的 exclude 列表里加一条显式路径；如果条件足够，也可能只是把该路径从 include 列表里删掉。"
+   ],
+   "arguments_zh": [
+    "要写入的 stage 的 handle。目前唯一合法的值是 0，表示节点中的当前 stage。（该参数将来可能用于写入其他 stage。）",
+    "集合的路径。",
+    "对象的路径，即 primitive、attribute 或 relationship 的路径。"
+   ],
+   "returns_zh": "成功时返回 stagehandle 的值，失败时返回 -1。",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "把对象从 USD 集合中排除",
+     "code": "// Detail Wrangle（Run Over: Detail），在持有 USD stage 的节点中运行\n// stagehandle 传 0 表示当前节点所在的 stage\nstring collpath = usd_makecollectionpath(0, \"/World/geo\", \"proxy_set\");\n// 把 /World/geo/proxy 从该集合里排除，必要时会从 include 列表移除\nint ok = usd_addcollectionexclude(0, collpath, \"/World/geo/proxy\");\nif (ok < 0)\n{\n    printf(\"exclude failed for %s\\n\", collpath);\n}\nelse\n{\n    printf(\"excluded /World/geo/proxy from %s\\n\", collpath);\n}",
+     "note_zh": "在持有 USD stage 的节点中用 usd_addcollectionexclude 把子对象移出集合，先拼出集合路径，再按返回值判断是否成功。"
+    }
+   ]
+  }
+ ]
+}

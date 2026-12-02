@@ -1,0 +1,304 @@
+{
+  "batch_id": "batch_014",
+  "functions": [
+    {
+      "id": "atan",
+      "summary_zh": "返回参数的反正切值。",
+      "description_zh": [],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "用高与底边反推坡度角",
+          "note_zh": "在 Detail Wrangle 中由高与底边算出正切值，再用 atan 取弧度角；同时演示向量版本逐分量求反正切。",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 用 atan 由高与底边反推坡度角，并演示向量版本\nfloat rise = 3.0;\nfloat run = 4.0;\nfloat angle = atan(rise / run);          // 单参数：返回弧度，范围 -π/2..π/2\nvector dir = normalize({1, 1, 0});\nvector angles = atan(dir);               // 向量版本逐分量求反正切\nf@angle_rad = angle;\nf@angle_deg = degrees(angle);            // 转为角度便于查看\nv@angle_vec = angles;"
+        }
+      ]
+    },
+    {
+      "id": "atan2",
+      "summary_zh": "返回 y/x 的反正切值。",
+      "description_zh": [
+        "返回 y/x 的反正切主值，并根据两个参数的符号确定结果所在象限。返回值范围为 -π 到 π。"
+      ],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "计算 XY 平面的极角",
+          "note_zh": "用 atan2(y, x) 求每个点在 XY 平面上的极角，两个参数的符号保证结果落在正确的象限。",
+          "code": "// Point Wrangle（Run Over: Points）\n// 用 atan2 求每个点在 XY 平面上的极角\nfloat ang = atan2(@P.y, @P.x);           // 两个参数为 y 与 x，符号决定象限\nf@angle = ang;                           // 范围 -π..π\nf@angle_deg = degrees(ang);\nf@radius = length(set(@P.x, @P.y, 0));"
+        }
+      ]
+    },
+    {
+      "id": "atan2pi",
+      "summary_zh": "返回 y/x 的反正切值再除以 Pi。",
+      "description_zh": [
+        "返回 y/x 的反正切主值，并根据两个参数的符号确定结果所在象限。返回值范围为 -1 到 1。"
+      ],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "得到归一化到 -1..1 的极角",
+          "note_zh": "atan2pi 返回 atan2(y,x)/π，结果天然落在 -1..1，乘 180 就能直接得到角度值。",
+          "code": "// Point Wrangle（Run Over: Points）\n// atan2pi 返回 atan2(y,x)/π，范围 -1..1\nfloat t = atan2pi(@P.y, @P.x);\nf@angle_pi = t;\nf@angle_deg = t * 180.0;                 // 已含 /π，再 *180 即得角度\nf@radius = length(set(@P.x, @P.y, 0));"
+        }
+      ]
+    },
+    {
+      "id": "atanpi",
+      "summary_zh": "返回参数的反正切值再除以 Pi。",
+      "description_zh": [],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "把坡度角归一化到 -0.5..0.5",
+          "note_zh": "atanpi 等价于 atan(n)/PI，结果直接以 π 为单位，乘 180 即可换回角度。",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// atanpi 返回 atan(n)/π，结果落在 -0.5..0.5\nfloat slope = 1.5;\nfloat a = atanpi(slope);                 // 等价于 atan(slope) / PI\nvector n = normalize({1, 1, 0});\nv@a_vec = atanpi(n);                     // 向量版本逐分量处理\nf@a_norm = a;\nf@a_deg = a * 180.0;"
+        }
+      ]
+    },
+    {
+      "id": "avg",
+      "summary_zh": "返回输入值的平均值。",
+      "description_zh": [],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "求一组 point 的平均位置",
+          "note_zh": "演示 avg 的三种用法：vector 数组返回平均位置、float 数组返回平均高度、变参形式求标量平均。",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// avg 求一组 point 位置的中心，并演示数组与变参形式\nvector pts[] = {{0,0,0}, {1,0,0}, {0,2,0}};\nvector center = avg(pts);                // 数组版本：各元素平均值\nfloat heights[] = {1.0, 2.5, 4.0};\nf@avg_height = avg(heights);             // 标量数组同样适用\nv@center = center;\nf@avg_mix = avg(0, 10, 20);              // 变参版本求标量平均"
+        }
+      ]
+    },
+    {
+      "id": "cbrt",
+      "summary_zh": "返回参数的立方根。",
+      "description_zh": [],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "用立方根压缩径向距离",
+          "note_zh": "cbrt 对负数也返回负实根；示例对点到原点的距离取立方根，并演示逐分量的向量版本。",
+          "code": "// Point Wrangle（Run Over: Points）\n// cbrt 求立方根，负数返回负实根，常用于压缩较大的径向距离\nfloat dist = length(@P);\nf@dist_cbrt = cbrt(dist);\nv@dir_cbrt = cbrt(@P);                   // 向量版本逐分量求立方根\nf@check = cbrt(27.0);                    // 结果为 3"
+        }
+      ]
+    },
+    {
+      "id": "ceil",
+      "summary_zh": "返回大于或等于参数的最小整数。",
+      "description_zh": [],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "把坐标向上吸附到整数格点",
+          "note_zh": "用 ceil 向上取整，把连续坐标吸附到更大的整数格点，向量版本会逐分量取整。",
+          "code": "// Point Wrangle（Run Over: Points）\n// ceil 向上取整：把连续坐标吸附到更大的整数格点\nfloat step = 1.0;\nvector snapped = ceil(@P / step) * step;  // 向量版本逐分量向上取整\nv@P_snapped = snapped;\nf@c_sum = snapped.x + snapped.y + snapped.z;"
+        }
+      ]
+    },
+    {
+      "id": "combinelocaltransform",
+      "summary_zh": "结合本地变换与父级变换，并处理缩放继承。",
+      "description_zh": [
+        "根据本地变换与父级世界变换返回新的世界变换。",
+        "根据本地变换与父级世界变换返回新的世界变换。包含任何继承缩放的本地变换会存入 effective_local_transform 矩阵；当模式为 SCALE_INHERIT_OFFSET_AND_SCALE 或 SCALE_INHERIT_SCALE_ONLY 时，父级的本地缩放会作为子级本地变换的一部分传递下去，因此该值与传入的 local 矩阵不同。"
+      ],
+      "arguments_zh": [
+        "指定父级变换的缩放继承如何作用于结果。取值为 math.h 中的以下定义之一：\n\n• SCALE_INHERIT_DEFAULT (0) - 简单继承：world = local * parent_world\n• SCALE_INHERIT_OFFSET_ONLY (1) - 子级不随父级本地缩放而缩放，但本地平移会被缩放：world = local_scale_rotates * invert(parent_local_scales) * local_translates * parent_world\n• SCALE_INHERIT_OFFSET_AND_SCALE (2) - 本地平移照旧被缩放，同时父级本地缩放由子级在本地空间中重新施加：world = parent_local_scales * local_scale_rotates * invert(parent_local_scales) * T * parent_world\n• SCALE_INHERIT_SCALE_ONLY (3) - 本地平移不被缩放，但父级本地缩放由子级在本地空间中重新施加：world = parent_local_scales * local * invert(parent_local_scales) * parent_world\n• SCALE_INHERIT_IGNORE (4) - 子级完全忽略父级本地缩放：world = local * invert(parent_local_scales) * parent_world"
+      ],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "合成带缩放继承的世界变换",
+          "note_zh": "以缩放继承模式 2（SCALE_INHERIT_OFFSET_AND_SCALE）合成世界变换，并通过有效本地变换观察父级缩放被重新施加的效果。",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 把子级本地变换与父级变换合成世界变换，并取回有效本地变换\nmatrix local = maketransform(0, 0, {1, 0, 0}, {0, 0, 0}, {1, 1, 1});         // 子级：仅平移\nmatrix parent_local = maketransform(0, 0, {0, 0, 0}, {0, 0, 0}, {2, 2, 2});  // 父级本地：缩放\nmatrix parent_world = maketransform(0, 0, {4, 0, 0}, {0, 0, 0}, {1, 1, 1});  // 父级世界：平移\nmatrix effective;\nmatrix world = combinelocaltransform(local, parent_world, parent_local,\n                                     2, effective);  // 2 = SCALE_INHERIT_OFFSET_AND_SCALE\nv@world_origin = {0, 0, 0} * world;\nv@effective_origin = {0, 0, 0} * effective;"
+        }
+      ]
+    },
+    {
+      "id": "cos",
+      "summary_zh": "返回参数的余弦值。",
+      "description_zh": [],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "用余弦生成沿 X 的波纹",
+          "note_zh": "把 @P.x 当作角度求余弦，再把结果用于位移点的 Y 坐标；同时演示向量版本逐分量求余弦。",
+          "code": "// Point Wrangle（Run Over: Points）\n// 用 cos 生成沿 X 方向的波纹，并把结果写入属性\nfloat ang = @P.x * 2.0;\nf@cos_val = cos(ang);\nv@cos_vec = cos(@P * 0.5);               // 向量版本逐分量求余弦\n@P.y += 0.2 * cos(ang);                  // 用余弦结果位移点"
+        }
+      ]
+    },
+    {
+      "id": "cosh",
+      "summary_zh": "返回参数的双曲余弦值。",
+      "description_zh": [],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "用双曲余弦的倒数做衰减权重",
+          "note_zh": "cosh 增长很快，因此这里取它的倒数得到一个平滑衰减的权重；向量版本对每个分量分别求值。",
+          "code": "// Point Wrangle（Run Over: Points）\n// cosh 为双曲余弦，增长很快，这里用它的倒数做权重\nfloat x = @P.x;\nf@cosh_val = cosh(x);\nv@cosh_vec = cosh(@P * 0.5);             // 逐分量求双曲余弦\nfloat w = 1.0 / cosh(x);\nf@weight = w;"
+        }
+      ]
+    },
+    {
+      "id": "cospi",
+      "summary_zh": "返回参数乘以 Pi 之后的余弦值。",
+      "description_zh": [],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "用 cos(n*π) 生成对称权重",
+          "note_zh": "cospi(n) 等价于 cos(n*π)，n 为整数时结果为 ±1，因此很适合做周期性的对称权重。",
+          "code": "// Point Wrangle（Run Over: Points）\n// cospi 返回 cos(n*π)，n 为整数时结果为 ±1，适合做对称权重\nf@a = cospi(@P.x);                       // 等价于 cos(@P.x * PI)\nv@a_vec = cospi(@P * 0.5);               // 向量版本逐分量处理\nf@weight = 0.5 + 0.5 * cospi(@P.x);      // 映射到 0..1"
+        }
+      ]
+    },
+    {
+      "id": "cross",
+      "summary_zh": "返回两个向量的叉积。",
+      "description_zh": [
+        "返回两个向量的叉积。"
+      ],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "叉积求法线与平行四边形面积",
+          "note_zh": "两个边向量叉乘得到垂直法线，叉积的模长等于它们构成的平行四边形面积。",
+          "code": "// Point Wrangle（Run Over: Points）\n// cross 求叉积：两个边向量叉乘得到法线，模长即平行四边形面积\nvector a = set(1, 0, 0);\nvector b = set(0, 1, 0);\nvector n = cross(a, b);                  // 结果为 {0,0,1}\nv@normal = normalize(n);\nf@area = length(n);"
+        }
+      ]
+    },
+    {
+      "id": "determinant",
+      "summary_zh": "计算矩阵的行列式。",
+      "description_zh": [
+        "参见矩阵行列式（matrix determinant）相关说明。"
+      ],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "比较 2x2、3x3、4x4 矩阵的行列式",
+          "note_zh": "行列式为 0 说明变换把空间压扁、矩阵不可逆；示例分别对 2x2、3x3 与单位 4x4 矩阵求值。",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// determinant 取行列式：为 0 表示变换把空间压扁、不可逆\nmatrix3 m3 = {{1,0,0}, {0,2,0}, {0,0,4}};\nmatrix2 m2 = {{1,0}, {0,4}};\nmatrix m4 = ident();\nf@det3 = determinant(m3);                // 1*2*4 = 8\nf@det2 = determinant(m2);                // 1*4 = 4\nf@det4 = determinant(m4);                // 单位矩阵为 1"
+        }
+      ]
+    },
+    {
+      "id": "diag",
+      "summary_zh": "提取矩阵对角线元素，或用向量构造对角矩阵。",
+      "description_zh": [
+        "提取输入矩阵的主对角线。",
+        "以输入向量为主对角线构造对角矩阵。"
+      ],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "构造对角矩阵并取回对角线",
+          "note_zh": "先用 diag(vector) 构造对角矩阵，再用 diag(matrix) 提取主对角线，验证两个方向互逆。",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 先用 diag 构造对角矩阵，再提取对角线，验证往返一致\nvector d = {1, 2, 3};\nmatrix3 m = diag(d);                     // 以 d 为主对角线构造 3x3 对角矩阵\nvector back = diag(m);                   // 提取主对角线\nv@diag_out = back;\nf@trace_val = back.x + back.y + back.z;"
+        }
+      ]
+    },
+    {
+      "id": "diagonalizesymmetric",
+      "summary_zh": "对角化对称矩阵。",
+      "description_zh": [
+        "对角化一个对称矩阵。",
+        "返回正交矩阵；它与第二个参数所隐含的对角矩阵组合后，可还原出原始对称矩阵。",
+        "在分析一系列 outerproduct 更新累加的结果时，这很有用。"
+      ],
+      "arguments_zh": [
+        "要对角化的对称矩阵。",
+        "对角矩阵的对角元素。"
+      ],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "对角化对称矩阵并验证重构",
+          "note_zh": "diagonalizesymmetric 返回正交矩阵并把对角元素写入第二个参数；示例用 rot * rot^T 验证正交性，并检查行列式与对角元素。",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// diagonalizesymmetric 把对称矩阵分解为正交矩阵与对角元素\nmatrix3 sym = {{2,1,0}, {1,2,0}, {0,0,3}};   // 对称矩阵\nvector diag_vals;\nmatrix3 rot = diagonalizesymmetric(sym, diag_vals);  // rot 为正交矩阵\nv@eigenvalues = diag_vals;                    // 对角元素即特征值\nmatrix3 check = rot * transpose(rot);         // 正交矩阵：rot * rot^T = I\nf@det_rot = determinant(rot);                 // 行列式为 ±1\nf@ortho_err = determinant(check) - 1.0;       // 接近 0 说明正交"
+        }
+      ]
+    },
+    {
+      "id": "distance_pointline",
+      "summary_zh": "返回点 Q 到过 O 且平行于 D 的无限直线的最近距离。",
+      "description_zh": [
+        "该函数返回 point ‹Q› 到过 point ‹O› 且平行于 ‹D› 的无限直线的最近距离。方向向量 ‹D› 无需归一化。"
+      ],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "计算点到无限直线的距离",
+          "note_zh": "直线由点 O 与方向 D 定义，D 不必归一化；方向取 X 轴时距离就是点在 YZ 平面上的径向距离。",
+          "code": "// Point Wrangle（Run Over: Points）\n// 求每个点到无限直线（过 O、方向 D）的最近距离\nvector O = {0, 0, 0};\nvector D = {1, 0, 0};                    // 方向无需归一化\nfloat d = distance_pointline(@P, O, D);\nf@dist_line = d;"
+        }
+      ]
+    },
+    {
+      "id": "distance_pointray",
+      "summary_zh": "返回点 Q 到以 O 为起点、沿 D 方向延伸的半无限射线的最近距离。",
+      "description_zh": [
+        "该函数返回 point ‹Q› 到从 point ‹O› 出发且平行于 ‹D› 的半无限射线的最近距离。方向向量 ‹D› 无需归一化。"
+      ],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "比较点到正向与反向射线的距离",
+          "note_zh": "射线只沿 D 方向延伸，落在起点反侧的点的最近点会退化为 O；示例同时计算反向射线以作对比。",
+          "code": "// Point Wrangle（Run Over: Points）\n// 半无限射线：从 O 沿 D 延伸，点在射线反侧时最近点退化为 O\nvector O = {0, 0, 0};\nvector D = normalize({1, 0, 0});\nf@dist_ray = distance_pointray(@P, O, D);\nf@dist_ray_back = distance_pointray(@P, O, -D);  // 反向射线对比"
+        }
+      ]
+    },
+    {
+      "id": "distance_pointsegment",
+      "summary_zh": "返回点 Q 到 P0 与 P1 之间有限线段的最近距离。",
+      "description_zh": [
+        "该函数返回 point ‹Q› 到 point ‹P0› 与 ‹P1› 之间有限线段的最近距离。"
+      ],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "标记靠近线段的点",
+          "note_zh": "distance_pointsegment 给出点到有限线段的最短距离，示例用阈值标记附近的点，便于后续做影响范围。",
+          "code": "// Point Wrangle（Run Over: Points）\n// 点到有限线段的最近距离，常用于骨骼/边的影响范围判断\nvector P0 = {0, 0, 0};\nvector P1 = {0, 1, 0};\nfloat d = distance_pointsegment(@P, P0, P1);\nf@dist_seg = d;\nif (d < 0.25) i@in_range = 1;            // 标记靠近线段的点"
+        }
+      ]
+    }
+  ]
+}

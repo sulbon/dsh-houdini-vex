@@ -1,0 +1,159 @@
+{
+  "batch_id": "batch_032",
+  "functions": [
+    {
+      "id": "osd_limitnormal",
+      "summary_zh": "用 Open Subdiv 计算 point attribute 在细分极限面处的法线。",
+      "description_zh": [
+        "osd_limitnormal 计算指定为细分曲面的几何体上某个 point attribute 的法线。"
+      ],
+      "arguments_zh": [
+        "当在节点上下文（例如 wrangle SOP）中运行时，该参数可以是一个整数，表示要读取的输入编号（从 0 开始）。\n\n也可以是一个字符串，指定要读取的几何文件（例如 .bgeo）。在 Houdini 内部运行时，还可以是 op:/path/to/sop 引用。",
+        "相对于给定属性值处细分极限面的法线向量会存入传给此参数的 vector。"
+      ],
+      "returns_zh": "计算属性成功返回 1，失败返回 0。\n\n失败的可能原因包括：\n\n• 几何体不包含多边形，或拓扑无法用 Open Subdiv 转换\n• 输入几何体上不存在该 attribute。\n• attribute 的尺寸/类型与结果参数的 VEX 类型不匹配。",
+      "example_notes_zh": [
+        ""
+      ],
+      "generated_examples": []
+    },
+    {
+      "id": "osd_limitsurface",
+      "summary_zh": "用 Open Subdiv 在细分极限面上计算 point attribute 的值。",
+      "description_zh": [
+        "osd_limitsurface 计算指定为细分曲面的几何体上某个 point attribute 的值。",
+        "若要处理 vertex attribute，请改用 osd_limitsurfacevertex。"
+      ],
+      "arguments_zh": [
+        "当在节点上下文（例如 wrangle SOP）中运行时，该参数可以是一个整数，表示要读取的输入编号（从 0 开始）。\n\n也可以是一个字符串，指定要读取的几何文件（例如 .bgeo）。在 Houdini 内部运行时，还可以是 op:/path/to/sop 引用。",
+        "计算出的属性值会存入传给此参数的变量。变量类型应与所读取属性的类型一致。"
+      ],
+      "returns_zh": "计算属性成功返回 1，失败返回 0。\n\n失败的可能原因包括：\n\n• 几何体不包含多边形，或拓扑无法用 Open Subdiv 转换\n• 输入几何体上不存在该 attribute。\n• attribute 的尺寸/类型与结果参数的 VEX 类型不匹配。",
+      "example_notes_zh": [
+        ""
+      ],
+      "generated_examples": []
+    },
+    {
+      "id": "osd_limitsurfacevertex",
+      "summary_zh": "用 Open Subdiv 在细分极限面上计算 vertex attribute 的值。",
+      "description_zh": [
+        "该函数与 osd_limitsurface 类似，但用于 vertex attribute 而不是 point attribute。更多信息请参阅 osd_limitsurface。"
+      ],
+      "arguments_zh": [
+        "当在节点上下文（例如 wrangle SOP）中运行时，该参数可以是一个整数，表示要读取的输入编号（从 0 开始）。\n\n也可以是一个字符串，指定要读取的几何文件（例如 .bgeo）。在 Houdini 内部运行时，还可以是 op:/path/to/sop 引用。"
+      ],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "用 osd_limitsurfacevertex 读取极限面上的顶点 UV",
+          "note_zh": "在 Detail Wrangle 中遍历粗网格面，按面内中心参数坐标求顶点属性 uv 在细分极限面上的值，并打印结果；属性不存在时函数返回 0。",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 遍历每个粗网格面，在面内中心参数（0.5, 0.5）处求顶点属性 uv 的细分极限值\nint nprims = nprimitives(0);\nfor (int prim = 0; prim < nprims; prim++)\n{\n    vector uv;\n    // face_id 用 Houdini 面号，u/v 是面内参数坐标（0–1）\n    if (osd_limitsurfacevertex(0, \"uv\", prim, 0.5, 0.5, uv))\n        printf(\"prim %d: uv = %g %g\", prim, uv.x, uv.y);\n    else\n        printf(\"prim %d: no uv attribute\", prim);\n}"
+        }
+      ]
+    },
+    {
+      "id": "osd_limitvertex",
+      "summary_zh": "用 Open Subdiv 在细分极限面上计算 vertex attribute 的值，并求出全部一阶与二阶偏导数。",
+      "description_zh": [
+        "osd_limitvertex 在指定为细分曲面的几何体上计算 vertex attribute 的值，并同时给出全部一阶与二阶偏导数。"
+      ],
+      "arguments_zh": [
+        "当在节点上下文（例如 wrangle SOP）中运行时，该参数可以是一个整数，表示要读取的输入编号（从 0 开始）。\n\n也可以是一个字符串，指定要读取的几何文件（例如 .bgeo）。在 Houdini 内部运行时，还可以是 op:/path/to/sop 引用。",
+        "计算出的属性值会存入传给此参数的变量。所有输出变量的类型应与所读取属性的类型一致。",
+        "计算出的属性值沿 U 参数方向的一阶偏导数。",
+        "计算出的属性值沿 V 参数方向的一阶偏导数。",
+        "计算出的属性值沿 U 参数方向的二阶偏导数。",
+        "计算出的属性值的二阶混合偏导数。",
+        "计算出的属性值沿 V 参数方向的二阶偏导数。"
+      ],
+      "returns_zh": "计算属性成功返回 1，失败返回 0。\n\n失败的可能原因包括：\n\n• 几何体不包含多边形，或拓扑无法用 Open Subdiv 转换\n• 输入几何体上不存在该 attribute。\n• attribute 的尺寸/类型与结果参数的 VEX 类型不匹配。",
+      "example_notes_zh": [
+        ""
+      ],
+      "generated_examples": []
+    },
+    {
+      "id": "osd_lookupface",
+      "summary_zh": "输出 OSD patch 上给定坐标对应的 Houdini 面及其 UV 坐标。",
+      "description_zh": [
+        "几何体中的每个多边形都会生成一个或多个 Catmull-Clark 细分 patch：四边形生成单个 patch，五边形生成五个 patch。此函数用于在细分 patch 编号与 Houdini 多边形（面）之间建立映射。反向映射（从面到 patch）的函数是 osd_lookuppatch。"
+      ],
+      "arguments_zh": [
+        "当在节点上下文（例如 wrangle SOP）中运行时，该参数可以是一个整数，表示要读取的输入编号（从 0 开始）。\n\n也可以是一个字符串，指定要读取的几何文件（例如 .bgeo）。在 Houdini 内部运行时，还可以是 op:/path/to/sop 引用。",
+        "OSD patch 的 ID 编号。",
+        "细分 patch 中要映射到 Houdini primitive 上的坐标。取值应在 0 到 1 之间。",
+        "函数会把对应面的 Houdini primitive 编号写入此变量。",
+        "函数会把 Houdini 面上对应的 U/V 坐标写入这两个变量。输出坐标的取值在 0 到 1 之间。"
+      ],
+      "returns_zh": "成功返回 1，出错返回 0。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "用 osd_lookupface 把 patch 坐标映射回多边形面",
+          "note_zh": "在 Detail Wrangle 中遍历所有 OSD patch，取每个 patch 的中心参数坐标（0.5, 0.5）反查它所在的 Houdini 面及面内 UV。",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 把每个 OSD patch 的中心坐标映射回 Houdini 多边形面\nint npatches = osd_patchcount(0);   // 整个几何体的 patch 总数\nfor (int patch = 0; patch < npatches; patch++)\n{\n    int face;\n    float face_u, face_v;\n    if (osd_lookupface(0, patch, 0.5, 0.5, face, face_u, face_v))\n        printf(\"patch %d -> face %d at (%g, %g)\", patch, face, face_u, face_v);\n    // 反查函数可用 osd_lookuppatch\n}"
+        }
+      ]
+    },
+    {
+      "id": "osd_lookuppatch",
+      "summary_zh": "输出 Houdini 多边形面上给定坐标对应的 OSD patch 及其 UV 坐标。",
+      "description_zh": [
+        "给定 face_id 以及面内某点的纹理坐标（face_u 和 face_v），该函数返回对应的 patch_id（Catmull-Clark 细分面）以及 patch 插值参数（patch_u 和 patch_v）。反向映射（从 patch 到面）的函数是 osd_lookupface。"
+      ],
+      "arguments_zh": [
+        "当在节点上下文（例如 wrangle SOP）中运行时，该参数可以是一个整数，表示要读取的输入编号（从 0 开始）。\n\n也可以是一个字符串，指定要读取的几何文件（例如 .bgeo）。在 Houdini 内部运行时，还可以是 op:/path/to/sop 引用。",
+        "Houdini 多边形面的 primitive 编号。",
+        "面内坐标（face_u、face_v），取值应在 0 到 1 之间。三角形并非所有取值都有效。纹理坐标应按传入的 attribute 来指定；若传入无效坐标，函数会失败并返回 0。",
+        "函数会把对应的 OSD patch 编号写入此变量。该整数同时也是进行 PTex 纹理映射时用于标识面的编号。",
+        "函数会把 OSD patch 上对应的 U/V 坐标写入这两个变量。"
+      ],
+      "returns_zh": "成功返回 1，出错返回 0。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "用 osd_lookuppatch 把面内坐标映射到 OSD patch",
+          "note_zh": "在 Primitive Wrangle 中对每个面取面内中心坐标（0.5, 0.5），转换为对应的 patch 编号与 patch UV，再打印出来。",
+          "code": "// Primitive Wrangle（Run Over: Primitives）\n// 把每个面的面内中心坐标转换成对应的 OSD patch 编号及其 UV\nint patch;\nfloat patch_u, patch_v;\nif (osd_lookuppatch(0, @primnum, 0.5, 0.5, patch, patch_u, patch_v))\n    printf(\"face %d -> patch %d at (%g, %g)\", @primnum, patch, patch_u, patch_v);\nelse\n    printf(\"face %d: invalid face coordinates\", @primnum);\n// 反向映射可用 osd_lookupface"
+        }
+      ]
+    },
+    {
+      "id": "osd_patchcount",
+      "summary_zh": "返回细分几何体的 patch 总数，或指定面生成的 patch 数量。",
+      "description_zh": [],
+      "arguments_zh": [
+        "当在节点上下文（例如 wrangle SOP）中运行时，该参数可以是一个整数，表示要读取的输入编号（从 0 开始）。\n\n也可以是一个字符串，指定要读取的几何文件（例如 .bgeo）。在 Houdini 内部运行时，还可以是 op:/path/to/sop 引用。"
+      ],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "用 osd_patchcount 统计 patch 总数",
+          "note_zh": "在 Detail Wrangle 中先取整个几何体的 patch 总数，再逐面累加单面 patch 数，两者应一致，可用于检查拓扑转换是否成功。",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 两种重载：osd_patchcount(geo) 返回总数，osd_patchcount(geo, face) 返回单面数量\nint total = osd_patchcount(0);\nint sum = 0;\nfor (int prim = 0; prim < nprimitives(0); prim++)\n    sum += osd_patchcount(0, prim);\nprintf(\"total patches: %d, summed per face: %d\", total, sum);\n// 每个面生成的 patch 编号可直接用 osd_patches 取得"
+        }
+      ]
+    },
+    {
+      "id": "osd_patches",
+      "summary_zh": "返回细分外壳中各个 patch 的 ID 列表。",
+      "description_zh": [
+        "该函数使用以下算法实现：",
+        "int []\nosd_patches(const string file; const face_id)\n{\n    int        patches[] = {};\n    int        first = osd_firstpatch(file, face_id);\n    if (first >= 0)\n    {\n        int        npatches = osd_patchcount(file, face_id);\n        for (int i = 0; i < npatches; i++)\n            append(patches, first+i);\n    }\n    return patches;\n}"
+      ],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "用 osd_patches 列出每个面的 patch 编号",
+          "note_zh": "在 Primitive Wrangle 中取得当前面生成的全部 patch ID，逐个打印；配合 osd_limit 等函数即可在这些 patch 上采样极限面。",
+          "code": "// Primitive Wrangle（Run Over: Primitives）\n// 取当前粗网格面生成的所有 patch 编号\nint patches[] = osd_patches(0, @primnum);\nprintf(\"face %d generates %d patches:\", @primnum, len(patches));\nforeach (int p; patches)\n    printf(\" %d\", p);\n// 这些编号可直接传给 osd_limit、osd_lookupface 等函数"
+        }
+      ]
+    }
+  ]
+}

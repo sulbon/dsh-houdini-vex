@@ -1,0 +1,60 @@
+{
+  "name": "dsh-houdini-vex",
+  "version": "1.0.0",
+  "description": "Offline Houdini VEX function reference with bilingual notes and examples for DeepSeek Harness",
+  "type": "module",
+  "main": "index.js",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "cordis.patch.yml",
+    "data/functions.json",
+    "README.md",
+    "LICENSE",
+    "NOTICE.md",
+    "icon.svg",
+    "docs/DETAIL.md"
+  ],
+  "icon": "./icon.svg",
+  "license": "MIT",
+  "author": {
+    "name": "sulbon",
+    "url": "https://github.com/sulbon"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/sulbon/dsh-houdini-vex.git"
+  },
+  "homepage": "https://github.com/sulbon/dsh-houdini-vex#readme",
+  "bugs": {
+    "url": "https://github.com/sulbon/dsh-houdini-vex/issues"
+  },
+  "keywords": [
+    "dsh",
+    "deepseek-harness",
+    "houdini",
+    "vex",
+    "reference",
+    "offline"
+  ],
+  "engines": {
+    "dsh": ">=0.1.7-rc.1 <0.3.0"
+  },
+  "scripts": {
+    "test": "node --check index.js && node --check client.js"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "inject": []
+    }
+  }
+}

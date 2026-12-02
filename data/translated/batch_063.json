@@ -1,0 +1,325 @@
+{
+  "batch_id": "batch_063",
+  "functions": [
+    {
+      "id": "usd_variantsets",
+      "summary_zh": "返回 primitive 上可用的 variant set 名称。",
+      "description_zh": [
+        "此函数返回给定 primitive 上的 variant set。"
+      ],
+      "arguments_zh": [
+        "在节点（例如 Wrangle LOP）上下文中运行时，该参数可以是一个整数，表示要读取 stage 的输入编号（从 0 开始）。该整数等价于引用特定输入的字符串形式，例如 “opinput:0”。\n\n你也可以用该参数引用一个 USD 文件（例如 “/path/to/file.usd”），或用 op: 前缀引用另一个 LOP 节点 cook 出来的 stage（例如 “op:/stage/lop_node”）。",
+        "primitive 的路径。"
+      ],
+      "returns_zh": "给定 primitive 上可用的 variant set 名称。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "列出一个 primitive 的 variant set 及其取值",
+          "code": "// Detail Wrangle（Run Over: Detail，LOP 中）\nstring primpath = \"/asset/chair\";\n// 列出该 primitive 上定义的所有 variant set\nstring sets[] = usd_variantsets(0, primpath);\nforeach (string s; sets) {\n    // 每个 variant set 还能用 usd_variants 展开其可选值\n    string values[] = usd_variants(0, primpath, s);\n    printf(\"%s 的 variant set %s 有 %d 个取值\", primpath, s, len(values));\n}\n",
+          "note_zh": "在 LOP 的 Detail Wrangle 中读取 /asset/chair 的 variant set，并逐个用 usd_variants 展开其取值。"
+        }
+      ]
+    },
+    {
+      "id": "usd_worldtransform",
+      "summary_zh": "获取 primitive 的世界变换矩阵。",
+      "description_zh": [
+        "此函数返回 primitive 的世界变换。"
+      ],
+      "arguments_zh": [
+        "在节点（例如 Wrangle LOP）上下文中运行时，该参数可以是一个整数，表示要读取 stage 的输入编号（从 0 开始）。该整数等价于引用特定输入的字符串形式，例如 “opinput:0”。\n\n你也可以用该参数引用一个 USD 文件（例如 “/path/to/file.usd”），或用 op: 前缀引用另一个 LOP 节点 cook 出来的 stage（例如 “op:/stage/lop_node”）。",
+        "primitive 的路径。",
+        "要在该时间点求值的 USD time code。USD time code 大致对应 Houdini 中的一帧。如果不指定，则使用当前帧对应的时间。"
+      ],
+      "returns_zh": "primitive 的世界变换。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "取出 primitive 的世界位置",
+          "code": "// Detail Wrangle（Run Over: Detail，LOP 中）\nstring primpath = \"/asset/chair\";\n// 当前帧的世界变换矩阵\nmatrix xform = usd_worldtransform(0, primpath);\n// 用它变换原点，得到该 primitive 在世界空间中的位置\nvector worldpos = xform * {0, 0, 0};\nprintf(\"%s 的世界位置：%g, %g, %g\", primpath, worldpos.x, worldpos.y, worldpos.z);\n// 需要历史帧时可显式传入 timecode（约等于帧号）\nmatrix past = usd_worldtransform(0, primpath, 0.0);\n",
+          "note_zh": "读取 /asset/chair 的世界变换，用矩阵变换原点取出世界位置；同时示范了带 timecode 的重载。"
+        }
+      ]
+    },
+    {
+      "id": "volume",
+      "summary_zh": "返回包含 P 等变量的 microvoxel 的体积。",
+      "description_zh": [
+        "注意\n\n此函数依赖于 VEX “知道” pos 带有导数（dPdu、dPdv 和 dPdz）这一事实。如果传入字面量 vector 而不是 P 之类的特殊变量，函数会返回 0，因为 VEX 无法获取导数。",
+        "导数选项",
+        "计算导数的函数会接受额外参数，用于调整导数的计算方式。\n\n\"extrapolate\", int =0\n\n导数在 patch 边界上是否“平滑”。多数情况下应为真；开启外推后，C2 曲面的导数计算应当是精确的。不过，当 VEX 变量高频变化时（例如高频置换贴图导致 P 高频变化），外推导数计算可能会放大 patch 边界处的不连续。\n\n\"smooth\", int =1\n\n在 patch 上以非均匀方式调整微分的幅度。这通常能减少置换/纹理 shader 中的 patch 不连续。但在少数特殊情况下，你可能想关闭该特性。\n\nN = computenormal(P, \"extrapolate\", 1, \"smooth\", 0);"
+      ],
+      "arguments_zh": [
+        "导数在 patch 边界上是否“平滑”。多数情况下应为真；开启外推后，C2 曲面的导数计算应当是精确的。不过，当 VEX 变量高频变化时（例如高频置换贴图导致 P 高频变化），外推导数计算可能会放大 patch 边界处的不连续。",
+        "在 patch 上以非均匀方式调整微分的幅度。这通常能减少置换/纹理 shader 中的 patch 不连续。但在少数特殊情况下，你可能想关闭该特性。"
+      ],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "计算 microvoxel 体积",
+          "code": "// Surface Shader 上下文：volume() 依赖 P 的导数（dPdu、dPdv、dPdz）\n// 传入 P 这类带导数的变量，传字面量 vector 会返回 0\nfloat voxelvol = volume(P, \"extrapolate\", 1, \"smooth\", 1);\n// 关掉外推与平滑，便于对比 patch 边界上的结果\nfloat rawvol = volume(P, \"extrapolate\", 0, \"smooth\", 0);\nprintf(\"microvoxel 体积：%g（外推）/ %g（原始）\", voxelvol, rawvol);\n",
+          "note_zh": "在着色上下文中用默认设置和关闭外推/平滑两种方式调用 volume()，比较同一处的 microvoxel 体积。"
+        }
+      ]
+    },
+    {
+      "id": "volumecubicsample",
+      "summary_zh": "用三立方插值采样 volume primitive 的值。",
+      "description_zh": [
+        "使用 volumecubicsample 对一维与二维数据进行插值的示例。示例中可视化的法线由 grad 参数计算得到。"
+      ],
+      "arguments_zh": [
+        "在节点（例如 Wrangle SOP）上下文中运行时，该参数可以是一个整数，表示要读取几何体的输入编号（从 0 开始）。\n\n该参数也可以是一个字符串，指定要读取的几何体文件（例如 .bgeo）。在 Houdini 内部运行时，还可以是 op:/path/to/sop 形式的引用。"
+      ],
+      "returns_zh": "在给定位置对 volume primitive 采样得到的值。体素之间的位置用三立方插值求值。\n\ngrad 与 hess 参数会返回该采样函数的梯度或 Hessian，可以与数值同时算出。\n\n如果 primnum 或 inputnum 超出范围、geometry 无效，或给定 primitive 不是 volume 或 VDB primitive，则返回 0。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "三立方插值采样并取回梯度",
+          "code": "// Detail Wrangle（Run Over: Detail），第 1 个输入是 volume\nint prim = 0;\nvector pos = {0, 0, 0};\nvector grad;\n// 三立方插值采样，同时把梯度写到 grad\nfloat density = volumecubicsample(0, prim, pos, grad);\n// 梯度指向数值增大的方向，取反后可作为表面法线\nvector nml = normalize(-grad);\nprintf(\"density=%g  n=(%g, %g, %g)\", density, nml.x, nml.y, nml.z);\n",
+          "note_zh": "对第一个输入的 volume 做三立方插值采样，并用写回的梯度求法线。"
+        }
+      ]
+    },
+    {
+      "id": "volumecubicsamplev",
+      "summary_zh": "用三立方插值采样 vector volume 的值。",
+      "description_zh": [],
+      "arguments_zh": [
+        "在节点（例如 Wrangle SOP）上下文中运行时，该参数可以是一个整数，表示要读取几何体的输入编号（从 0 开始）。\n\n该参数也可以是一个字符串，指定要读取的几何体文件（例如 .bgeo）。在 Houdini 内部运行时，还可以是 op:/path/to/sop 形式的引用。"
+      ],
+      "returns_zh": "在给定位置对 volume primitive 采样得到的值。体素之间的位置用三立方插值求值。\n\ngrad 是一个矩阵，其第 i 列是 volume 第 i 个分量的梯度。\n\n矩阵 hessX、hessY、hessZ 分别是 x、y、z 分量的二阶导数。\n\n如果 primnum 或 inputnum 超出范围、geometry 无效，或给定 primitive 不是 volume 或 VDB primitive，则返回 0。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "采样 vector volume 并取回逐分量梯度",
+          "code": "// Detail Wrangle（Run Over: Detail），第 1 个输入是 vector volume\nvector pos = {0, 0, 0};\nmatrix3 grad;\n// 按名称采样名为 vel 的 vector volume，同时取回 grad\nvector vel = volumecubicsamplev(0, \"vel\", pos, grad);\nprintf(\"vel = (%g, %g, %g)\", vel.x, vel.y, vel.z);\n// grad 的第 i 列是第 i 个分量的梯度，可用于分析速度场的局部变化\n// 也可以用 primnum 指定 primitive：volumecubicsamplev(0, 0, pos)\n",
+          "note_zh": "按名字对 vector volume 做三立方插值采样，并通过 grad 取回逐分量梯度。"
+        }
+      ]
+    },
+    {
+      "id": "volumegradient",
+      "summary_zh": "计算 volume primitive 的梯度。",
+      "description_zh": [],
+      "arguments_zh": [
+        "在节点（例如 Wrangle SOP）上下文中运行时，该参数可以是一个整数，表示要读取几何体的输入编号（从 0 开始）。\n\n该参数也可以是一个字符串，指定要读取的几何体文件（例如 .bgeo）。在 Houdini 内部运行时，还可以是 op:/path/to/sop 形式的引用。"
+      ],
+      "returns_zh": "volume primitive 的梯度。梯度是指向数值增大方向的向量。\n\n如果 primnum 超出范围、geometry 无效，或给定 primitive 不是 volume primitive，则返回 0。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "用梯度写出 volume 表面的法线",
+          "code": "// Point Wrangle（Run Over: Points），第 1 个输入是 volume\n// 梯度指向密度增大的方向，归一化取反即指向表面的外法线\nvector g = volumegradient(0, \"density\", @P);\n@N = normalize(-g);\nprintf(\"|grad| = %g\", length(g));\n// 也可用 primnum 指定 volume：volumegradient(0, 0, @P)\n",
+          "note_zh": "对每个点采样 density 的梯度，取反归一化后写入 N，得到指向表面的法线。"
+        }
+      ]
+    },
+    {
+      "id": "volumeindex",
+      "summary_zh": "获取指定体素的值。",
+      "description_zh": [
+        "volume primitive 中指定体素的值。\n\n如果 primnum 超出范围、geometry 无效，或给定 primitive 不是 volume primitive，则返回 0。"
+      ],
+      "arguments_zh": [
+        "在节点（例如 Wrangle SOP）上下文中运行时，该参数可以是一个整数，表示要读取几何体的输入编号（从 0 开始）。\n\n该参数也可以是一个字符串，指定要读取的几何体文件（例如 .bgeo）。在 Houdini 内部运行时，还可以是 op:/path/to/sop 形式的引用。"
+      ],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "读取指定体素的精确值",
+          "code": "// Detail Wrangle（Run Over: Detail），第 1 个输入是 volume\nint prim = 0;\n// 体素索引用整数坐标表示，范围从 volumeindexorigin 开始\nvector voxel = {3, 4, 5};\nfloat v = volumeindex(0, prim, voxel);\n// 与插值采样不同，这里取的是该体素里存的确切数值\nprintf(\"voxel (3, 4, 5) 的值 = %g\", v);\n",
+          "note_zh": "用整数索引直接读取 volume 中一个体素的值，不做插值。"
+        }
+      ]
+    },
+    {
+      "id": "volumeindexactive",
+      "summary_zh": "获取指定体素是否处于 active 区域。",
+      "description_zh": [],
+      "arguments_zh": [
+        "在节点（例如 Wrangle SOP）上下文中运行时，该参数可以是一个整数，表示要读取几何体的输入编号（从 0 开始）。\n\n该参数也可以是一个字符串，指定要读取的几何体文件（例如 .bgeo）。在 Houdini 内部运行时，还可以是 op:/path/to/sop 形式的引用。"
+      ],
+      "returns_zh": "volume primitive 中指定体素是否 active。\n\nvolumesample 与 volumeindex 对空间中的任何位置都会返回值，但实际的体素数组只在空间的一个子集上有定义。对 volume 而言这是一个方形网格；对 VDB 而言，active 区域的形状可以是任意的。\n\n如果 primnum 超出范围、geometry 无效，或给定 primitive 不是 volume primitive，则返回 0。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "判断体素是否在 VDB 的 active 区域",
+          "code": "// Detail Wrangle（Run Over: Detail），第 1 个输入是 VDB\nvector voxel = {2, 2, 2};\n// VDB 只在实际存储体素的 active 区域内有定义，先判断再取值更安全\nif (volumeindexactive(0, 0, voxel))\n    printf(\"体素 active，值 = %g\", volumeindex(0, 0, voxel));\nelse\n    printf(\"体素不在 active 区域，索引可能落在 VDB 的包围盒之外\");\n",
+          "note_zh": "先检查体素是否 active，再决定是否用 volumeindex 读取它的值。"
+        }
+      ]
+    },
+    {
+      "id": "volumeindexi",
+      "summary_zh": "获取指定体素的整数值。",
+      "description_zh": [],
+      "arguments_zh": [
+        "在节点（例如 Wrangle SOP）上下文中运行时，该参数可以是一个整数，表示要读取几何体的输入编号（从 0 开始）。\n\n该参数也可以是一个字符串，指定要读取的几何体文件（例如 .bgeo）。在 Houdini 内部运行时，还可以是 op:/path/to/sop 形式的引用。"
+      ],
+      "returns_zh": "volume primitive 中指定体素的整数值。\n\n如果 primnum 或 inputnum 超出范围、geometry 无效，或给定 primitive 不是 volume primitive，则返回 0。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "读取整型 volume 的体素值",
+          "code": "// Detail Wrangle（Run Over: Detail），第 1 个输入是整型 volume\nvector voxel = {1, 2, 3};\n// 取该体素上存储的整数，例如 material id 或 piece 编号\nint id = volumeindexi(0, 0, voxel);\nprintf(\"voxel (1, 2, 3) 的整数值 = %d\", id);\n// 需要插值采样时改用 volumesamplei\n",
+          "note_zh": "按整数索引读取整型 volume 中一个体素的整数值，常用于 id 之类的离散数据。"
+        }
+      ]
+    },
+    {
+      "id": "volumeindexorigin",
+      "summary_zh": "获取 volume primitive 左下角的体素索引。",
+      "description_zh": [],
+      "arguments_zh": [],
+      "returns_zh": "volume primitive 左下角的索引。对 Volume primitive 来说它总是 0；对 VDB primitive 来说，它表示 active 体素包围盒的左下角。\n\n如果 primnum 超出范围、geometry 无效，或给定 primitive 不是 volume primitive，则返回 0。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "求 VDB 的合法体素索引范围",
+          "code": "// Detail Wrangle（Run Over: Detail），第 1 个输入是 VDB\n// VDB 的体素索引不一定从 0 开始，origin 是 active 包围盒的左下角\nvector origin = volumeindexorigin(0, 0);\nvector res = volumeres(0, 0);\nprintf(\"origin = (%g, %g, %g)\", origin.x, origin.y, origin.z);\n// 遍历整个 VDB 时，合法索引范围是 origin .. origin + res - 1\nvector last = origin + res - {1, 1, 1};\nprintf(\"最大体素索引 = (%g, %g, %g)\", last.x, last.y, last.z);\n",
+          "note_zh": "用 volumeindexorigin 与 volumeres 一起推出 VDB 的合法体素索引范围，避免越界读取。"
+        }
+      ]
+    },
+    {
+      "id": "volumeindexp",
+      "summary_zh": "获取指定体素的 vector4 值。",
+      "description_zh": [],
+      "arguments_zh": [
+        "在节点（例如 Wrangle SOP）上下文中运行时，该参数可以是一个整数，表示要读取几何体的输入编号（从 0 开始）。\n\n该参数也可以是一个字符串，指定要读取的几何体文件（例如 .bgeo）。在 Houdini 内部运行时，还可以是 op:/path/to/sop 形式的引用。"
+      ],
+      "returns_zh": "volume primitive 中指定体素的 vector4 值。\n\n如果 primnum 或 inputnum 超出范围、geometry 无效，或给定 primitive 不是 volume primitive，则返回 0。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "读取 vector4 volume 的体素值",
+          "code": "// Detail Wrangle（Run Over: Detail），第 1 个输入是 vector4 volume\nvector voxel = {1, 2, 3};\n// 取该体素上存储的 vector4 值，例如 RGBA 之类的四分量数据\nvector4 v = volumeindexp(0, \"rest\", voxel);\nprintf(\"voxel 的 vector4 值 = %g, %g, %g, %g\", v.x, v.y, v.z, v.w);\n",
+          "note_zh": "按名称读取 vector4 volume 中一个体素的四个分量，不做插值。"
+        }
+      ]
+    },
+    {
+      "id": "volumeindextopos",
+      "summary_zh": "把 volume 体素索引转换为位置。",
+      "description_zh": [],
+      "arguments_zh": [
+        "在节点（例如 Wrangle SOP）上下文中运行时，该参数可以是一个整数，表示要读取几何体的输入编号（从 0 开始）。\n\n该参数也可以是一个字符串，指定要读取的几何体文件（例如 .bgeo）。在 Houdini 内部运行时，还可以是 op:/path/to/sop 形式的引用。"
+      ],
+      "returns_zh": "体素中心的位置。\n\n如果 primnum 超出范围、geometry 无效，或给定 primitive 不是 volume primitive，则返回 0。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "索引转位置并往返验证",
+          "code": "// Detail Wrangle（Run Over: Detail），第 1 个输入是 volume\nvector voxel = {2, 3, 4};\n// 索引转位置：返回的是该体素中心的世界位置\nvector pos = volumeindextopos(0, 0, voxel);\nprintf(\"voxel (2, 3, 4) 的中心位置 = (%g, %g, %g)\", pos.x, pos.y, pos.z);\n// 再转回索引，即可验证两个函数是否互逆\nvector back = volumepostoindex(0, 0, pos);\nprintf(\"回到索引 = (%g, %g, %g)\", back.x, back.y, back.z);\n",
+          "note_zh": "把体素索引转成体素中心位置，再用 volumepostoindex 转回索引做往返验证。"
+        }
+      ]
+    },
+    {
+      "id": "volumeindexu",
+      "summary_zh": "获取指定体素的 vector2 值。",
+      "description_zh": [],
+      "arguments_zh": [
+        "在节点（例如 Wrangle SOP）上下文中运行时，该参数可以是一个整数，表示要读取几何体的输入编号（从 0 开始）。\n\n该参数也可以是一个字符串，指定要读取的几何体文件（例如 .bgeo）。在 Houdini 内部运行时，还可以是 op:/path/to/sop 形式的引用。"
+      ],
+      "returns_zh": "volume primitive 中指定体素的 vector2 值。\n\n如果 primnum 或 inputnum 超出范围、geometry 无效，或给定 primitive 不是 volume primitive，则返回 0。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "读取 vector2 volume 的体素值",
+          "code": "// Detail Wrangle（Run Over: Detail），第 1 个输入是 vector2 volume\nvector voxel = {1, 2, 3};\n// 取该体素上存储的 vector2 值，例如 uv 或二维向量场\nvector2 uv = volumeindexu(0, \"uv\", voxel);\nprintf(\"voxel 的 vector2 值 = %g, %g\", uv.x, uv.y);\n",
+          "note_zh": "按名称读取 vector2 volume 中一个体素的两个分量，不做插值。"
+        }
+      ]
+    },
+    {
+      "id": "volumeindexv",
+      "summary_zh": "获取指定体素的 vector 值。",
+      "description_zh": [],
+      "arguments_zh": [
+        "在节点（例如 Wrangle SOP）上下文中运行时，该参数可以是一个整数，表示要读取几何体的输入编号（从 0 开始）。\n\n该参数也可以是一个字符串，指定要读取的几何体文件（例如 .bgeo）。在 Houdini 内部运行时，还可以是 op:/path/to/sop 形式的引用。"
+      ],
+      "returns_zh": "volume primitive 中指定体素的 vector 值。\n\n如果 primnum 或 inputnum 超出范围、geometry 无效，或给定 primitive 不是 vector volume primitive，则返回 0。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "读取 vector volume 的体素速度",
+          "code": "// Detail Wrangle（Run Over: Detail），第 1 个输入是 vector volume\nvector voxel = {1, 2, 3};\n// 取该体素上存储的 vector 值，例如速度场\nvector vel = volumeindexv(0, \"vel\", voxel);\nprintf(\"voxel 的速度 = (%g, %g, %g)\", vel.x, vel.y, vel.z);\n// 需要插值采样时改用 volumesamplev\n",
+          "note_zh": "按名称读取 vector volume 中一个体素的速度向量，不做插值。"
+        }
+      ]
+    },
+    {
+      "id": "volumepostoindex",
+      "summary_zh": "把位置转换为 volume 体素索引。",
+      "description_zh": [],
+      "arguments_zh": [],
+      "returns_zh": "给定位置处体素的索引。\n\n如果 primnum 或 inputnum 超出范围、geometry 无效，或给定 primitive 不是 volume primitive，则返回 0。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "把点的位置换算成体素索引",
+          "code": "// Point Wrangle（Run Over: Points），第 1 个输入是 volume\n// 把当前点位置换算成体素索引，索引是整数坐标\nvector voxel = volumepostoindex(0, 0, @P);\nprintf(\"@P 落在 voxel (%g, %g, %g)\", voxel.x, voxel.y, voxel.z);\n// 有了索引就可以直接读取该体素的精确值\nfloat density = volumeindex(0, 0, voxel);\nprintf(\"该体素的 density = %g\", density);\n",
+          "note_zh": "对每个点把 @P 换算成体素索引，再用 volumeindex 读取该体素里存的精确值。"
+        }
+      ]
+    },
+    {
+      "id": "volumeres",
+      "summary_zh": "获取 volume primitive 的分辨率。",
+      "description_zh": [],
+      "arguments_zh": [
+        "在节点（例如 Wrangle SOP）上下文中运行时，该参数可以是一个整数，表示要读取几何体的输入编号（从 0 开始）。\n\n该参数也可以是一个字符串，指定要读取的几何体文件（例如 .bgeo）。在 Houdini 内部运行时，还可以是 op:/path/to/sop 形式的引用。"
+      ],
+      "returns_zh": "volume primitive 的分辨率。\n\n对 VDB 来说，合法索引范围不是 0..res-1，而是 volumeindexorigin..volumeindexorigin+res-1。\n\n如果 primnum 或 inputnum 超出范围、geometry 无效，或给定 primitive 不是 volume primitive，则返回 0。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "读取分辨率并推算索引范围",
+          "code": "// Detail Wrangle（Run Over: Detail），第 1 个输入是 volume\n// 分辨率即每个轴上的体素数\nvector res = volumeres(0, 0);\nprintf(\"resolution = %g x %g x %g\", res.x, res.y, res.z);\n// 结合 volumeindexorigin 即可得到每个轴的合法索引范围\nvector origin = volumeindexorigin(0, 0);\nvector last = origin + res - {1, 1, 1};\nprintf(\"首个/末尾体素索引 = (%g, %g, %g) / (%g, %g, %g)\",\n       origin.x, origin.y, origin.z, last.x, last.y, last.z);\n",
+          "note_zh": "读取 volume 的分辨率，并与 volumeindexorigin 一起算出首个和末尾的合法体素索引。"
+        }
+      ]
+    },
+    {
+      "id": "volumesample",
+      "summary_zh": "采样 volume primitive 的 float 值。",
+      "description_zh": [
+        "使用 volumesample 对一维与二维数据进行插值的示例。示例中可视化的法线由 volumegradient 函数计算得到。"
+      ],
+      "arguments_zh": [
+        "在节点（例如 Wrangle SOP）上下文中运行时，该参数可以是一个整数，表示要读取几何体的输入编号（从 0 开始）。\n\n该参数也可以是一个字符串，指定要读取的几何体文件（例如 .bgeo）。在 Houdini 内部运行时，还可以是 op:/path/to/sop 形式的引用。"
+      ],
+      "returns_zh": "在给定位置对 volume primitive 采样得到的值。体素之间的位置会做三线性插值。\n\n如果 primnum 或 inputnum 超出范围、geometry 无效，或给定 primitive 不是 volume 或 VDB primitive，则返回 0。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "按名字三线性插值采样 density",
+          "code": "// Detail Wrangle（Run Over: Detail），第 1 个输入是 volume\n// 三线性插值：采样点落在体素之间也能得到平滑的值\nfloat density = volumesample(0, \"density\", @P);\nprintf(\"@P 处的 density = %g\", density);\n// 法线可由 volumegradient 得到，梯度指向数值增大方向\nvector grad = volumegradient(0, \"density\", @P);\n@N = normalize(-grad);\n",
+          "note_zh": "用 volumesample 按名字采样 density，再用 volumegradient 得到梯度写入 N。"
+        }
+      ]
+    },
+    {
+      "id": "volumesamplei",
+      "summary_zh": "采样 volume primitive 的整数值。",
+      "description_zh": [],
+      "arguments_zh": [
+        "在节点（例如 Wrangle SOP）上下文中运行时，该参数可以是一个整数，表示要读取几何体的输入编号（从 0 开始）。\n\n该参数也可以是一个字符串，指定要读取的几何体文件（例如 .bgeo）。在 Houdini 内部运行时，还可以是 op:/path/to/sop 形式的引用。"
+      ],
+      "returns_zh": "在给定位置对 volume primitive 采样得到的值。\n\n如果 primnum 或 inputnum 超出范围、geometry 无效，或给定 primitive 不是 volume 或 VDB primitive，则返回 0。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "采样整型 volume 的 id",
+          "code": "// Detail Wrangle（Run Over: Detail），第 1 个输入是整型 volume\n// 在整型 volume 上采样，用于查询 id、material 编号之类的离散数据\nint id = volumesamplei(0, \"id\", @P);\nprintf(\"@P 处的 id = %d\", id);\n// 也可以用 primnum 指定 primitive：volumesamplei(0, 0, @P)\n",
+          "note_zh": "按名字在整型 volume 上采样 id，得到点所在位置的离散编号。"
+        }
+      ]
+    }
+  ]
+}

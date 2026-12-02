@@ -1,0 +1,844 @@
+{
+  "batch_id": "batch_029",
+  "count": 18,
+  "functions": [
+    {
+      "id": "sample_orientation_uniform",
+      "name": "sample_orientation_uniform",
+      "category": "Sampling",
+      "summary_en": "Generates a uniform unit vector4, given a vector of uniform numbers between 0 and 1.",
+      "signatures": [
+        "vector4 sample_orientation_uniform(vector u)"
+      ],
+      "description_en": [
+        "Returns a unit vector4, i.e. a vector4 of length 1, based on u. Given uniform random u vectors of three values in [0,1), the returned unit vectors will be uniform random and continuous with respect to u on the surface of the unit hypersphere. In other words, they will be uniform random orientation quaternions."
+      ],
+      "arguments": [
+        {
+          "name": "u",
+          "description_en": "Three numbers between 0 and 1."
+        }
+      ],
+      "returns_en": "",
+      "related": [
+        "sample_circle_edge_uniform",
+        "sample_direction_uniform",
+        "sample_circle_uniform",
+        "sample_sphere_uniform",
+        "sample_hypersphere_uniform",
+        "sample_circle_arc",
+        "sample_direction_cone",
+        "sample_orientation_cone",
+        "sample_circle_slice",
+        "sample_sphere_cone",
+        "sample_hypersphere_cone"
+      ],
+      "official_examples": []
+    },
+    {
+      "id": "sample_photon",
+      "name": "sample_photon",
+      "category": "Sampling",
+      "summary_en": "Samples a 3D position on a light source and runs the light shader at that point.",
+      "signatures": [
+        "int sample_photon(light lp, vector &pos, vector &dir, float &scale, float time)"
+      ],
+      "description_en": [
+        "Spawns a photon from the given light source and returns the information for the first intersection in the scene. The pos, dir and scale are filled out with the information about where the photon hit in the scene.",
+        "The returned integer represents the bounce type mask (this is determined by the types of illumination labels on the light source).",
+        "The function returns 0 if the photon didn’t intersect any geometry."
+      ],
+      "arguments": [],
+      "returns_en": "",
+      "related": [
+        "getlight",
+        "photonmap",
+        "getphotonlight",
+        "ambient",
+        "atten",
+        "fastshadow",
+        "filtershadow",
+        "getlightid",
+        "getlightname",
+        "getlights",
+        "getlightscope",
+        "getmaterial",
+        "getscope",
+        "haslight",
+        "integratehoseksky",
+        "interpolate",
+        "intersect_lights",
+        "irradiance",
+        "lightbounces",
+        "lightid",
+        "occlusion",
+        "sample_geometry",
+        "sample_light",
+        "setcurrentlight",
+        "shadow_light",
+        "storelightexport",
+        "albedo",
+        "ashikhmin",
+        "blinn",
+        "bouncelabel",
+        "bouncemask",
+        "chiang",
+        "chiang_fur",
+        "cone",
+        "create_cdf",
+        "create_pdf",
+        "diffuse",
+        "eval_bsdf",
+        "getbounces",
+        "getcomponents",
+        "ggx",
+        "hair",
+        "mask_bsdf",
+        "matchvex_blinn",
+        "matchvex_specular",
+        "medulla_diffuse",
+        "nbouncetypes",
+        "newsampler",
+        "nextsample",
+        "normal_bsdf",
+        "phong",
+        "phonglobe",
+        "sample_bsdf",
+        "sample_cdf",
+        "sheen",
+        "solid_angle",
+        "specular",
+        "split_bsdf",
+        "sssapprox",
+        "translucent",
+        "wireblinn",
+        "wirediffuse",
+        "spline_cdf"
+      ],
+      "official_examples": []
+    },
+    {
+      "id": "sample_sphere_cone",
+      "name": "sample_sphere_cone",
+      "category": "Sampling",
+      "summary_en": "Generates a uniform vector with length < 1, within maxangle of center, given a vector of uniform numbers between 0 and 1.",
+      "signatures": [
+        "vector sample_sphere_cone(vector center, float maxangle, vector u)"
+      ],
+      "description_en": [
+        "Returns a vector of length < 1, based on u. Given uniform random u vectors of three values in [0,1), the returned vectors will be uniform random and continuous with respect to u inside the unit sphere, in the volume within maxangle of the direction indicated by center."
+      ],
+      "arguments": [
+        {
+          "name": "center",
+          "description_en": "Direction in the center of the cone. This does not need to be normalized."
+        },
+        {
+          "name": "maxangle",
+          "description_en": "Maximum angle, in radians, away from center that any sample of the cone will be, so long as all u values are between 0 and 1."
+        },
+        {
+          "name": "u",
+          "description_en": "Three numbers between 0 and 1."
+        }
+      ],
+      "returns_en": "",
+      "related": [
+        "sample_circle_edge_uniform",
+        "sample_direction_uniform",
+        "sample_orientation_uniform",
+        "sample_circle_uniform",
+        "sample_sphere_uniform",
+        "sample_hypersphere_uniform",
+        "sample_circle_arc",
+        "sample_direction_cone",
+        "sample_orientation_cone",
+        "sample_circle_slice",
+        "sample_hypersphere_cone"
+      ],
+      "official_examples": []
+    },
+    {
+      "id": "sample_sphere_shell_uniform",
+      "name": "sample_sphere_shell_uniform",
+      "category": "Sampling",
+      "summary_en": "Generates a uniform vector with alpha < length < 1, where 0 < alpha < 1, given a vector of uniform numbers between 0 and 1.",
+      "signatures": [
+        "vector sample_sphere_shell_uniform(vector u, float alpha)"
+      ],
+      "description_en": [
+        "Returns a vector of length < 1, based on u. Given uniform random u vectors of three values in [0,1), and a number in [0,1], the returned vectors will be uniform random and continuous with respect to u inside the unit sphere shell with the inner raidus alpha."
+      ],
+      "arguments": [
+        {
+          "name": "u",
+          "description_en": "Three numbers between 0 and 1."
+        },
+        {
+          "name": "alpha",
+          "description_en": "The inner radius to be bounded by. A number between 0 and 1."
+        }
+      ],
+      "returns_en": "",
+      "related": [
+        "sample_circle_edge_uniform",
+        "sample_direction_uniform",
+        "sample_orientation_uniform",
+        "sample_circle_uniform",
+        "sample_hypersphere_uniform",
+        "sample_circle_arc",
+        "sample_direction_cone",
+        "sample_orientation_cone",
+        "sample_circle_slice",
+        "sample_sphere_cone",
+        "sample_sphere_uniform",
+        "sample_hypersphere_cone"
+      ],
+      "official_examples": []
+    },
+    {
+      "id": "sample_sphere_uniform",
+      "name": "sample_sphere_uniform",
+      "category": "Sampling",
+      "summary_en": "Generates a uniform vector with length < 1, given a vector of uniform numbers between 0 and 1.",
+      "signatures": [
+        "vector sample_sphere_uniform(vector u)"
+      ],
+      "description_en": [
+        "Returns a vector of length < 1, based on u. Given uniform random u vectors of three values in [0,1), the returned vectors will be uniform random and continuous with respect to u inside the unit sphere."
+      ],
+      "arguments": [
+        {
+          "name": "u",
+          "description_en": "Three numbers between 0 and 1."
+        }
+      ],
+      "returns_en": "",
+      "related": [
+        "sample_circle_edge_uniform",
+        "sample_direction_uniform",
+        "sample_orientation_uniform",
+        "sample_circle_uniform",
+        "sample_hypersphere_uniform",
+        "sample_circle_arc",
+        "sample_direction_cone",
+        "sample_orientation_cone",
+        "sample_circle_slice",
+        "sample_sphere_cone",
+        "sample_hypersphere_cone"
+      ],
+      "official_examples": []
+    },
+    {
+      "id": "sampledisk",
+      "name": "sampledisk",
+      "category": "Sampling",
+      "summary_en": "Warps uniform random samples to a disk.",
+      "signatures": [
+        "void sampledisk(float &x, float &y, float sx, float sy)"
+      ],
+      "description_en": [
+        "This function warps uniform sample values so that they are equally distributed on a disk. The transformation attempts to preserve stratification properties from the original samples."
+      ],
+      "arguments": [
+        {
+          "name": "x, y",
+          "description_en": "The function overwrites these variables with uniform distributed points within the unit disk."
+        },
+        {
+          "name": "sx, sy",
+          "description_en": "Uniform random values in the range [0,1], such as generated by nextsample."
+        }
+      ],
+      "returns_en": "",
+      "related": [],
+      "official_examples": []
+    },
+    {
+      "id": "variance",
+      "name": "variance",
+      "category": "Sampling",
+      "summary_en": "Computes the mean value and variance for a value.",
+      "signatures": [
+        "float variance(float variable, float &mean, int &sample_size)"
+      ],
+      "description_en": [
+        "This function will compute the mean and variance from nearby samples. Similar to the way that VEX is able to compute derivatives, this function is able to inspect the variable for a nearby area and compute the mean and variance of the variable.",
+        "The function returns the variance (σ2). The mean value will also be returned along with the sample_size indicating how many nearby samples were considered."
+      ],
+      "arguments": [],
+      "returns_en": "",
+      "related": [
+        "Du",
+        "Dv",
+        "Dw",
+        "abs",
+        "acos",
+        "acospi",
+        "asin",
+        "asinpi",
+        "atan",
+        "atanpi",
+        "atten",
+        "avg",
+        "cbrt",
+        "ceil",
+        "cos",
+        "cosh",
+        "cospi",
+        "cracktransform",
+        "cross",
+        "degrees",
+        "dot",
+        "erf",
+        "erf_inv",
+        "erfc",
+        "exp",
+        "floor",
+        "frac",
+        "fuzzify",
+        "getderiv",
+        "isfinite",
+        "isinf",
+        "isnan",
+        "log",
+        "log10",
+        "max",
+        "min",
+        "minjerk",
+        "pow",
+        "product",
+        "radians",
+        "resample_linear",
+        "rint",
+        "shl",
+        "shr",
+        "shrz",
+        "sign",
+        "sin",
+        "sinh",
+        "sinpi",
+        "solvecubic",
+        "solvepoly",
+        "solvequadratic",
+        "solvetriangleSSS",
+        "sqrt",
+        "sum",
+        "tan",
+        "tanh",
+        "tanpi",
+        "trunc"
+      ],
+      "official_examples": []
+    },
+    {
+      "id": "abspath",
+      "name": "abspath",
+      "category": "Strings",
+      "summary_en": "Returns the full path of a file.",
+      "signatures": [
+        "string abspath(string relpath)"
+      ],
+      "description_en": [
+        "Returns the supplied path converted to an absolute path. Relative paths are treated as relative to Houdini’s current working directory. If the supplied path is already absolute, the path is returned unchanged. The file does not need to exist."
+      ],
+      "arguments": [],
+      "returns_en": "",
+      "related": [
+        "relpath"
+      ],
+      "official_examples": []
+    },
+    {
+      "id": "chr",
+      "name": "chr",
+      "category": "Strings",
+      "summary_en": "Converts an unicode codepoint to a UTF8 string.",
+      "signatures": [
+        "string chr(int value)"
+      ],
+      "description_en": [
+        "Returns a string encoding the giving unicode codepoint as a UTF8 value. For values less than 128, this is a one-byte string of that value. Higher values will produce multiple byte strings.",
+        "If the given code point isn’t a valid codepoint, an empty string is returned."
+      ],
+      "arguments": [],
+      "returns_en": "",
+      "related": [
+        "ord"
+      ],
+      "official_examples": []
+    },
+    {
+      "id": "concat",
+      "name": "concat",
+      "category": "Strings",
+      "summary_en": "Concatenate all the strings specified to form a single string.",
+      "signatures": [
+        "string concat(string s1, string s2, ...)"
+      ],
+      "description_en": [
+        "Concatenate the arguments to form a single string.",
+        "This is equivalent to s1 + s2 + s3 .... However, concat() is slightly more efficient with more than 2 strings."
+      ],
+      "arguments": [],
+      "returns_en": "",
+      "related": [
+        "atof",
+        "atoi",
+        "decode",
+        "decodeattrib",
+        "decodeparm",
+        "decodeutf8",
+        "encode",
+        "encodeattrib",
+        "encodeparm",
+        "encodeutf8",
+        "error",
+        "expand_udim",
+        "find",
+        "has_udim",
+        "insert",
+        "isvalidindex",
+        "itoa",
+        "join",
+        "lstrip",
+        "makevalidvarname",
+        "match",
+        "pluralize",
+        "print_once",
+        "printf",
+        "relativepath",
+        "replace",
+        "replace_match",
+        "rstrip",
+        "split",
+        "splitpath",
+        "sprintf",
+        "strip",
+        "strlen",
+        "texprintf",
+        "warning"
+      ],
+      "official_examples": []
+    },
+    {
+      "id": "decode",
+      "name": "decode",
+      "category": "Strings",
+      "summary_en": "Decodes a variable name that was previously encoded.",
+      "signatures": [
+        "string decode(string str)"
+      ],
+      "description_en": [
+        "Houdini VEX variable names are only allowed to contain letters, numbers, and underscores, and must not begin with a number. Arbitrary strings can be passed through the encode function to generate a string that obeys these restriction. This function takes one of these encoded strings, and returns the original string. A string that has not been encoded will be returned unmodified."
+      ],
+      "arguments": [],
+      "returns_en": "",
+      "related": [
+        "encode",
+        "atof",
+        "atoi",
+        "concat",
+        "decodeattrib",
+        "decodeparm",
+        "decodeutf8",
+        "encodeattrib",
+        "encodeparm",
+        "encodeutf8",
+        "error",
+        "expand_udim",
+        "find",
+        "has_udim",
+        "insert",
+        "isvalidindex",
+        "itoa",
+        "join",
+        "lstrip",
+        "makevalidvarname",
+        "match",
+        "pluralize",
+        "print_once",
+        "printf",
+        "relativepath",
+        "replace",
+        "replace_match",
+        "rstrip",
+        "split",
+        "splitpath",
+        "sprintf",
+        "strip",
+        "strlen",
+        "texprintf",
+        "warning"
+      ],
+      "official_examples": []
+    },
+    {
+      "id": "decodeattrib",
+      "name": "decodeattrib",
+      "category": "Strings",
+      "summary_en": "Decodes a geometry attribute name that was previously encoded.",
+      "signatures": [
+        "string decodeattrib(string str)"
+      ],
+      "description_en": [
+        "Houdini geometry attributes and group names are only allowed to contain letters, numbers, and underscores, and must not begin with a number. Arbitrary strings can be passed through the encodeattrib function to generate a string that obeys these restriction. This function takes one of these encoded strings, and returns the original string. A string that has not been encoded will be returned unmodified."
+      ],
+      "arguments": [],
+      "returns_en": "",
+      "related": [
+        "encodeattrib",
+        "atof",
+        "atoi",
+        "concat",
+        "decode",
+        "decodeparm",
+        "decodeutf8",
+        "encode",
+        "encodeparm",
+        "encodeutf8",
+        "error",
+        "expand_udim",
+        "find",
+        "has_udim",
+        "insert",
+        "isvalidindex",
+        "itoa",
+        "join",
+        "lstrip",
+        "makevalidvarname",
+        "match",
+        "pluralize",
+        "print_once",
+        "printf",
+        "relativepath",
+        "replace",
+        "replace_match",
+        "rstrip",
+        "split",
+        "splitpath",
+        "sprintf",
+        "strip",
+        "strlen",
+        "texprintf",
+        "warning"
+      ],
+      "official_examples": []
+    },
+    {
+      "id": "decodeparm",
+      "name": "decodeparm",
+      "category": "Strings",
+      "summary_en": "Decodes a node parameter name that was previously encoded.",
+      "signatures": [
+        "string decodeparm(string str)"
+      ],
+      "description_en": [
+        "Houdini parameter names are only allowed to contain letters, numbers, hash characters (for multiparms), and underscores, and must not begin with a number. Arbitrary strings can be passed through the encodeparm function to generate a string that obeys these restriction. This function takes one of these encoded strings, and returns the original string. A string that has not been encoded will be returned unmodified."
+      ],
+      "arguments": [],
+      "returns_en": "",
+      "related": [
+        "encodeparm",
+        "atof",
+        "atoi",
+        "concat",
+        "decode",
+        "decodeattrib",
+        "decodeutf8",
+        "encode",
+        "encodeattrib",
+        "encodeutf8",
+        "error",
+        "expand_udim",
+        "find",
+        "has_udim",
+        "insert",
+        "isvalidindex",
+        "itoa",
+        "join",
+        "lstrip",
+        "makevalidvarname",
+        "match",
+        "pluralize",
+        "print_once",
+        "printf",
+        "relativepath",
+        "replace",
+        "replace_match",
+        "rstrip",
+        "split",
+        "splitpath",
+        "sprintf",
+        "strip",
+        "strlen",
+        "texprintf",
+        "warning"
+      ],
+      "official_examples": []
+    },
+    {
+      "id": "decodeutf8",
+      "name": "decodeutf8",
+      "category": "Strings",
+      "summary_en": "Decodes a UTF8 string into a series of codepoints.",
+      "signatures": [
+        "int [] decodeutf8(string str)"
+      ],
+      "description_en": [
+        "Converts a UTF8 string into a series of code points. VEX treats its strings as UTF8 by default, but this means indexing into strings can have unusual behavior. Generating code points ensures there is one index for each logical character."
+      ],
+      "arguments": [],
+      "returns_en": "",
+      "related": [
+        "encodeutf8",
+        "atof",
+        "atoi",
+        "concat",
+        "decode",
+        "decodeattrib",
+        "decodeparm",
+        "encode",
+        "encodeattrib",
+        "encodeparm",
+        "error",
+        "expand_udim",
+        "find",
+        "has_udim",
+        "insert",
+        "isvalidindex",
+        "itoa",
+        "join",
+        "lstrip",
+        "makevalidvarname",
+        "match",
+        "pluralize",
+        "print_once",
+        "printf",
+        "relativepath",
+        "replace",
+        "replace_match",
+        "rstrip",
+        "split",
+        "splitpath",
+        "sprintf",
+        "strip",
+        "strlen",
+        "texprintf",
+        "warning"
+      ],
+      "official_examples": []
+    },
+    {
+      "id": "encode",
+      "name": "encode",
+      "category": "Strings",
+      "summary_en": "Encodes any string into a valid variable name.",
+      "signatures": [
+        "string encode(string str)"
+      ],
+      "description_en": [
+        "Houdini VEX variable names are only allowed to contain letters, numbers, and underscores, and must not begin with a number. This function takes any string, and encodes it into a string that obeys these restrictions. The original string can be recovered using the decode function. A string that already obeys the rules is returned unmodified.",
+        "One exception to this rule is that a string starting with xn__ will be encoded even if it is already a valid variable name. This is because xn__ is the prefix used to identify an encoded string. In this case, an additional xn__ prefix will be added. This means a string can be encoded any number of times, then decoded the same number of times to always return to the original string, regardless of its contents."
+      ],
+      "arguments": [],
+      "returns_en": "",
+      "related": [
+        "decode",
+        "atof",
+        "atoi",
+        "concat",
+        "decodeattrib",
+        "decodeparm",
+        "decodeutf8",
+        "encodeattrib",
+        "encodeparm",
+        "encodeutf8",
+        "error",
+        "expand_udim",
+        "find",
+        "has_udim",
+        "insert",
+        "isvalidindex",
+        "itoa",
+        "join",
+        "lstrip",
+        "makevalidvarname",
+        "match",
+        "pluralize",
+        "print_once",
+        "printf",
+        "relativepath",
+        "replace",
+        "replace_match",
+        "rstrip",
+        "split",
+        "splitpath",
+        "sprintf",
+        "strip",
+        "strlen",
+        "texprintf",
+        "warning"
+      ],
+      "official_examples": []
+    },
+    {
+      "id": "encodeattrib",
+      "name": "encodeattrib",
+      "category": "Strings",
+      "summary_en": "Encodes any string into a valid geometry attribute name.",
+      "signatures": [
+        "string encodeattrib(string str)"
+      ],
+      "description_en": [
+        "Houdini geometry attributes and group names are only allowed to contain letters, numbers, and underscores, and must not begin with a number. This function takes any string, and encodes it into a string that obeys these restrictions. The original string can be recovered using the decodeattrib function. A string that already obeys the rules is returned unmodified.",
+        "One exception to this rule is that a string starting with xn__ will be encoded even if it is already a valid attribute name. This is because xn__ is the prefix used to identify an encoded string. In this case, an additional xn__ prefix will be added. This means a string can be encoded any number of times, then decoded the same number of times to always return to the original string, regardless of its contents."
+      ],
+      "arguments": [],
+      "returns_en": "",
+      "related": [
+        "decodeattrib",
+        "atof",
+        "atoi",
+        "concat",
+        "decode",
+        "decodeparm",
+        "decodeutf8",
+        "encode",
+        "encodeparm",
+        "encodeutf8",
+        "error",
+        "expand_udim",
+        "find",
+        "has_udim",
+        "insert",
+        "isvalidindex",
+        "itoa",
+        "join",
+        "lstrip",
+        "makevalidvarname",
+        "match",
+        "pluralize",
+        "print_once",
+        "printf",
+        "relativepath",
+        "replace",
+        "replace_match",
+        "rstrip",
+        "split",
+        "splitpath",
+        "sprintf",
+        "strip",
+        "strlen",
+        "texprintf",
+        "warning"
+      ],
+      "official_examples": []
+    },
+    {
+      "id": "encodeparm",
+      "name": "encodeparm",
+      "category": "Strings",
+      "summary_en": "Encodes any string into a valid node parameter name.",
+      "signatures": [
+        "string encodeparm(string str)"
+      ],
+      "description_en": [
+        "Houdini parameter names are only allowed to contain letters, numbers, hash characters (for multiparms), and underscores, and must not begin with a number. This function takes any string, and encodes it into a string that obeys these restrictions. The original string can be recovered using the decodeparm function. A string that already obeys the rules is returned unmodified.",
+        "One exception to this rule is that a string starting with xn__ will be encoded even if it is already a valid parameter name. This is because xn__ is the prefix used to identify an encoded string. In this case, an additional xn__ prefix will be added. This means a string can be encoded any number of times, then decoded the same number of times to always return to the original string, regardless of its contents."
+      ],
+      "arguments": [],
+      "returns_en": "",
+      "related": [
+        "decodeparm",
+        "atof",
+        "atoi",
+        "concat",
+        "decode",
+        "decodeattrib",
+        "decodeutf8",
+        "encode",
+        "encodeattrib",
+        "encodeutf8",
+        "error",
+        "expand_udim",
+        "find",
+        "has_udim",
+        "insert",
+        "isvalidindex",
+        "itoa",
+        "join",
+        "lstrip",
+        "makevalidvarname",
+        "match",
+        "pluralize",
+        "print_once",
+        "printf",
+        "relativepath",
+        "replace",
+        "replace_match",
+        "rstrip",
+        "split",
+        "splitpath",
+        "sprintf",
+        "strip",
+        "strlen",
+        "texprintf",
+        "warning"
+      ],
+      "official_examples": []
+    },
+    {
+      "id": "encodeutf8",
+      "name": "encodeutf8",
+      "category": "Strings",
+      "summary_en": "Encodes a UTF8 string from a series of codepoints.",
+      "signatures": [
+        "string encodeutf8(int codepoints[])"
+      ],
+      "description_en": [
+        "Converts a series of code points into a UTF8 string. VEX treats its strings as UTF8 by default, but this means indexing into strings can have unusual behavior. Generating code points ensures there is one index for each logical character."
+      ],
+      "arguments": [],
+      "returns_en": "",
+      "related": [
+        "decodeutf8",
+        "atof",
+        "atoi",
+        "concat",
+        "decode",
+        "decodeattrib",
+        "decodeparm",
+        "encode",
+        "encodeattrib",
+        "encodeparm",
+        "error",
+        "expand_udim",
+        "find",
+        "has_udim",
+        "insert",
+        "isvalidindex",
+        "itoa",
+        "join",
+        "lstrip",
+        "makevalidvarname",
+        "match",
+        "pluralize",
+        "print_once",
+        "printf",
+        "relativepath",
+        "replace",
+        "replace_match",
+        "rstrip",
+        "split",
+        "splitpath",
+        "sprintf",
+        "strip",
+        "strlen",
+        "texprintf",
+        "warning"
+      ],
+      "official_examples": []
+    }
+  ]
+}

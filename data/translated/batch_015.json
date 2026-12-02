@@ -1,0 +1,322 @@
+{
+ "batch_id": "batch_015",
+ "functions": [
+  {
+   "id": "dot",
+   "summary_zh": "返回两个参数之间的点积。",
+   "description_zh": [],
+   "arguments_zh": [],
+   "returns_zh": "",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "用点积求两个向量之间的夹角",
+     "code": "// Detail Wrangle（Run Over: Detail）\n// 对单位向量做点积，结果就是夹角的余弦值\nvector a = normalize({1.0, 0.0, 0.0});\nvector b = normalize({1.0, 1.0, 0.0});\nfloat d = dot(a, b);\nfloat angle = degrees(acos(clamp(d, -1.0, 1.0)));\nprintf(\"dot = %g, angle = %g degrees\\n\", d, angle);",
+     "note_zh": "输入是两个 vector，输出标量点积；把点积 clamp 到 [-1,1] 后再 acos，即可换算成夹角。"
+    }
+   ]
+  },
+  {
+   "id": "eigenvalues",
+   "summary_zh": "计算 3×3 矩阵的特征值。",
+   "description_zh": [
+    "计算 3×3 矩阵的特征值。"
+   ],
+   "arguments_zh": [
+    "函数会把该变量改写为实根的个数。",
+    "要求特征值的矩阵。",
+    "这两个向量的各分量会被改写为每个特征值对应的实部与虚部。例如 real[0] 与 imaginary[0] 存放第一个特征值的实部和虚部。"
+   ],
+   "returns_zh": "",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "求对角矩阵的特征值",
+     "code": "// Detail Wrangle（Run Over: Detail）\n// 对角矩阵的特征值就是对角线上的元素\nmatrix3 m = diag(set(2.0, 3.0, 5.0));\nint nroot = 0;\nvector real = {0, 0, 0};\nvector imaginary = {0, 0, 0};\neigenvalues(nroot, m, real, imaginary);\nprintf(\"number of real roots: %d\\n\", nroot);\nfor (int i = 0; i < 3; i++)\n    printf(\"eigenvalue %d: real = %g  imaginary = %g\\n\", i, real[i], imaginary[i]);",
+     "note_zh": "输入是一个 matrix3，输出实根个数以及每个特征值的实部/虚部；该函数没有返回值，结果通过引用参数带回。"
+    }
+   ]
+  },
+  {
+   "id": "erf",
+   "summary_zh": "高斯误差函数。",
+   "description_zh": [
+    "高斯误差函数。Houdini 内部使用 Boost 库中的实现。",
+    "erf(vector2) 版本计算复误差函数并返回复数结果。对实数输入而言，该函数比 erf(float) 慢得多。"
+   ],
+   "arguments_zh": [],
+   "returns_zh": "",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "计算高斯误差函数值",
+     "code": "// Point Wrangle（Run Over: Points）\n// 把噪声值映射为误差函数值\nfloat x = noise(v@P) * 4.0 - 2.0;   // 输入落在 [-2, 2]\nf@erf = erf(x);\n// vector2 版本按复误差函数计算，此处验证两者在实轴上一致\nvector2 z = {x, 0.0};\nvector2 ce = erf(z);\nprintf(\"x=%g  float=%g  complex.real=%g\\n\", x, erf(x), ce.x);",
+     "note_zh": "输入是一个 float 或 vector2，输出对应的高斯误差函数值；vector2 版本走复数路径，比实数版本慢。"
+    }
+   ]
+  },
+  {
+   "id": "erf_inv",
+   "summary_zh": "高斯误差函数的反函数。",
+   "description_zh": [
+    "高斯误差函数的反函数。",
+    "erf_inv(erf(v)) = v = erf(erf_inv(v))",
+    "若要由 0 到 1 之间均匀分布的随机数 u 生成均值为 mu、标准差为 sigma 的正态分布随机数 n：",
+    "n = mu + sqrt(2)*sigma*erf_inv(2*u - 1)"
+   ],
+   "arguments_zh": [],
+   "returns_zh": "",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "由均匀随机数生成正态分布随机数",
+     "code": "// Point Wrangle（Run Over: Points）\n// 用均匀分布的随机数 u 生成正态分布的随机数\nfloat u = rand(@ptnum + 0.5);   // [0, 1) 的均匀随机数\nfloat mu = 0.0;                 // 均值\nfloat sigma = 0.25;             // 标准差\nfloat n = mu + sqrt(2.0) * sigma * erf_inv(2.0 * u - 1.0);\nf@normal_rand = n;",
+     "note_zh": "输入是 (0,1) 区间内的均匀随机数，输出符合指定均值与标准差的正态分布值。"
+    }
+   ]
+  },
+  {
+   "id": "erfc",
+   "summary_zh": "高斯误差函数的补函数。",
+   "description_zh": [
+    "等于 1 - erf(v)。"
+   ],
+   "arguments_zh": [],
+   "returns_zh": "",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "用 erfc 生成由中心向外衰减的权重",
+     "code": "// Point Wrangle（Run Over: Points）\n// 距离越大权重越小，erfc 比 1-erf 在远距离处更精确\nfloat d = length(v@P);\nfloat w = erfc(d);\nf@weight = w;\nf@weight_alt = 1.0 - erf(d);",
+     "note_zh": "输入是距离，输出 1 - erf(d) 的平滑衰减权重；erfc 在数值较大时精度优于手写 1-erf。"
+    }
+   ]
+  },
+  {
+   "id": "exp",
+   "summary_zh": "返回参数的指数函数。",
+   "description_zh": [],
+   "arguments_zh": [],
+   "returns_zh": "",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "对标量和向量分别求指数",
+     "code": "// Point Wrangle（Run Over: Points）\n// 逐分量求以 e 为底的指数\nvector e = exp(v@P);\nv@expP = e;\n// 标量版本：exp(1) 就是自然常数 e\nfloat k = exp(1.0);\nf@e = k;",
+     "note_zh": "输入是 float 或 vector，输出 e 的对应次幂；向量版本对每个分量分别求指数。"
+    }
+   ]
+  },
+  {
+   "id": "extractlocaltransform",
+   "summary_zh": "从世界变换中提取带缩放继承的局部变换。",
+   "description_zh": [
+    "已知物体的世界变换和新的父级变换，返回新的局部变换。",
+    "已知局部变换和父级世界变换，返回新的世界变换。包含继承缩放的局部变换会存入 effective_local_transform 矩阵中。"
+   ],
+   "arguments_zh": [
+    "指定父级变换的缩放如何继承到结果中。取值为 math.h 中的下列宏之一：\n\n• SCALE_INHERIT_DEFAULT (0) —— 简单继承：world = local * parent_world\n• SCALE_INHERIT_OFFSET_ONLY (1) —— 子级不随父级的局部缩放缩放，但局部平移会被缩放：world = local_scale_rotates * invert(parent_local_scales) * local_translates * parent_world\n• SCALE_INHERIT_OFFSET_AND_SCALE (2) —— 局部平移按上述方式缩放，同时父级局部缩放会由子级在局部空间中重新施加：world = parent_local_scales * local_scale_rotates * invert(parent_local_scales) * T * parent_world\n• SCALE_INHERIT_SCALE_ONLY (3) —— 局部平移不缩放，但父级局部缩放会由子级在局部空间中重新施加：world = parent_local_scales * local * invert(parent_local_scales) * parent_world\n• SCALE_INHERIT_IGNORE (4) —— 子级完全忽略父级的局部缩放：world = local * invert(parent_local_scales) * parent_world"
+   ],
+   "returns_zh": "",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "由父级世界变换反推子级的局部变换",
+     "code": "// Detail Wrangle（Run Over: Detail）\n// 已知子级世界变换与父级变换，反推子级相对父级的局部变换\nmatrix parent_world = maketransform(0, 0, {0, 2, 0}, {0, 0, 0}, {1, 1, 1});\nmatrix parent_local = ident();\nmatrix world = maketransform(0, 0, {0, 5, 0}, {0, 0, 0}, {1, 1, 1});\nmatrix effective;\nmatrix local = extractlocaltransform(world, parent_world, parent_local, SCALE_INHERIT_DEFAULT, effective);\n// 用局部变换映射原点，读出局部平移量\nvector origin = {0, 0, 0};\nvector p = origin * local;\nprintf(\"local translate = %g %g %g\\n\", p.x, p.y, p.z);",
+     "note_zh": "输入是子级世界变换、父级世界变换、父级局部变换与缩放继承模式，输出局部变换；effective 参数会带回实际生效的局部矩阵。"
+    }
+   ]
+  },
+  {
+   "id": "floor",
+   "summary_zh": "返回小于或等于参数的最大整数。",
+   "description_zh": [],
+   "arguments_zh": [],
+   "returns_zh": "",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "用 floor 把位置量化到格子坐标",
+     "code": "// Point Wrangle（Run Over: Points）\n// 逐分量向下取整，得到点所在的单位格子坐标\nvector cell = floor(v@P);\nv@cell = cell;\n// 标量版本\nfloat f = floor(2.7);   // 2\nf@floor_val = f;",
+     "note_zh": "输入是 float 或 vector，输出向下取整后的值；负数同样向负无穷方向取整，例如 floor(-0.5) 为 -1。"
+    }
+   ]
+  },
+  {
+   "id": "frac",
+   "summary_zh": "返回浮点数的小数部分。",
+   "description_zh": [],
+   "arguments_zh": [],
+   "returns_zh": "",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "用 frac 取格子内的局部坐标",
+     "code": "// Point Wrangle（Run Over: Points）\n// 取位置的小数部分，得到点在所属格子内的归一化坐标\nvector local = frac(v@P);\nv@local = local;\n// 标量版本\nfloat s = frac(3.25);   // 0.25\nf@frac_val = s;",
+     "note_zh": "输入是 float 或 vector，输出去掉整数部分后的小数部分，结果始终落在 [0,1) 区间。"
+    }
+   ]
+  },
+  {
+   "id": "ident",
+   "summary_zh": "返回单位矩阵。",
+   "description_zh": [],
+   "arguments_zh": [],
+   "returns_zh": "",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "用单位矩阵作为变换的起点",
+     "code": "// Detail Wrangle（Run Over: Detail）\n// 从单位矩阵出发，再叠加平移\nmatrix m = ident();\nmatrix t = maketransform(0, 0, {1, 2, 3}, {0, 0, 0}, {1, 1, 1});\nm = m * t;\n// 单位矩阵不改变点，平移矩阵则把点移动 (1,2,3)\nvector p = {0, 0, 0};\nvector q = p * m;\nprintf(\"origin -> %g %g %g\\n\", q.x, q.y, q.z);",
+     "note_zh": "ident() 不带参数，返回与矩阵大小匹配的单位矩阵，常用来初始化 matrix、matrix3 或 matrix2。"
+    }
+   ]
+  },
+  {
+   "id": "invert",
+   "summary_zh": "求矩阵的逆矩阵。",
+   "description_zh": [],
+   "arguments_zh": [
+    "要求逆的矩阵。\n\n若矩阵可逆，返回其逆矩阵；否则返回值未定义。"
+   ],
+   "returns_zh": "",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "对缩放矩阵求逆并还原变换",
+     "code": "// Detail Wrangle（Run Over: Detail）\n// 构造缩放矩阵，求逆后再把点变换回去\nmatrix m = maketransform(0, 0, {1, 0, 0}, {0, 0, 0}, {2, 2, 2});\nmatrix inv = invert(m);\nvector p = {2, 0, 0};\nvector q = (p * m) * inv;   // 先变换再逆变换，应回到原点\nprintf(\"round trip -> %g %g %g\\n\", q.x, q.y, q.z);",
+     "note_zh": "输入是任意可逆矩阵，输出其逆矩阵；不可逆时返回值未定义，因此不要对零缩放矩阵求逆。"
+    }
+   ]
+  },
+  {
+   "id": "isfinite",
+   "summary_zh": "检查数值是否为正常的有限数。",
+   "description_zh": [
+    "若给定值是正常的有限数，返回 1。",
+    "若它是 NAN 或无穷大，返回 0。注意 VEX 通常不会产生这类值：例如 3/0 被定义为 0。"
+   ],
+   "arguments_zh": [],
+   "returns_zh": "",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "在写入属性前过滤非有限值",
+     "code": "// Point Wrangle（Run Over: Points）\n// 用距离做除数，先保证分母不为 0，再检查结果是否有限\nfloat denom = max(distance(v@P, {0, 0, 0}), 1e-6);\nfloat x = 1.0 / denom;\nif (isfinite(x))\n    f@value = x;\nelse\n    f@value = 0.0;",
+     "note_zh": "输入是一个 float，返回 1 表示正常有限数、0 表示 NAN 或无穷大；常用来在属性写回前做保护。"
+    }
+   ]
+  },
+  {
+   "id": "isinf",
+   "summary_zh": "检查数值是否为正无穷或负无穷。",
+   "description_zh": [
+    "若给定值是正无穷或负无穷，返回 1。",
+    "若它是正常数或非数（NAN），返回 0。",
+    "+Inf 与 -Inf 是表示正无穷和负无穷的特殊浮点数。它们很容易在后续运算中产生 NAN（Not A Number），并往往给下游操作带来问题。",
+    "在传统编程中，这类值由 1/0 或 -1/0 产生；但在 VEX 中大多数此类运算都做了保护，因此 VEX 通常不会产生 +Inf 或 -Inf。"
+   ],
+   "arguments_zh": [],
+   "returns_zh": "",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "检查外部数据是否含无穷大",
+     "code": "// Point Wrangle（Run Over: Points）\n// 假设 a 来自外部数据，可能是 Inf\nfloat a = f@incoming;\nif (isinf(a)) {\n    f@incoming = 0.0;    // 兜底成安全值，避免污染下游\n    i@was_inf = 1;\n} else {\n    i@was_inf = 0;\n}",
+     "note_zh": "输入是一个 float，返回 1 表示 ±Inf、0 表示正常数或 NAN；通常与 isnan 一起用于校验外部或缓存数据。"
+    }
+   ]
+  },
+  {
+   "id": "isnan",
+   "summary_zh": "检查数值是否为非数（NAN）。",
+   "description_zh": [
+    "若给定值是非数（NAN），返回 1。",
+    "若它是正常数或无穷大，返回 0。",
+    "NAN 是表示计算出了问题的特殊浮点数。它会被后续所有运算继续传递（与它相加或相乘都会产生更多 NAN），并往往给下游操作带来问题。",
+    "在传统编程中，这类值由 0/0 或 sqrt(-1) 产生；但在 VEX 中大多数此类运算都做了保护，因此 VEX 通常不会产生 NAN。"
+   ],
+   "arguments_zh": [],
+   "returns_zh": "",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "剔除数据中的 NAN",
+     "code": "// Point Wrangle（Run Over: Points）\n// 假设 incoming 来自外部缓存，可能含有 NAN\nfloat x = f@incoming;\nif (isnan(x)) {\n    x = 0.0;             // NAN 会污染后续运算，先替换掉\n    i@was_nan = 1;\n} else {\n    i@was_nan = 0;\n}\nf@saferesult = x;",
+     "note_zh": "输入是一个 float，返回 1 表示 NAN、0 表示正常数或无穷大；检测到的 NAN 应立即替换，避免继续传播。"
+    }
+   ]
+  },
+  {
+   "id": "kspline",
+   "summary_zh": "沿由基函数与键值/位置对定义的曲线返回插值结果。",
+   "description_zh": [
+    "如果你只需要线性间隔的键值，或者需要改变基函数，请改用 spline。",
+    "提示\n\nspline 函数是本函数更灵活的父集。",
+    "本函数等价于：",
+    "type kspline(basis, t, v0, k0, v1, k1, v2, k2...)\n{\n    float tk = spline(\"linearsolve\", t, k0, k1, k2, ...);\n    return spline(basis, tk, v0, v1, v2, ...);\n}"
+   ],
+   "arguments_zh": [
+    "ramp 参数所支持的插值方式均可使用。\n\n\"constant\"\n\n每个键值保持到下一个键值，形成\"阶梯\"曲线。\n\n\"linear\"\n\n用折线连接各键点。\n\n例如指定四个值：\n\nspline(\"linear\", t, v0, v1, v2, v3)\n\n……函数返回位置 ‹sample_pos› 处橙色点的高度。\n\n\"cubic\"（或 \"catmullrom\"、\"cspline\"）\n\n用 Catmull-Rom 样条连接各点值。\n\n注意第一个和最后一个值位于采样区域之外，用来提供第二个点（采样范围起点）和倒数第二个点（采样范围终点）处的曲线斜率。\n\n例如指定六个值：\n\nspline(\"catrom\", t, v0, v1, v2, v3, v4, v5)\n\n……函数返回位置 ‹t› 处橙色点的高度。\n\n（此图仅作示意，并未准确显示上述点对应的曲线。）\n\n\"linearsolve\"（或 \"solvelinear\"）\n\n在一组非均匀位置与一组值之间建立映射。kspline 函数会隐式完成这一映射。\n\ntk = spline(\"linearsolve\", t, k0, k1, k2, k3, ...);\nv = spline(basis, tk, v1, v2, v3, ...);\n\n（严格来说，linearsolve 会把传入的值当作键值，求解样条的交点并返回截距点。）\n\n\"monotonecubic\"\n\n不会超出控制值的三次样条。\n\n\"bezier\"\n\n贝塞尔样条。\n\n\"bspline\"\n\nB 样条基。\n\n\"hermite\"\n\nHermite 样条。",
+    "沿曲线采样值的位置。",
+    "为定义曲线形状，需要传入若干组值/位置对，用来指定曲线经过的键点。\n\n键位置必须按升序指定，否则结果不可预测。"
+   ],
+   "returns_zh": "",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "按非均匀键位置沿曲线采样",
+     "code": "// Detail Wrangle（Run Over: Detail）\n// 键位置为 0、2、4，对应值为 0、2、1，按线性的基函数采样\nfloat t = 1.5;                       // 采样位置，需落在键位置范围内\nfloat h = kspline(\"linear\", t,\n                  0.0, 0.0,          // value1, key_pos1\n                  2.0, 2.0,          // value2, key_pos2\n                  1.0, 4.0);         // value3, key_pos3\nprintf(\"value at t=%g is %g\\n\", t, h);",
+     "note_zh": "输入是基函数名、采样位置以及若干组 value/key_pos 对，输出插值结果；键位置必须升序，basis 可换成 \"catmullrom\" 等。"
+    }
+   ]
+  },
+  {
+   "id": "length",
+   "summary_zh": "返回向量的模长。",
+   "description_zh": [
+    "若要获取字符串的长度或数组的元素个数，请使用 len。"
+   ],
+   "arguments_zh": [],
+   "returns_zh": "",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "求向量长度作为距离",
+     "code": "// Point Wrangle（Run Over: Points）\n// 求位置向量到原点的距离\nfloat d = length(v@P);\nf@dist = d;\n// vector2 与 vector4 同样适用\nvector4 q = {1, 2, 2, 0};\nf@len4 = length(q);",
+     "note_zh": "输入是 float、vector2、vector 或 vector4，输出欧氏长度；求点到点距离时可直接对差值向量调用。"
+    }
+   ]
+  },
+  {
+   "id": "length2",
+   "summary_zh": "返回向量或 vector4 的平方距离。",
+   "description_zh": [],
+   "arguments_zh": [],
+   "returns_zh": "",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "用平方距离做半径判断",
+     "code": "// Point Wrangle（Run Over: Points）\n// length2 省去开方，只做比较时更快\nfloat d2 = length2(v@P);\nfloat r2 = 4.0;              // 半径 2 的平方\nf@inside = (d2 < r2) ? 1.0 : 0.0;",
+     "note_zh": "输入是 vector2/vector/vector4，输出各分量平方和；只用于距离比较时比 length 更省一次开方。"
+    }
+   ]
+  },
+  {
+   "id": "log",
+   "summary_zh": "返回参数的自然对数。",
+   "description_zh": [],
+   "arguments_zh": [],
+   "returns_zh": "",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "逐分量求自然对数",
+     "code": "// Point Wrangle（Run Over: Points）\n// 先把位置夹到正数，避免 0 或负数输入\nvector p = set(max(v@P.x, 0.001), max(v@P.y, 0.001), max(v@P.z, 0.001));\nvector l = log(p);\nv@logP = l;\n// 标量版本：ln(2) ≈ 0.693147\nf@ln2 = log(2.0);",
+     "note_zh": "输入是 float 或 vector，输出以 e 为底的对数；输入必须为正数，否则结果无意义，通常先 clamp 再调用。"
+    }
+   ]
+  }
+ ]
+}

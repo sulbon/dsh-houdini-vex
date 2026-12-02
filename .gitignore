@@ -1,0 +1,12 @@
+node_modules/
+.work/
+.uitest/
+.tmp-*
+*.log
+
+# Local scrape cache: large HTML archives, not needed by the plugin itself.
+data/raw/
+data/parse-failures.json
+
+# scratch files from batch translation
+data/batches/_*

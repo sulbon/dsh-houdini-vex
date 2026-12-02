@@ -1,0 +1,167 @@
+{
+  "batch_id": "batch_062",
+  "functions": [
+    {
+      "id": "usd_transformname",
+      "summary_zh": "构造变换操作的完整名称。",
+      "description_zh": [
+        "此函数返回给定类型与后缀的变换操作的完整名称。"
+      ],
+      "arguments_zh": [
+        "变换类型的数字代码。参见 VEX 的 usd.h 头文件中的定义，如 USD_XFORM_TRANSLATE、USD_XFORM_TRANSFORM 或 USD_XFORM_ROTATE_XYZ。",
+        "变换操作的后缀。\n\nUSD primitive 通过一系列变换操作在空间中变换，这些操作的完整名称按顺序列在 xformOpOrder attribute 中。完整名称带命名空间，编码了操作的变换类型（例如平移或旋转），并且还可以包含后缀。如果 primitive 上有多个同类型的操作，就需要用后缀来区分它们。此参数用于指定这样的后缀。"
+      ],
+      "returns_zh": "变换操作的完整名称。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "构造并解析带后缀的平移操作名",
+          "code": "#include <usd.h>\n// Detail Wrangle（Run Over: Detail，LOP 中）\n// 为平移操作加上后缀 pivot，构造完整名称\nstring name = usd_transformname(USD_XFORM_TRANSLATE, \"pivot\");\nprintf(\"完整名称：%s\\n\", name);\n// 反过来解析：名称里编码的类型与后缀\nint type = usd_transformtype(name);\nstring suffix = usd_transformsuffix(name);\nprintf(\"类型代码 %d，后缀 %s\\n\", type, suffix);\n",
+          "note_zh": "在 LOP 的 Detail Wrangle 中为平移操作构造带 pivot 后缀的完整名称，再用 usd_transformtype 与 usd_transformsuffix 反查其类型和后缀。"
+        }
+      ]
+    },
+    {
+      "id": "usd_transformorder",
+      "summary_zh": "获取 primitive 的变换顺序。",
+      "description_zh": [
+        "此函数返回 primitive 的局部变换。变换顺序是一系列变换操作，这些操作的完整名称以字符串数组的形式存放在 xformOpOrder attribute 中，因此该函数返回的就是这个 attribute 的值。"
+      ],
+      "arguments_zh": [
+        "当在节点（如 wrangle LOP）上下文中运行时，此参数可以是一个整数，表示要读取 stage 的输入编号（从 0 开始）。该整数等价于引用特定输入的字符串形式，例如 “opinput:0”。\n\n你也可以用该参数引用一个 USD 文件（例如 “/path/to/file.usd”），或使用 op: 作为路径前缀，引用另一个 LOP 节点烹饪出的 stage（例如 “op:/stage/lop_node”）。",
+        "primitive 的路径。"
+      ],
+      "returns_zh": "primitive 的变换顺序。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "读取并打印变换顺序",
+          "code": "// Detail Wrangle（Run Over: Detail，LOP 中）\nstring primpath = \"/geo/cube\";\n// 读取 xformOpOrder attribute 中记录的完整操作名\nstring order[] = usd_transformorder(0, primpath);\nprintf(\"%s 共有 %d 个变换操作\\n\", primpath, len(order));\n// 数组顺序即变换的嵌套顺序，逐个打印\nforeach (int i; string name; order) {\n    printf(\"  [%d] %s\\n\", i, name);\n}\n",
+          "note_zh": "在 LOP 的 Detail Wrangle 中读取 /geo/cube 的 xformOpOrder，按顺序打印其中的每个变换操作名。"
+        }
+      ]
+    },
+    {
+      "id": "usd_transformsuffix",
+      "summary_zh": "从完整名称中提取变换操作后缀。",
+      "description_zh": [
+        "此函数返回变换操作完整名称中所包含的后缀。"
+      ],
+      "arguments_zh": [
+        "变换操作的完整名称，其中包含标准命名空间、编码变换类型，并可选地包含后缀。"
+      ],
+      "returns_zh": "变换操作名称中包含的后缀。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "从操作名中取出后缀",
+          "code": "// Detail Wrangle（Run Over: Detail，LOP 中）\n// 带后缀的完整操作名形如 xformOp:rotateXYZ:spin\nstring name = \"xformOp:rotateXYZ:spin\";\n// 提取最后一个冒号之后的用户自定义后缀\nstring suffix = usd_transformsuffix(name);\nprintf(\"%s 的后缀为：%s\\n\", name, suffix);\n// 顺便确认它的类型，便于在代码里分支处理\nprintf(\"类型代码：%d\\n\", usd_transformtype(name));\n",
+          "note_zh": "对形如 xformOp:rotateXYZ:spin 的完整操作名提取后缀 spin，并读出其变换类型代码。"
+        }
+      ]
+    },
+    {
+      "id": "usd_transformtype",
+      "summary_zh": "从完整名称推断变换操作类型。",
+      "description_zh": [
+        "此函数返回由完整名称所隐含的变换操作类型。"
+      ],
+      "arguments_zh": [
+        "变换操作的完整名称，其中包含标准命名空间、编码变换类型，并可选地包含后缀。"
+      ],
+      "returns_zh": "由变换操作名称推断出的变换操作类型的数字代码。参见 VEX 的 usd.h 头文件中的定义，如 USD_XFORM_TRANSLATE、USD_XFORM_TRANSFORM 或 USD_XFORM_ROTATE_XYZ。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "按名称判断变换操作类型",
+          "code": "// Detail Wrangle（Run Over: Detail，LOP 中）\n// 按完整名称判断每个变换操作属于哪种类型\nstring names[] = {\"xformOp:translate\", \"xformOp:rotateXYZ:spin\", \"xformOp:scale\"};\nforeach (string name; names) {\n    int type = usd_transformtype(name);\n    printf(\"%s -> 类型代码 %d\\n\", name, type);\n}\n",
+          "note_zh": "遍历三个变换操作名，用 usd_transformtype 得到各自的类型代码，区分平移、旋转与缩放。"
+        }
+      ]
+    },
+    {
+      "id": "usd_typename",
+      "summary_zh": "返回 primitive 的类型名称。",
+      "description_zh": [
+        "此函数返回给定 primitive 的类型名称。"
+      ],
+      "arguments_zh": [
+        "当在节点（如 wrangle LOP）上下文中运行时，此参数可以是一个整数，表示要读取 stage 的输入编号（从 0 开始）。该整数等价于引用特定输入的字符串形式，例如 “opinput:0”。\n\n你也可以用该参数引用一个 USD 文件（例如 “/path/to/file.usd”），或使用 op: 作为路径前缀，引用另一个 LOP 节点烹饪出的 stage（例如 “op:/stage/lop_node”）。",
+        "primitive 的路径。"
+      ],
+      "returns_zh": "primitive 的类型名称。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "读取 primitive 的 schema 类型",
+          "code": "// Detail Wrangle（Run Over: Detail，LOP 中）\nstring primpath = \"/geo/cube\";\n// 读取 schema 类型名，例如 Cube、Mesh、Xform\nstring tname = usd_typename(0, primpath);\nprintf(\"%s 的类型是：%s\\n\", primpath, tname);\n// 只对 Mesh 类型的 primitive 继续处理\nif (tname == \"Mesh\")\n    printf(\"这是一个 Mesh primitive\\n\");\n",
+          "note_zh": "在 LOP 的 Detail Wrangle 中查询 /geo/cube 的类型名，并据其结果决定是否按 Mesh 继续处理。"
+        }
+      ]
+    },
+    {
+      "id": "usd_uniquetransformname",
+      "summary_zh": "构造唯一的变换操作完整名称。",
+      "description_zh": [
+        "此函数针对给定的类型与后缀返回一个唯一的变换操作完整名称，该名称不同于给定 primitive 上当前已存在的任何名称。当你需要确保操作名所使用的后缀不会覆盖已有操作时，这个函数很有用。"
+      ],
+      "arguments_zh": [
+        "当在节点（如 wrangle LOP）上下文中运行时，此参数可以是一个整数，表示要读取 stage 的输入编号（从 0 开始）。该整数等价于引用特定输入的字符串形式，例如 “opinput:0”。\n\n你也可以用该参数引用一个 USD 文件（例如 “/path/to/file.usd”），或使用 op: 作为路径前缀，引用另一个 LOP 节点烹饪出的 stage（例如 “op:/stage/lop_node”）。",
+        "primitive 的路径。",
+        "变换类型的数字代码。参见 VEX 的 usd.h 头文件中的定义，如 USD_XFORM_TRANSLATE、USD_XFORM_TRANSFORM 或 USD_XFORM_ROTATE_XYZ。",
+        "变换操作的后缀。\n\nUSD primitive 通过一系列变换操作在空间中变换，这些操作的完整名称按顺序列在 xformOpOrder attribute 中。完整名称带命名空间，编码了操作的变换类型（例如平移或旋转），并且还可以包含后缀。如果 primitive 上有多个同类型的操作，就需要用后缀来区分它们。此参数用于指定这样的后缀。"
+      ],
+      "returns_zh": "唯一的变换操作完整名称。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "生成不重名的变换操作名",
+          "code": "#include <usd.h>\n// Detail Wrangle（Run Over: Detail，LOP 中）\nstring primpath = \"/geo/cube\";\nstring order[] = usd_transformorder(0, primpath);\nprintf(\"已有变换操作 %d 个\\n\", len(order));\n// 同名后缀可能已被占用，生成一个不与现有名称冲突的名字\nstring uname = usd_uniquetransformname(0, primpath, USD_XFORM_TRANSLATE, \"offset\");\nprintf(\"可安全使用的名称：%s\\n\", uname);\n",
+          "note_zh": "先查看 /geo/cube 上已有的变换操作，再为平移类型生成一个带 offset 后缀、且不与现有名称冲突的唯一操作名。"
+        }
+      ]
+    },
+    {
+      "id": "usd_variants",
+      "summary_zh": "返回 primitive 上某个 variant set 中的 variant。",
+      "description_zh": [
+        "此函数返回给定 variant set 中可用的 variant。"
+      ],
+      "arguments_zh": [
+        "当在节点（如 wrangle LOP）上下文中运行时，此参数可以是一个整数，表示要读取 stage 的输入编号（从 0 开始）。该整数等价于引用特定输入的字符串形式，例如 “opinput:0”。\n\n你也可以用该参数引用一个 USD 文件（例如 “/path/to/file.usd”），或使用 op: 作为路径前缀，引用另一个 LOP 节点烹饪出的 stage（例如 “op:/stage/lop_node”）。",
+        "primitive 的路径。",
+        "variant set 的名称。"
+      ],
+      "returns_zh": "给定 primitive 上指定 variant set 中可用 variant 的名称。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "列出 variant set 中的所有 variant",
+          "code": "// Detail Wrangle（Run Over: Detail，LOP 中）\nstring primpath = \"/geo/asset\";\n// 列出 look variant set 中所有可选的 variant\nstring variants[] = usd_variants(0, primpath, \"look\");\nprintf(\"look 中共有 %d 个 variant：\\n\", len(variants));\nforeach (string v; variants) {\n    printf(\"  %s\\n\", v);\n}\n// 对照当前生效的选择\nprintf(\"当前选择：%s\\n\", usd_variantselection(0, primpath, \"look\"));\n",
+          "note_zh": "在 LOP 的 Detail Wrangle 中枚举 /geo/asset 上 look variant set 的全部 variant，并打印当前选中的那个。"
+        }
+      ]
+    },
+    {
+      "id": "usd_variantselection",
+      "summary_zh": "返回某个 variant set 当前选中的 variant。",
+      "description_zh": [
+        "此函数返回给定 primitive 上指定 variant set 当前选中的 variant。"
+      ],
+      "arguments_zh": [
+        "当在节点（如 wrangle LOP）上下文中运行时，此参数可以是一个整数，表示要读取 stage 的输入编号（从 0 开始）。该整数等价于引用特定输入的字符串形式，例如 “opinput:0”。\n\n你也可以用该参数引用一个 USD 文件（例如 “/path/to/file.usd”），或使用 op: 作为路径前缀，引用另一个 LOP 节点烹饪出的 stage（例如 “op:/stage/lop_node”）。",
+        "primitive 的路径。",
+        "variant set 的名称。"
+      ],
+      "returns_zh": "给定 primitive 上指定 variant set 中当前选中的 variant。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "查询当前选中的 variant",
+          "code": "// Detail Wrangle（Run Over: Detail，LOP 中）\nstring primpath = \"/geo/asset\";\nstring variantset = \"look\";\n// 读取当前选中的 variant，未选择时返回空字符串\nstring current = usd_variantselection(0, primpath, variantset);\nprintf(\"%s 的 %s 当前为：%s\\n\", primpath, variantset, current);\n// 未选择时给出提示，便于在资产上补齐选择\nif (current == \"\")\n    printf(\"尚未为该 variant set 选择 variant\\n\");\n",
+          "note_zh": "读取 /geo/asset 上 look variant set 当前生效的 variant，并在未做选择时输出提示。"
+        }
+      ]
+    }
+  ]
+}

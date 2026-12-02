@@ -1,0 +1,336 @@
+{
+ "batch_id": "batch_023",
+ "functions": [
+  {
+   "id": "curlgxnoise",
+   "summary_zh": "基于 simplex 噪声计算无散度的 curl 噪声。",
+   "description_zh": [
+    "对 simplex 噪声（见 gxnoise）求旋度，从而计算出一个无散度的向量场。"
+   ],
+   "arguments_zh": [],
+   "returns_zh": "",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "用 curlgxnoise 生成无散度流场",
+     "note_zh": "在 Point Wrangle 中按位置（叠加时间偏移）采样 simplex curl 噪声，得到无散度的速度场写入 v，并把方向映射成颜色便于观察。",
+     "code": "// Point Wrangle（Run Over: Points）\n// curlgxnoise：对 simplex 噪声求旋度，得到无散度（divergence free）向量场\nvector p = @P * 0.8 + set(0, 0, @Time * 0.2);   // 让流场随时间演化\nvector flow = curlgxnoise(p);                    // 旋度噪声，通常各分量在 -1..1 附近\nv@v = flow * 0.1;                                // 缩小后可直接用于 advect\nv@Cd = normalize(flow) * 0.5 + 0.5;              // 把方向映射成 0-1 的颜色"
+    }
+   ]
+  },
+  {
+   "id": "curlgxnoise2d",
+   "summary_zh": "在平面上基于 simplex 噪声计算无散度噪声。",
+   "description_zh": [
+    "对一维 simplex 噪声（见 gxnoise）求旋度，从而计算出一个无散度的向量场。输出向量的前两个分量包含该无散度噪声，最后一个分量为 0。"
+   ],
+   "arguments_zh": [],
+   "returns_zh": "",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "在 XY 平面上采样二维无散度场",
+     "note_zh": "curlgxnoise2d 接收二维坐标，输出的前两个分量是无散度噪声、z 分量恒为 0，适合做平面上的流动或纹理扭曲。",
+     "code": "// Point Wrangle（Run Over: Points）\n// curlgxnoise2d：平面上的无散度噪声，输出的 z 分量始终为 0\nvector2 uv = set(@P.x, @P.y) * 1.5;              // 只用 XY 坐标作为采样位置\nvector flow = curlgxnoise2d(uv);\nv@v = flow;                                      // 平面内的速度场\nf@flow_z = flow.z;                               // 自检：这里应恒为 0\nv@Cd = normalize(flow) * 0.5 + 0.5;"
+    }
+   ]
+  },
+  {
+   "id": "curlnoise",
+   "summary_zh": "基于 Perlin 噪声计算无散度噪声。",
+   "description_zh": [
+    "基于两个 Perlin 噪声函数导数之间的叉积，计算出一个无散度的向量场。"
+   ],
+   "arguments_zh": [],
+   "returns_zh": "",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "用 curlnoise 做 Perlin 基的流场",
+     "note_zh": "在 Point Wrangle 中对位置采样 curlnoise，得到无散度的 Perlin 噪声向量场，常用于粒子 advect 或法线扰动。",
+     "code": "// Point Wrangle（Run Over: Points）\n// curlnoise：两个 Perlin 噪声导数叉积，结果无散度\nvector p = @P * 0.5 + set(0, 0, @Time * 0.1);\nvector flow = curlnoise(p);\nv@v = flow * 0.2;                                // 写入速度属性，供后续模拟使用\nf@speed = length(flow);                          // 速度大小，可用来筛选区域\nv@Cd = normalize(flow) * 0.5 + 0.5;"
+    }
+   ]
+  },
+  {
+   "id": "curlnoise2d",
+   "summary_zh": "基于 Perlin 噪声计算二维无散度噪声。",
+   "description_zh": [
+    "基于两个 Perlin 噪声函数导数之间的叉积，计算出一个无散度的向量场。",
+    "结果向量全部位于 X-Y 平面内。",
+    "注意\n\n这与把 curlnoise 投影到一个平面上并不相同。",
+    "更多信息参见 VEX 语言指南中的 noise and randomness 一节。"
+   ],
+   "arguments_zh": [],
+   "returns_zh": "",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "二维 curl 噪声扭曲平面点",
+     "note_zh": "curlnoise2d 的两个 float 参数分别对应 x、y，结果是只在 X-Y 平面内的向量，适合做平面流动纹理。",
+     "code": "// Point Wrangle（Run Over: Points）\n// curlnoise2d(float x, float y)：结果向量全部位于 X-Y 平面\nfloat x = @P.x + @Time * 0.1;                    // 时间偏移让图案流动\nfloat y = @P.y;\nvector flow = curlnoise2d(x, y);\nv@v = flow;\nf@flowlen = length(flow);\n@Cd = set(fit(flow.x, -1, 1, 0, 1), fit(flow.y, -1, 1, 0, 1), 0.5);"
+    }
+   ]
+  },
+  {
+   "id": "curlxnoise",
+   "summary_zh": "基于 Simplex 噪声计算无散度噪声。",
+   "description_zh": [
+    "基于两个 simplex 噪声函数导数之间的叉积，计算出一个无散度的向量场。",
+    "更多信息参见 VEX 语言指南中的 noise and randomness 一节。"
+   ],
+   "arguments_zh": [],
+   "returns_zh": "",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "用 curlxnoise 生成 simplex 基流场",
+     "note_zh": "curlxnoise 以两个 simplex 噪声导数的叉积构造无散度场；示例按点位置采样并把结果写成速度属性。",
+     "code": "// Point Wrangle（Run Over: Points）\n// curlxnoise：基于 simplex 噪声的无散度向量场\nvector p = @P * 1.2 + @Time * 0.15;\nvector flow = curlxnoise(p);\nv@v = flow * 0.15;                               // 速度属性\nf@curl_len = length(flow);                       // 场的强度\nv@Cd = normalize(flow) * 0.5 + 0.5;              // 方向可视化"
+    }
+   ]
+  },
+  {
+   "id": "curlxnoise2d",
+   "summary_zh": "基于 simplex 噪声计算二维无散度噪声。",
+   "description_zh": [
+    "基于两个 simplex 噪声函数导数之间的叉积，计算出一个无散度的向量场。",
+    "结果向量全部位于 X-Y 平面内。",
+    "注意\n\n这与把 curlnoise 投影到一个平面上并不相同！",
+    "更多信息参见 VEX 语言指南中的 noise and randomness 一节。"
+   ],
+   "arguments_zh": [],
+   "returns_zh": "",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "平面上的 simplex curl 噪声",
+     "note_zh": "curlxnoise2d 接收 vector2 采样位置，返回只落在 X-Y 平面的无散度向量，可用于平面纹理扭曲。",
+     "code": "// Point Wrangle（Run Over: Points）\n// curlxnoise2d：平面无散度噪声，输入是一个二维采样位置\nvector2 uv = set(@P.x * 2.0, @P.y * 2.0);\nvector flow = curlxnoise2d(uv);\nv@v = flow;\nv@Cd = normalize(flow) * 0.5 + 0.5;\nf@z = flow.z;                                    // 恒为 0，仅用于验证"
+    }
+   ]
+  },
+  {
+   "id": "cwnoise",
+   "summary_zh": "使用切比雪夫（Chebyshev）距离度量生成 Worley（细胞）噪声。",
+   "description_zh": [
+    "Worley 噪声按照良好的 Poisson 分布在空间中随机散布种子点。该函数输出采样位置到最近 2 个（或 4 个）种子点的距离。"
+   ],
+   "arguments_zh": [
+    "采样噪声的位置。",
+    "输出与最近种子点关联的整数值。这个 seed 基本可以保证对每个点唯一（也就是说，空间中相邻的两个点不太可能拥有相同的 seed）。",
+    "这些变量会被覆写为到最近种子点的距离，按由近到远的顺序排列。\n\n可以组合这些距离来生成噪声图案，得到的噪声往往具有很强的“细胞”感。实际上有一个很好用的性质：可以用表达式 if (f2 - f1) 判断“细胞”边界，当空间中该点正跨越两个细胞的交界处时该表达式为真。",
+    "如果传入 period 参数，函数会生成可重复（周期性）的噪声。"
+   ],
+   "returns_zh": "",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "用切比雪夫 Worley 噪声提取细胞边界",
+     "note_zh": "在 Point Wrangle 中调用 cwnoise，取最近两个种子点的距离 f1、f2；f2-f1 越小越接近细胞边界。",
+     "code": "// Point Wrangle（Run Over: Points）\n// cwnoise：切比雪夫距离度量的 Worley（细胞）噪声\nint seed;                                        // 最近种子点的编号\nfloat f1, f2;                                    // 到最近两个种子点的距离\ncwnoise(@P * 2.0, seed, f1, f2);                 // 三维位置重载\nf@cell = f1;                                     // 最近距离，呈现细胞状图案\nf@edge = f2 - f1;                                // 接近 0 处即为细胞边界\ni@seed = seed;                                   // 每个细胞一个唯一 seed"
+    }
+   ]
+  },
+  {
+   "id": "flownoise",
+   "summary_zh": "由 3D 和 4D 数据生成 1D 与 3D 的 Perlin Flow Noise。",
+   "description_zh": [
+    "该算子由 3D 和 4D 数据生成 1D 与 3D 的 Perlin flow noise。Perlin flow noise 有两种形式：一种是非周期噪声，在整个 N 维空间中随机变化；另一种是周期形式，在给定的空间范围内自我重复。周期形式可用于生成在 N 维空间上平铺的图案，例如可无缝重复的噪声贴图。",
+    "噪声范围为 (0, 1)，中值为 0.5。噪声的分布取决于维数，维数越高，噪声值的分布越接近高斯分布。",
+    "Flow noise 与 Periodic Noise 中的 Perlin 噪声非常相似，只是多了一个 flow 参数。可以把 flow 参数看作一个额外的维度，但这个维度的周期始终为 1。沿 flow 维度移动时会旋转噪声向量，而不是在噪声空间中切换切片，因此动画看起来更有流动感。"
+   ],
+   "arguments_zh": [],
+   "returns_zh": "",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "flownoise 的流动噪声动画",
+     "note_zh": "在 Point Wrangle 中把帧时间作为 flow 参数，让噪声沿 flow 维度旋转从而产生流动感；结果范围 0-1。",
+     "code": "// Point Wrangle（Run Over: Points）\n// flownoise：flow 参数相当于周期为 1 的额外维度\nfloat n = flownoise(@P * 0.4, @Time * 0.1);      // 0-1 范围，中值 0.5\nf@noise = n;\n@Cd = set(n, n, n);                              // 灰度可视化"
+    }
+   ]
+  },
+  {
+   "id": "flowpnoise",
+   "summary_zh": "生成可周期重复的 Perlin Flow Noise。",
+   "description_zh": [
+    "该算子由 3D 和 4D 数据生成 1D 与 3D 的 Perlin flow noise。Perlin flow noise 有两种形式：一种是非周期噪声，在整个 N 维空间中随机变化；另一种是周期形式，在给定的空间范围内自我重复。周期形式可用于生成在 N 维空间上平铺的图案，例如可无缝重复的噪声贴图。",
+    "噪声范围为 (0, 1)，中值为 0.5。噪声的分布取决于维数，维数越高，噪声值的分布越接近高斯分布。",
+    "Flow noise 与 Periodic Noise 中的 Perlin 噪声非常相似，只是多了一个 flow 参数。可以把 flow 参数看作一个额外的维度，但这个维度的周期始终为 1。沿 flow 维度移动时会旋转噪声向量，而不是在噪声空间中切换切片，因此动画看起来更有流动感。",
+    "更多信息参见 VEX 语言指南中的 noise and randomness 一节。"
+   ],
+   "arguments_zh": [],
+   "returns_zh": "",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "周期性 flow 噪声无缝平铺",
+     "note_zh": "flowpnoise 在 flownoise 基础上增加 period，使噪声在给定范围内无缝重复；适合可平铺的贴图或动画。",
+     "code": "// Point Wrangle（Run Over: Points）\n// flowpnoise：带周期参数的 flow noise，可在单块区域内无缝重复\nfloat n = flowpnoise(@P * 0.2, 4, 4, 4, @Time * 0.1);   // 周期 4x4x4\nf@noise = n;\n@Cd = set(n, n, n);"
+    }
+   ]
+  },
+  {
+   "id": "gxnoise",
+   "summary_zh": "对 simplex 噪声场求值。",
+   "description_zh": [
+    "Simplex 噪声与 Perlin 噪声类似，区别在于采样点位于 simplex 网格而非规则网格上。与 xnoise 相比，这一系列 simplex 噪声函数使用不同的晶格结构和更省时的累加方式。",
+    "各个重载可返回 4D（vector4 参数）、3D（vector 参数）或 2D（单个 vector2 参数或两个 float 输入）位置处的噪声值。你还可以得到单个随机浮点值，或由两个、三个分量组成的向量。",
+    "噪声值位于 0-1 范围。噪声场的性质取决于输入维数：维数越高，噪声单元越紧凑，得到的噪声场看起来更结构化、更不平滑。如果该函数在高维下效果不理想，可以考虑使用较慢的 xnoise 函数。"
+   ],
+   "arguments_zh": [],
+   "returns_zh": "",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "用 gxnoise 采样 simplex 噪声",
+     "note_zh": "在 Point Wrangle 中以缩放后的位置采样三维 simplex 噪声，得到 0-1 的标量并写入属性。",
+     "code": "// Point Wrangle（Run Over: Points）\n// gxnoise：simplex 噪声场，返回值位于 0-1 范围\nfloat n = gxnoise(@P * 2.0);                     // 三维输入，返回 float 重载\nf@density = n;\n@Cd = set(n, n, n);"
+    }
+   ]
+  },
+  {
+   "id": "gxnoised",
+   "summary_zh": "对 simplex 噪声场及其空间导数求值。",
+   "description_zh": [
+    "Simplex 噪声与 Perlin 噪声类似，区别在于采样点位于 simplex 网格而非规则网格上。与 xnoise 相比，这一系列 simplex 噪声函数使用不同的晶格结构和更省时的累加方式。",
+    "各个重载可返回 4D（vector4 参数）、3D（vector 参数）或 2D（单个 vector2 参数或两个 float 输入）位置处的噪声值，同时计算该噪声函数的空间导数。所评估的噪声场与返回 float 的 gxnoise 函数相同。",
+    "噪声值位于 0-1 范围。噪声场的性质取决于输入维数：维数越高，噪声单元越紧凑，得到的噪声场看起来更结构化、更不平滑。如果该函数在高维下效果不理想，可以考虑使用较慢的 xnoise 函数。"
+   ],
+   "arguments_zh": [],
+   "returns_zh": "",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "同时取 simplex 噪声及其空间梯度",
+     "note_zh": "gxnoised 的第二个参数是输出参数，会被写成噪声的空间导数；可用梯度做法线扰动或流向。",
+     "code": "// Point Wrangle（Run Over: Points）\n// gxnoised：返回噪声值，同时通过输出参数给出空间导数\nvector deriv;                                    // 输出：噪声的空间梯度\nfloat n = gxnoised(@P * 1.5, deriv);\nf@noise = n;\nv@grad = deriv;                                  // 梯度方向即噪声增大最快的方向"
+    }
+   ]
+  },
+  {
+   "id": "hscript_noise",
+   "summary_zh": "生成与 Hscript 表达式函数 noise() 输出一致的噪声。",
+   "description_zh": [
+    "与 noise 的输出匹配。当你把工作流转换为 VEX，或需要让 VEX 与 Hscript 表达式协同工作、并要求噪声外观与表达式中一致时，该函数会很有用。"
+   ],
+   "arguments_zh": [
+    "采样噪声的位置。"
+   ],
+   "returns_zh": "",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "hscript_noise 与表达式 noise() 对齐",
+     "note_zh": "在 Point Wrangle 中用 hscript_noise 采样，结果与 HScript 的 noise() 表达式完全一致，便于把表达式工作流迁移到 VEX。",
+     "code": "// Point Wrangle（Run Over: Points）\n// hscript_noise：输出与 HScript 表达式 noise() 一致\nvector pos = @P * 0.5;\nfloat n = hscript_noise(pos);\nf@hnoise = n;\n@Cd = set(n, n, n);"
+    }
+   ]
+  },
+  {
+   "id": "hscript_rand",
+   "summary_zh": "产生与同名 Houdini 表达式函数完全相同的结果。",
+   "description_zh": [
+    "产生与同名 Houdini 表达式函数完全相同的结果。对每一个浮点种子，该函数都会生成不同的随机值。这与 random 函数不同，后者会把浮点参数转换为整数种子。hscript_rand() 在不同硬件或操作系统上可能产生不同的结果。"
+   ],
+   "arguments_zh": [],
+   "returns_zh": "",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "hscript_rand 按点号生成稳定随机值",
+     "note_zh": "hscript_rand 使用浮点种子，与 HScript 的 rand() 结果一致；示例用点号派生出互不相同的种子。",
+     "code": "// Point Wrangle（Run Over: Points）\n// hscript_rand：与 HScript 表达式 rand() 结果一致，每个浮点种子都不同\nfloat seed = @ptnum * 13.37;                     // 用点号派生出浮点种子\nfloat r = hscript_rand(seed);\nf@rand = r;\nvector off = set(hscript_rand(seed + 0.1),      // 用偏移种子取三个分量\n                 hscript_rand(seed + 0.2),\n                 hscript_rand(seed + 0.3)) - 0.5;\nv@offset = off;"
+    }
+   ]
+  },
+  {
+   "id": "hscript_snoise",
+   "summary_zh": "生成与 HScript 表达式函数 snoise() 一致的平滑噪声。",
+   "description_zh": [],
+   "arguments_zh": [],
+   "returns_zh": "",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "hscript_snoise 平滑噪声",
+     "note_zh": "在 Point Wrangle 中调用 hscript_snoise，得到与 HScript 的 snoise() 表达式一致的平滑噪声值。",
+     "code": "// Point Wrangle（Run Over: Points）\n// hscript_snoise：与 HScript 表达式 snoise() 对应的平滑噪声\nvector pos = @P * 0.5;\nfloat n = hscript_snoise(pos);\nf@hnoise = n;\n@Cd = set(fit(n, -1, 1, 0, 1), 0.5, 0.5);        // 噪声映射成偏红色阶"
+    }
+   ]
+  },
+  {
+   "id": "hscript_sturb",
+   "summary_zh": "生成与 HScript 表达式函数 sturb() 一致的湍流噪声。",
+   "description_zh": [],
+   "arguments_zh": [],
+   "returns_zh": "",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "hscript_sturb 湍流位移",
+     "note_zh": "在 Point Wrangle 中用 hscript_sturb 采样湍流，第二个参数是叠加的噪声层数；示例把结果用于沿法线位移。",
+     "code": "// Point Wrangle（Run Over: Points）\n// hscript_sturb：与 HScript 表达式 sturb() 对应的湍流\nint layers = 4;                                  // 噪声层数\nfloat t = hscript_sturb(@P * 0.5, layers);\nf@turb = t;\n@P += @N * t * 0.1;                              // 用湍流值沿法线推点"
+    }
+   ]
+  },
+  {
+   "id": "hscript_turb",
+   "summary_zh": "生成与 HScript 表达式函数 turb() 输出一致的湍流。",
+   "description_zh": [
+    "与 turb 的输出匹配。当你把工作流转换为 VEX，或需要让 VEX 与 Hscript 表达式协同工作、并要求湍流外观与表达式中一致时，该函数会很有用。"
+   ],
+   "arguments_zh": [
+    "采样湍流噪声的位置。",
+    "噪声的分形迭代层数。"
+   ],
+   "returns_zh": "通常落在 -1 到 1 之间，但根据 depth 的不同可能超出该范围。深度较大时最大范围为 -2 到 2。",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "hscript_turb 叠加多层湍流",
+     "note_zh": "在 Point Wrangle 中调用 hscript_turb，depth 越大叠加的噪声层越多；结果通常在 -1 到 1，深层时可到 -2 到 2。",
+     "code": "// Point Wrangle（Run Over: Points）\n// hscript_turb：与 HScript 表达式 turb() 输出一致\nint depth = 5;                                   // 分形迭代层数\nfloat t = hscript_turb(@P * 0.5, depth);\nf@turb = t;\nfloat c = fit(t, -1.5, 1.5, 0, 1);               // 归一化便于观察\n@Cd = set(c, c, c);"
+    }
+   ]
+  },
+  {
+   "id": "mwnoise",
+   "summary_zh": "使用曼哈顿（Manhattan）距离度量生成 Worley（细胞）噪声。",
+   "description_zh": [
+    "Worley 噪声按照良好的 Poisson 分布在空间中随机散布种子点。该函数输出采样位置到最近 2 个（或 4 个）种子点的距离。"
+   ],
+   "arguments_zh": [
+    "采样噪声的位置。",
+    "输出与最近种子点关联的整数值。这个 seed 基本可以保证对每个点唯一（也就是说，空间中相邻的两个点不太可能拥有相同的 seed）。",
+    "这些变量会被覆写为到最近种子点的距离，按由近到远的顺序排列。\n\n可以组合这些距离来生成噪声图案，得到的噪声往往具有很强的“细胞”感。实际上有一个很好用的性质：可以用表达式 if (f2 - f1) 判断“细胞”边界，当空间中该点正跨越两个细胞的交界处时该表达式为真。",
+    "如果传入 period 参数，函数会生成可重复（周期性）的噪声。"
+   ],
+   "returns_zh": "",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "用曼哈顿 Worley 噪声划分细胞",
+     "note_zh": "mwnoise 与 cwnoise 接口相同，但使用曼哈顿距离，细胞边界呈方块状；示例输出 f1 与边界值。",
+     "code": "// Point Wrangle（Run Over: Points）\n// mwnoise：曼哈顿距离度量的 Worley（细胞）噪声\nint seed;                                        // 最近种子点编号\nfloat f1, f2;                                    // 最近两个种子点的距离\nmwnoise(@P * 1.5, seed, f1, f2);                 // 三维位置重载\nf@cell = f1;\nf@edge = f2 - f1;                                // 接近 0 处是细胞边界\ni@seed = seed;"
+    }
+   ]
+  },
+  {
+   "id": "mx_cellnoise",
+   "summary_zh": "与 MaterialX 兼容的 cellnoise。",
+   "description_zh": [],
+   "arguments_zh": [],
+   "returns_zh": "",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "mx_cellnoise 与 MaterialX 结果对齐",
+     "note_zh": "在 Point Wrangle 中调用 MaterialX 兼容的 cellnoise，得到与 MaterialX 节点相同的随机阶梯色块。",
+     "code": "// Point Wrangle（Run Over: Points）\n// mx_cellnoise：MaterialX 兼容的 cellnoise，每个整数单元格一个常量值\nfloat n = mx_cellnoise(@P * 3.0);\nf@cell = n;\n@Cd = set(n, n, n);"
+    }
+   ]
+  }
+ ]
+}

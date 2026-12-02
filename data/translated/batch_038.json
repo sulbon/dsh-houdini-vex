@@ -1,0 +1,183 @@
+{
+  "batch_id": "batch_038",
+  "functions": [
+    {
+      "id": "texture",
+      "summary_zh": "计算指定纹理贴图的过滤采样值。",
+      "description_zh": [
+        "图像过滤选项",
+        "指定过滤参数的示例：\n\ncolormap(map, u, v, \"smode\", \"decal\", \"tmode\", \"repeat\", \"border\", {.1,1,1});\ncolormap(map, u, v, \"mode\", \"clamp\", \"width\", 1.3);\ncolormap(map, u, v, \"filter\", \"gauss\", \"width\", 1.3, \"mode\", \"repeat\");\n\n如果纹理是 deep .rat 文件，可以使用 \"channel\" 关键字参数指定文件中的通道：\n\nstring channelname = \"N\";\ncf = colormap(map, u, v, \"channel\", channelname);\n\n• 当你读取的纹理不是 Houdini 原生 .pic 或 .rat 格式时，Houdini 会使用 OpenImageIO 从文件中读取图像数据。这种情况下，下面某些可变参数可能不起作用。\n• 当 texture 函数求值非 Houdini 格式的纹理时，Houdini 会改用 OpenImageIO 进行纹理求值。虽然许多可变关键字都有对应的参数，但有些关键字在 OpenImageIO 中并没有等价功能。默认情况下，OIIO 不会为没有多分辨率图像的图片创建 MIP map。你可以在 OPENIMAGEIO_IMAGECACHE_OPTIONS 环境变量的内容中加入 automip=1 来开启该功能。没有 MIP map 时，模糊和过滤可能无法按预期工作。你也可以用 OPENIMAGEIO_IMAGECACHE_OPTIONS 覆盖 OIIO 用于缓存的内存量。默认情况下，Houdini 会把缓存内存设为物理内存的 1/8。如果你设置了 OPENIMAGEIO_IMAGECACHE_OPTIONS 变量，它会覆盖这个计算出的缓存大小。\n\n\"wrap\", string =\"repeat\"\n\nrepeat 或 periodic\n\n图像贴图会在 0 到 1 范围之外重复。基本上就是忽略纹理坐标的整数部分。这是默认值。\n\nclamp 或 edge 或 streak\n\n纹理坐标会被钳制到 0 到 1 范围内。这样范围外的求值会得到图像最边缘处的颜色（边界像素被拉伸到范围之外）。\n\nblack 或 decal 或 color\n\n0 到 1 范围之外的坐标会求值为边界颜色（而不是图像中的颜色）。边界颜色默认为黑色（即 0）。\n\n\"uwrap\", string\n\n（又名 swrap）指定 u 坐标超出 0 到 1 范围时的行为。可选值与 wrap 相同。\n\n\"vwrap\", string\n\n（又名 twrap）指定 v 坐标超出 0 到 1 范围时的行为。可选值与 wrap 相同。\n\n\"border\", float|vector|vector4 =0\n\n指定使用 Black/Decal/Color 环绕方式时的边界颜色。对 OpenImageIO 格式无效。\n\n\"default_color\", float|vector|vector4\n\n指定找不到纹理贴图时使用的颜色。如果未给出该参数，颜色由 HOUDINI_DEFAULT_TEXTURE_COLOR 变量决定。\n\n\"channel\",\n\n指定具有多个颜色平面（例如 diffuse_indirect 或 N）的纹理所使用的颜色通道。对于 ptex 图像，这里指定第一个通道的索引（例如 0 或 4）。\n\n\"blur\", float\n\n在 x 和 y 两个方向上模糊。模糊量按图像尺寸的百分比计算——因此 blur 为 0.1 会模糊图像宽度的 10%。如果需要在两个方向上使用不同的模糊量，请使用 xblur 和 yblur。\n\n\"xblur\",\n\n（又名 ublur、sblur）图像 x 方向上的模糊量。\n\n\"yblur\",\n\n（又名 vblur、tblur）图像 y 方向上的模糊量。\n\n\"pixelblur\", float\n\n以浮点像素数对纹理进行模糊。对 OpenImageIO 格式无效。\n\nCf = texture(\"map.rat\", ss, tt, \"pixelblur\", 2.0);\n\n\"xpixelblur\", float\n\n在 X 方向上以浮点像素数模糊纹理。\n\n\"ypixelblur\", float\n\n在 Y 方向上以浮点像素数模糊纹理。\n\n\"filter\", string =\"box\"\n\n指定求值时使用的抗锯齿过滤器类型。\n\n对于 Houdini 原生格式，该值应为一个字符串，取下列之一：\n\n\"point\"\n\n点采样（即不做过滤）\n\n\"box\"\n\n盒式过滤器（默认）\n\n\"gauss\"\n\n高斯过滤器\n\n\"bartlett\"\n\nBartlett/三角过滤器\n\n\"sinc\"\n\nSinc 锐化过滤器\n\n\"hanning\"\n\nHanning 过滤器\n\n\"blackman\"\n\nBlackman 过滤器\n\n\"catrom\"\n\nCatmull-Rom 过滤器\n\n对于其他所有格式（由 OpenImageIO 加载），指定 \"point\" 过滤器会把 OIIO 插值模式设为 \"closest\" 并关闭 MIP mapping。其他任何值都会使用 OIIO 的 smart-bicubic 插值。你可以用 \"filtermode\" 可变参数做更精细的控制（见下文）。\n\n\"xfilter\", string\n\n（又名 ufilter、sfilter）指定 X 方向使用的过滤器。可选过滤器与 filter 相同。\n\n\"yfilter\", string\n\n（又名 vfilter、tfilter）指定 Y 方向使用的过滤器。可选过滤器与 filter 相同。\n\n\"filtermode\", string\n\n对于 Houdini 原生格式，VEX 还支持更简单的过滤方式。filtermode 可以设为以下之一：\n\nfilter\n\n使用由 filter 关键字参数指定的过滤器。\n\nbilinear\n\n使用简单的双线性过滤。这是最快的专用过滤模式，但过滤质量最低。\n\nbiquadratic\n\n使用简单的二次过滤（3 阶过滤）。\n\nbicubic\n\n使用简单的双三次过滤。\n\n当 filtermode 设为 bilinear、biquadratic 或 bicubic 时，若干参数（如 filter 和 width）会被忽略，改用固定的插值过滤器。其他参数（尤其是 lerp 和 blur 关键字）仍然有效。\n\n对于其他所有格式（由 OpenImageIO 加载），你可以把 filtermode 设为 \"filter\"（见上文的 \"filter\"）、\"bilinear\"、\"biquadratic\" 或 \"bicubic\"。\n\n\"width\", float =1.0\n\n对于 Houdini 原生格式，这里设置 X 和 Y 两个方向的过滤器宽度。\n\n对于其他所有格式（由 OpenImageIO 加载），这里设置 OIIO 的 swidth 和 twidth 选项。\n\n\"xwidth\", float\n\n（又名 uwidth、swidth）X 方向上的过滤器宽度。\n\n\"ywidth\", float\n\n（又名 vwidth、twidth）Y 方向上的过滤器宽度。\n\n\"zwidth\", float\n\nZ 方向上的过滤器宽度（用于 shadow map）。与其他宽度参数不同，该值以世界空间单位度量。\n\n\"extrapolate\", int\n\n计算抗锯齿信息时是否使用导数外插。导数外插默认开启。该参数应为 0 或 1。\n\n\"lerp\", int\n\n对于 Houdini 原生格式，这里指定 RAT 文件是否在不同 MIP 层级之间插值。默认关闭。开启插值有助于消除访问 .rat 文件不同 MIP 层级时出现的不连续。不过纹理求值的结果会略微变软（也就是更模糊），并且会花费更多时间。\n\n该参数有四个可能的值。\n\n0\n\n关闭 MIP map 插值（最快）。\n\n1\n\n近似 MIP map 插值（快）。\n\n2\n\n高质量 MIP map 插值（较慢但质量更高）。\n\n3\n\n各向异性 MIP map 插值（最慢但质量最高）。目前 .rat 格式不支持（会回退到 2）。\n\n对于其他所有格式（由 OpenImageIO 加载），值 0 表示使用单个 MIP 层级，1 和 2 表示三线性插值，3 表示各向异性插值。\n\n\"depthinterp\", string\n\n指定 deep shadow map 的深度插值模式，用于控制贴图在两个 z 记录之间采样时返回的不透明度值。\n\n该参数必须是字符串。\n\ndiscrete\n\n（默认）返回采样点之前的第一个 z 记录。\n\nlinear\n\n对采样点前后两个 z 记录的不透明度做线性插值。\n\n关于这两种模式的区别，参见 deep shadow maps。\n\n\"beerlambert\", int\n\n在求值体积 deep shadow map 时，开启不透明度的 Beer-Lambert 插值。Beer-Lambert 是一种更精确但开销更大的插值方式。\n\n该参数应为 0 或 1。\n\n\"srccolorspace\", string\n\n指定纹理存储时使用的色彩空间。访问纹理值时，会根据需要从该空间转换到线性空间用于渲染。\n\nauto\n\n（默认）根据文件判断源色彩空间。目前会把 8 位纹理假定为 sRGB 色彩空间，其他所有纹理都假定为线性。\n\nlinear\n\n转换为线性空间。目前这只影响 8 位纹理，因为其他纹理都被假定已经处于线性空间。可以使用该选项强制把用于 bump 或 displacement 贴图的纹理按线性解释。\n\nsRGB\n\n不论纹理的位深或通道数，强制从 sRGB 色彩空间转换到线性空间。\n\nrec709\n\n从 Rec709 色彩空间转换到线性空间。\n\ngamma22\n\n从 Gamma 2.2 色彩空间转换到线性空间。\n\nraw\n\n使用贴图颜色，不做转换\n\nsrccolorspace 参数也可以是 OpenColorIO 已知的任意色彩空间。\n\n\"face\",\n\n使用 Ptex 纹理贴图时，face 参数用于指定 ptexture 查找所用的面。对 OpenImageIO 格式无效。\n\n\"ptexorient\", int\n\n使用 Ptex 纹理时，多边形上的隐式纹理坐标（与 face 结合）会被用作纹理查找的插值量。不过，不同软件对环绕方向和朝向的理解可能不同。该关键字参数允许你控制 Houdini 多边形朝向的解释方式。ptexorient 需要一个整数参数，它由位域组成：\n\n• 位 0×01：对 s 坐标取补\n• 位 0×02：对 t 坐标取补\n• 位 0×04：交换 s 和 t 坐标\n\n例如，值 6（0×4|0×2）等价于调用 texture(map, 1-t, s)，而不是 texture(map, s, t)。\n\nptexorient 默认为 0，与 http://ptex.us 上的示例配合正确。\n\n对 OpenImageIO 格式无效。\n\n\"iesnormalization\", string =\"maxvalue\"\n\n选择通过 environment() 函数查询 IES 贴图时，对其输出值进行归一化的不同方法。\n\nnone\n\n使用原始值，按文件头中的 candela 乘数缩放。\n\nmaxvalue\n\n（默认）按最大值归一化。这是 mantra 默认灯光 shader 使用的旧行为。\n\npreserveenergy\n\n按覆盖角度积分得到的值归一化，使 IES 配置文件影响灯光造型，同时保留其总能量输出。"
+      ],
+      "arguments_zh": [
+        "repeat 或 periodic\n\n图像贴图会在 0 到 1 范围之外重复。基本上就是忽略纹理坐标的整数部分。这是默认值。\n\nclamp 或 edge 或 streak\n\n纹理坐标会被钳制到 0 到 1 范围内。这样范围外的求值会得到图像最边缘处的颜色（边界像素被拉伸到范围之外）。\n\nblack 或 decal 或 color\n\n0 到 1 范围之外的坐标会求值为边界颜色（而不是图像中的颜色）。边界颜色默认为黑色（即 0）。",
+        "（又名 swrap）指定 u 坐标超出 0 到 1 范围时的行为。可选值与 wrap 相同。",
+        "（又名 twrap）指定 v 坐标超出 0 到 1 范围时的行为。可选值与 wrap 相同。",
+        "指定使用 Black/Decal/Color 环绕方式时的边界颜色。对 OpenImageIO 格式无效。",
+        "指定找不到纹理贴图时使用的颜色。如果未给出该参数，颜色由 HOUDINI_DEFAULT_TEXTURE_COLOR 变量决定。",
+        "指定具有多个颜色平面（例如 diffuse_indirect 或 N）的纹理所使用的颜色通道。对于 ptex 图像，这里指定第一个通道的索引（例如 0 或 4）。",
+        "在 x 和 y 两个方向上模糊。模糊量按图像尺寸的百分比计算——因此 blur 为 0.1 会模糊图像宽度的 10%。如果需要在两个方向上使用不同的模糊量，请使用 xblur 和 yblur。",
+        "（又名 ublur、sblur）图像 x 方向上的模糊量。",
+        "（又名 vblur、tblur）图像 y 方向上的模糊量。",
+        "以浮点像素数对纹理进行模糊。对 OpenImageIO 格式无效。\n\nCf = texture(\"map.rat\", ss, tt, \"pixelblur\", 2.0);",
+        "在 X 方向上以浮点像素数模糊纹理。",
+        "在 Y 方向上以浮点像素数模糊纹理。",
+        "指定求值时使用的抗锯齿过滤器类型。\n\n对于 Houdini 原生格式，该值应为一个字符串，取下列之一：\n\n\"point\"\n\n点采样（即不做过滤）\n\n\"box\"\n\n盒式过滤器（默认）\n\n\"gauss\"\n\n高斯过滤器\n\n\"bartlett\"\n\nBartlett/三角过滤器\n\n\"sinc\"\n\nSinc 锐化过滤器\n\n\"hanning\"\n\nHanning 过滤器\n\n\"blackman\"\n\nBlackman 过滤器\n\n\"catrom\"\n\nCatmull-Rom 过滤器\n\n对于其他所有格式（由 OpenImageIO 加载），指定 \"point\" 过滤器会把 OIIO 插值模式设为 \"closest\" 并关闭 MIP mapping。其他任何值都会使用 OIIO 的 smart-bicubic 插值。你可以用 \"filtermode\" 可变参数做更精细的控制（见下文）。",
+        "（又名 ufilter、sfilter）指定 X 方向使用的过滤器。可选过滤器与 filter 相同。",
+        "（又名 vfilter、tfilter）指定 Y 方向使用的过滤器。可选过滤器与 filter 相同。",
+        "对于 Houdini 原生格式，VEX 还支持更简单的过滤方式。filtermode 可以设为以下之一：\n\nfilter\n\n使用由 filter 关键字参数指定的过滤器。\n\nbilinear\n\n使用简单的双线性过滤。这是最快的专用过滤模式，但过滤质量最低。\n\nbiquadratic\n\n使用简单的二次过滤（3 阶过滤）。\n\nbicubic\n\n使用简单的双三次过滤。\n\n当 filtermode 设为 bilinear、biquadratic 或 bicubic 时，若干参数（如 filter 和 width）会被忽略，改用固定的插值过滤器。其他参数（尤其是 lerp 和 blur 关键字）仍然有效。\n\n对于其他所有格式（由 OpenImageIO 加载），你可以把 filtermode 设为 \"filter\"（见上文的 \"filter\"）、\"bilinear\"、\"biquadratic\" 或 \"bicubic\"。",
+        "对于 Houdini 原生格式，这里设置 X 和 Y 两个方向的过滤器宽度。\n\n对于其他所有格式（由 OpenImageIO 加载），这里设置 OIIO 的 swidth 和 twidth 选项。",
+        "（又名 uwidth、swidth）X 方向上的过滤器宽度。",
+        "（又名 vwidth、twidth）Y 方向上的过滤器宽度。",
+        "Z 方向上的过滤器宽度（用于 shadow map）。与其他宽度参数不同，该值以世界空间单位度量。",
+        "计算抗锯齿信息时是否使用导数外插。导数外插默认开启。该参数应为 0 或 1。",
+        "对于 Houdini 原生格式，这里指定 RAT 文件是否在不同 MIP 层级之间插值。默认关闭。开启插值有助于消除访问 .rat 文件不同 MIP 层级时出现的不连续。不过纹理求值的结果会略微变软（也就是更模糊），并且会花费更多时间。\n\n该参数有四个可能的值。\n\n0\n\n关闭 MIP map 插值（最快）。\n\n1\n\n近似 MIP map 插值（快）。\n\n2\n\n高质量 MIP map 插值（较慢但质量更高）。\n\n3\n\n各向异性 MIP map 插值（最慢但质量最高）。目前 .rat 格式不支持（会回退到 2）。\n\n对于其他所有格式（由 OpenImageIO 加载），值 0 表示使用单个 MIP 层级，1 和 2 表示三线性插值，3 表示各向异性插值。",
+        "指定 deep shadow map 的深度插值模式，用于控制贴图在两个 z 记录之间采样时返回的不透明度值。\n\n该参数必须是字符串。\n\ndiscrete\n\n（默认）返回采样点之前的第一个 z 记录。\n\nlinear\n\n对采样点前后两个 z 记录的不透明度做线性插值。\n\n关于这两种模式的区别，参见 deep shadow maps。",
+        "在求值体积 deep shadow map 时，开启不透明度的 Beer-Lambert 插值。Beer-Lambert 是一种更精确但开销更大的插值方式。\n\n该参数应为 0 或 1。",
+        "指定纹理存储时使用的色彩空间。访问纹理值时，会根据需要从该空间转换到线性空间用于渲染。\n\nauto\n\n（默认）根据文件判断源色彩空间。目前会把 8 位纹理假定为 sRGB 色彩空间，其他所有纹理都假定为线性。\n\nlinear\n\n转换为线性空间。目前这只影响 8 位纹理，因为其他纹理都被假定已经处于线性空间。可以使用该选项强制把用于 bump 或 displacement 贴图的纹理按线性解释。\n\nsRGB\n\n不论纹理的位深或通道数，强制从 sRGB 色彩空间转换到线性空间。\n\nrec709\n\n从 Rec709 色彩空间转换到线性空间。\n\ngamma22\n\n从 Gamma 2.2 色彩空间转换到线性空间。\n\nraw\n\n使用贴图颜色，不做转换\n\nsrccolorspace 参数也可以是 OpenColorIO 已知的任意色彩空间。",
+        "使用 Ptex 纹理贴图时，face 参数用于指定 ptexture 查找所用的面。对 OpenImageIO 格式无效。",
+        "使用 Ptex 纹理时，多边形上的隐式纹理坐标（与 face 结合）会被用作纹理查找的插值量。不过，不同软件对环绕方向和朝向的理解可能不同。该关键字参数允许你控制 Houdini 多边形朝向的解释方式。ptexorient 需要一个整数参数，它由位域组成：\n\n• 位 0×01：对 s 坐标取补\n• 位 0×02：对 t 坐标取补\n• 位 0×04：交换 s 和 t 坐标\n\n例如，值 6（0×4|0×2）等价于调用 texture(map, 1-t, s)，而不是 texture(map, s, t)。\n\nptexorient 默认为 0，与 http://ptex.us 上的示例配合正确。\n\n对 OpenImageIO 格式无效。",
+        "选择通过 environment() 函数查询 IES 贴图时，对其输出值进行归一化的不同方法。\n\nnone\n\n使用原始值，按文件头中的 candela 乘数缩放。\n\nmaxvalue\n\n（默认）按最大值归一化。这是 mantra 默认灯光 shader 使用的旧行为。\n\npreserveenergy\n\n按覆盖角度积分得到的值归一化，使 IES 配置文件影响灯光造型，同时保留其总能量输出。"
+      ],
+      "returns_zh": "从纹理采样的颜色值。\n\n如果以 vector4 返回类型调用该函数，返回值的第四分量包含纹理 alpha。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "用 texture 采样贴图并写入 Cd",
+          "note_zh": "在 Point Wrangle 中用 @uv 采样纹理，同时指定环绕方式与高斯过滤；vector4 返回值可以额外取到 alpha。",
+          "code": "// Point Wrangle（Run Over: Points）\n// UV 采样贴图：wrap 决定坐标越界行为，filter 决定抗锯齿方式\nstring map = \"$HIP/tex/color.rat\";\nvector uv = v@uv;\nvector4 texel = texture(map, uv.x, uv.y,\n                       \"wrap\", \"repeat\", \"filter\", \"gauss\", \"width\", 1.2);\n@Cd = set(texel.x, texel.y, texel.z);\nf@alpha = texel.w;"
+        }
+      ]
+    },
+    {
+      "id": "dihedral",
+      "summary_zh": "计算把向量 a 旋转到向量 b 的旋转矩阵或四元数。",
+      "description_zh": [
+        "计算把向量 a 旋转到向量 b 的旋转矩阵。",
+        "计算把向量 a 旋转到向量 b 的归一化四元数。"
+      ],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "用 dihedral 把法线旋转到 +Y",
+          "note_zh": "在 Point Wrangle 中求出把当前法线转到 +Y 的矩阵，再用同一个矩阵旋转切向，保证两者保持相对关系。",
+          "code": "// Point Wrangle（Run Over: Points）\n// dihedral 返回把方向 a 旋转到方向 b 的矩阵\nvector a = normalize(v@N);\nvector b = {0, 1, 0};\nmatrix3 m = dihedral(a, b);\nv@N = a * m;          // 旋转后与 b 同向\nv@up = {1, 0, 0} * m;  // 切向一起转过去"
+        }
+      ]
+    },
+    {
+      "id": "fromNDC",
+      "summary_zh": "把位置从 normal device coordinates（NDC）变换到相应空间的坐标。",
+      "description_zh": [],
+      "arguments_zh": [
+        "space 参数可能的取值有：\n\n对象路径\n\n使用由路径字符串指定的对象的对象空间。\n\n提示\n\n某些情况下（例如 point instancing），mantra 可能会自动改写对象路径。你可以生成 .ifd 文件并查看其内容，找出 mantra 对你想要的对象所使用的名称。\n\n\"space:object\"\n\n当前对象的对象空间。\n\n\"space:light\"\n\n执行 shadow 或 light shader 时当前灯光的对象空间。\n\n\"space:world\"\n\nHoudini 世界空间。\n\n\"space:camera\"\n\nmantra 相机空间。\n\n\"space:ndc\"\n\nNormal Device Coordinate 空间。\n\n\"space:lightndc\"\n\n执行 shadow 或 light shader 时当前灯光的 Normal Device Coordinate 空间。\n\n\"space:current\"\n\n向量当前所在的空间。"
+      ],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "用 fromNDC 做 NDC 到世界空间的往返验证",
+          "note_zh": "先用 toNDC 把点投到 NDC，再用 fromNDC 转回世界空间；往返结果应与原点位置一致，可用来检查相机变换。",
+          "code": "// Point Wrangle（Run Over: Points）\n// 世界空间 -> NDC -> 世界空间，验证往返一致\nvector ndc = toNDC(\"space:world\", v@P);\nvector back = fromNDC(\"space:world\", ndc);\nf@ndc_z = ndc.z;\nv@P_roundtrip = back;\nf@roundtrip_err = length(back - v@P);   // 应接近 0"
+        }
+      ]
+    },
+    {
+      "id": "getpackedtransform",
+      "summary_zh": "获取 packed primitive 的变换。",
+      "description_zh": [
+        "获取 packed primitive 的变换。该变换由图元的点上的 P 属性及其 intrinsic transform 构造。",
+        "警告\n\n该函数只根据 P（位置）属性和 transform intrinsic 属性构造变换。它会忽略 packedfulltransform intrinsic 属性中包含的多种细节：\n\n• packed primitive 的 pivot intrinsic 属性。\n• 实例化属性，例如 orient（当 pointinstancetransform intrinsic 属性开启时，例如 crowd agent 的情况）。\n• packedlocaltransform intrinsic 属性（Alembic primitive）。\n\n因此在多种不同情况下，该函数不会返回预期的变换。\n\nsetpackedtransform 函数也有同样的问题，因为它只覆盖 P 和 transform。所以，举例来说，如果 packed pivot 非零，或者处于上面列出的其他情况，packedfulltransform 不会包含你期望的矩阵。"
+      ],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "读取 packed primitive 的变换并拆解",
+          "note_zh": "在 Primitive Wrangle 中取出每个 packed primitive 的变换矩阵，再用 cracktransform 拆出平移与缩放写成图元属性，便于后续检查。",
+          "code": "// Primitive Wrangle（Run Over: Primitives）\n// 读取 packed primitive 的变换矩阵，拆出平移与缩放\nmatrix m = getpackedtransform(0, @primnum);\nvector t = cracktransform(0, 0, 0, {0, 0, 0}, m);\nvector s = cracktransform(0, 0, 2, {0, 0, 0}, m);\nv@packed_t = t;\nv@packed_s = s;"
+        }
+      ]
+    },
+    {
+      "id": "getspace",
+      "summary_zh": "返回从一个空间到另一个空间的变换。",
+      "description_zh": [
+        "关于可能的空间名列表，参见 ptransform。"
+      ],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "用 getspace 取当前空间到世界空间的矩阵",
+          "note_zh": "getspace 返回可直接左乘的矩阵；这里把点从当前空间变换到世界空间并保存为新属性。",
+          "code": "// Point Wrangle（Run Over: Points）\n// 取出“当前空间 -> 世界空间”的变换矩阵\nmatrix m = getspace(\"space:current\", \"space:world\");\nvector pw = v@P * m;              // VEX 用行向量左乘矩阵\nv@P_world = pw;\n// 反向矩阵直接查另一个方向，比 invert 更省事\nmatrix mi = getspace(\"space:world\", \"space:current\");\nv@P_back = pw * mi;"
+        }
+      ]
+    },
+    {
+      "id": "instance",
+      "summary_zh": "创建实例变换矩阵。",
+      "description_zh": [
+        "根据给定参数创建变换矩阵，所用方法与 Copy SOP 变换其输出实例时相同。实例放置在点 P 处，沿法线方向 N 定向，并可选地按 scale 缩放。可以提供可选的 pivot 参数，作为实例的局部变换点。",
+        "该函数支持两种设置旋转的方法。第一种方法需要显式的 up 向量，它应与 N 相切。该 up 向量与 N 一起用于构造一个正交基，旋转在该基中进行。第二种方法使用相对于 XYZ 轴的显式朝向来构造坐标系。"
+      ],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "用 instance 生成 Copy 风格的实例矩阵",
+          "note_zh": "在 Point Wrangle 中按 Copy SOP 的规则，由位置、法线和缩放构造 4×4 实例矩阵，并存成 matrix 属性供 instancing 使用。",
+          "code": "// Point Wrangle（Run Over: Points）\n// 用 Copy SOP 的方式，由位置、法线和缩放构造实例矩阵\nvector N = normalize(v@N);\nmatrix m = instance(v@P, N, {1, 1, 1});\n4@xform = m;   // 矩阵可以存成 matrix 属性，供 instancing 使用\n// 需要时再加缩放、四元数旋转与 pivot\nmatrix m2 = instance(v@P, N, {2, 2, 2}, {0, 0, 0, 1}, {0, 1, 0});\n4@xform_scaled = m2;"
+        }
+      ]
+    },
+    {
+      "id": "lookat",
+      "summary_zh": "计算旋转矩阵或角度，使负 z 轴在变换下沿向量 (to-from) 方向。",
+      "description_zh": [
+        "计算旋转矩阵或角度，使负 z 轴在变换下沿向量 (to-from) 方向。如果指定了 up 向量，它将决定滚转（roll）。"
+      ],
+      "arguments_zh": [
+        "下面列出的旋转顺序常量之一，可以从 $HFS/houdini/vex/include/math.h 导入。\n\n常量名 旋转顺序 XFORM_XYZ 旋转顺序 X、Y、Z XFORM_XZY 旋转顺序 X、Z、Y XFORM_YXZ 旋转顺序 Y、X、Z XFORM_YZX 旋转顺序 Y、Z、X XFORM_ZXY 旋转顺序 Z、X、Y XFORM_ZYX 旋转顺序 Z、Y、X"
+      ],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "用 lookat 让点朝向目标",
+          "note_zh": "lookat 构造的矩阵会把 -Z 轴对准目标方向；示例先取朝向，再用带 roll 的重载控制滚转。",
+          "code": "// Point Wrangle（Run Over: Points）\n// 让 -Z 轴指向目标点，得到朝向矩阵\nmatrix3 m = lookat(v@P, {0, 10, 0});\nv@N = {0, 0, -1} * m;\n// 需要控制滚转时用带 roll 的重载\nmatrix3 m2 = lookat(v@P, {0, 10, 0}, 30);\nv@up = {0, 1, 0} * m2;\n// 也可以用 up 向量代替 roll 角\nmatrix3 m3 = lookat(v@P, {0, 10, 0}, {0, 1, 0});\nv@up3 = {0, 1, 0} * m3;"
+        }
+      ]
+    },
+    {
+      "id": "maketransform",
+      "summary_zh": "构建 3×3 或 4×4 变换矩阵。",
+      "description_zh": [
+        "构建 3×3 或 4×4 变换矩阵。",
+        "maketransform(int trs, ...) 根据变换顺序（trs）、旋转顺序（xyz）、表示平移的向量（t）、旋转（r）、缩放（s）（以及可选的 pivot（p）、pivot 旋转（pr）和切变（shears））构建通用的 4×4 变换矩阵。",
+        "maketransform(int xyz, vector angles) 按与 maketransform(int trs, ...) 相同的规则构建 3×3 旋转矩阵，但只使用旋转参数。",
+        "maketransform(vector zaxis, yaxis, ...) 构建 3×3 变换矩阵或 4×4 变换矩阵。构造出的矩阵会把 z 轴变换到给定的 z 轴方向（以给定的 up 向量 yaxis 为准）。因此 maketransform({0,0,1}, {0,1,0}) 会得到单位矩阵。返回 4×4 变换的版本会把平移应用到 4×4 矩阵上。该函数与 lookat 函数非常相似。传入的向量不会被归一化，也就是说构造变换时应保留缩放。",
+        "注意\n\n与大多数 VEX 函数不同，该函数期望的旋转值以度为单位，而不是弧度。"
+      ],
+      "arguments_zh": [
+        "下面列出的变换顺序常量之一，可以从 $HFS/houdini/vex/include/math.h 导入。\n\n常量名 变换顺序 XFORM_SRT 缩放、旋转、平移 XFORM_STR 缩放、平移、旋转 XFORM_RST 旋转、缩放、平移 XFORM_RTS 旋转、平移、缩放 XFORM_TSR 平移、缩放、旋转 XFORM_TRS 平移、旋转、缩放",
+        "下面列出的旋转顺序常量之一，可以从 $HFS/houdini/vex/include/math.h 导入。\n\n常量名 旋转顺序 XFORM_XYZ 旋转顺序 X、Y、Z XFORM_XZY 旋转顺序 X、Z、Y XFORM_YXZ 旋转顺序 Y、X、Z XFORM_YZX 旋转顺序 Y、Z、X XFORM_ZXY 旋转顺序 Z、X、Y XFORM_ZYX 旋转顺序 Z、Y、X"
+      ],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "用 maketransform 缩放旋转平移点",
+          "note_zh": "按 XFORM_SRT 顺序构造矩阵：先缩放 2 倍，再绕 Y 轴旋转 45 度，最后上移 1 米；旋转单位是度，需要包含 math.h 才能使用常量。",
+          "code": "#include <math.h>\n// Point Wrangle（Run Over: Points）\n// 按 SRT 顺序构造 4x4 矩阵：缩放 2 倍，再绕 Y 转 45 度，最后上移 1 米\nmatrix m = maketransform(XFORM_SRT, XFORM_XYZ,\n                        {0, 1, 0}, {0, 45, 0}, {2, 2, 2});\n// 用同样的顺序把平移拆回来，验证构造结果\nvector t = cracktransform(XFORM_SRT, XFORM_XYZ, 0, {0, 0, 0}, m);\n@P = @P * m;\nf@tx = t.y;"
+        }
+      ]
+    }
+  ]
+}

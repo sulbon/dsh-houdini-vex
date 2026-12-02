@@ -1,0 +1,169 @@
+{
+  "batch_id": "batch_020",
+  "functions": [
+    {
+      "id": "invertexgroup",
+      "summary_zh": "如果由 vertex 号指定的 vertex 位于字符串指定的组中，则返回 1。",
+      "description_zh": [
+        "可以使用 ad-hoc 组，例如 42p0-2。它遵循 SOP 的组命名约定，尤其是空字符串表示所有 vertex。"
+      ],
+      "arguments_zh": [
+        "在节点（例如 wrangle SOP）上下文中运行时，该参数可以是一个整数，表示要读取 geometry 的输入编号（从 0 开始）。\n\n该参数也可以是一个字符串，指定要读取的 geometry 文件（例如一个 .bgeo）。在 Houdini 内部运行时，它可以是 op:/path/to/sop 形式的引用。",
+        "要测试的 vertex 的线性 vertex 号。\n\n若要把 primitive 号与该 primitive 内的 vertex 号转换成 vertexnum 参数所需的线性 vertex 号，请使用 vertexindex 函数。"
+      ],
+      "returns_zh": "如果组存在且该 vertex 在组中则返回 1，否则返回 0。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "用线性 vertex 号判断 vertex 是否在组内",
+          "code": "// Primitive Wrangle（Run Over: Primitives）\n// 先用 vertexindex 把 (prim, 该 prim 内的 vertex 号) 转成线性 vertex 号\nint v0 = vertexindex(0, @primnum, 0);\n// groupname 支持 ad-hoc 写法，\"0-3\" 等价于 vertex 0 到 3 组成的组\nint in_low = invertexgroup(0, \"0-3\", v0);\n// 空字符串表示所有 vertex，因此这里一定返回 1\nint in_all = invertexgroup(0, \"\", v0);\ni@vtx0 = v0;\ni@in_low_verts = in_low;\nprintf(\"prim %d vtx %d: low=%d all=%d\\n\", @primnum, v0, in_low, in_all);",
+          "note_zh": "在 Primitive Wrangle 中把当前 prim 的第 0 个 vertex 转成线性 vertex 号，分别用 ad-hoc 组和空字符串测试成员关系；组不存在或 vertex 不在组内时返回 0。"
+        }
+      ]
+    },
+    {
+      "id": "npointsgroup",
+      "summary_zh": "返回组中 point 的数量。",
+      "description_zh": [],
+      "arguments_zh": [
+        "在节点（例如 wrangle SOP）上下文中运行时，该参数可以是一个整数，表示要读取 geometry 的输入编号（从 0 开始）。\n\n该参数也可以是一个字符串，指定要读取的 geometry 文件（例如一个 .bgeo）。在 Houdini 内部运行时，它可以是 op:/path/to/sop 形式的引用。",
+        "组名或 ad-hoc 组，例如 0-3 或 @Cd.x>0.5。它遵循 SOP 的组命名约定，尤其是空字符串表示所有 point。"
+      ],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "统计点组的 point 数量",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 空字符串表示所有 point，可用来和 npoints 对比\nint n_all = npointsgroup(0, \"\");\n// 具名点组，不存在时返回 0\nint n_small = npointsgroup(0, \"smallpts\");\n// ad-hoc 组：所有 Cd.x 大于 0.5 的 point\nint n_red = npointsgroup(0, \"@Cd.x>0.5\");\nprintf(\"all=%d smallpts=%d red=%d total=%d\\n\",\n       n_all, n_small, n_red, npoints(0));\ni@n_red = n_red;",
+          "note_zh": "空字符串组统计全部 point，具名组不存在时返回 0，ad-hoc 组则按表达式即时筛选，因此可以在 Detail Wrangle 里直接做统计。"
+        }
+      ]
+    },
+    {
+      "id": "nprimitivesgroup",
+      "summary_zh": "返回组中 primitive 的数量。",
+      "description_zh": [],
+      "arguments_zh": [
+        "在节点（例如 wrangle SOP）上下文中运行时，该参数可以是一个整数，表示要读取 geometry 的输入编号（从 0 开始）。\n\n该参数也可以是一个字符串，指定要读取的 geometry 文件（例如一个 .bgeo）。在 Houdini 内部运行时，它可以是 op:/path/to/sop 形式的引用。",
+        "组名或 ad-hoc 组，例如 0-3 或 @Cd.x>0.5。它遵循 SOP 的组命名约定，尤其是空字符串表示所有 primitive。"
+      ],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "比较 prim 组的数量与总 prim 数",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 空字符串表示所有 primitive\nint n_all = nprimitivesgroup(0, \"\");\n// 具名 prim 组（不存在时为 0）\nint n_grp = nprimitivesgroup(0, \"shell\");\n// ad-hoc 组：面积大于 0.5 的 primitive\nint n_big = nprimitivesgroup(0, \"@area>0.5\");\nprintf(\"all=%d shell=%d big=%d nprimitives=%d\\n\",\n       n_all, n_grp, n_big, nprimitives(0));\ni@n_big = n_big;",
+          "note_zh": "空字符串组得到全部 primitive 数，具名组与 ad-hoc 组分别统计，适合在 Detail Wrangle 中做数量检查后再决定后续流程。"
+        }
+      ]
+    },
+    {
+      "id": "setpointgroup",
+      "summary_zh": "向 geometry 中的组添加 point，或从组中移除 point。",
+      "description_zh": [],
+      "arguments_zh": [
+        "要写入的 geometry 的 handle。目前唯一合法的值是 0 或 geoself，表示当前节点内的 geometry。（该参数将来可能用于写入其他 geometry。）",
+        "要修改的组的名称。",
+        "要加入或移出组的 point 编号。",
+        "1 表示把该项放入组，0 表示把该项移出组。当 mode 为 \"toggle\" 时该参数被忽略。",
+        "用 \"set\" 按 value 设置成员关系；用 \"toggle\" 无视 value，直接翻转成员关系。"
+      ],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "按高度条件维护点组成员关系",
+          "code": "// Point Wrangle（Run Over: Points）\n// 按条件决定当前 point 是否属于 highpts 组\nint want = @P.y > 1.0;\n// mode \"set\"：value 为 1 加入，为 0 移出\nsetpointgroup(0, \"highpts\", @ptnum, want, \"set\");\n// mode \"toggle\"：忽略 value，直接翻转成员关系\nif (@P.x < 0.0) {\n    setpointgroup(0, \"highpts\", @ptnum, 0, \"toggle\");\n}\ni@is_high = want;",
+          "note_zh": "每个 point 都会写入 highpts 组：set 模式按 want 增删，toggle 模式则无视 value 直接翻转，写完后组在后续节点中即可使用。"
+        }
+      ]
+    },
+    {
+      "id": "setprimgroup",
+      "summary_zh": "向 geometry 中的组添加 primitive，或从组中移除 primitive。",
+      "description_zh": [],
+      "arguments_zh": [
+        "要写入的 geometry 的 handle。目前唯一合法的值是 0 或 geoself，表示当前节点内的 geometry。（该参数将来可能用于写入其他 geometry。）",
+        "要修改的组的名称。",
+        "要加入或移出组的 primitive 编号。",
+        "1 表示把该项放入组，0 表示把该项移出组。当 mode 为 \"toggle\" 时该参数被忽略。",
+        "用 \"set\" 按 value 设置成员关系；用 \"toggle\" 无视 value，直接翻转成员关系。"
+      ],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "按编号奇偶把 primitive 写入组",
+          "code": "// Primitive Wrangle（Run Over: Primitives）\n// 偶数号 prim 进 even 组，奇数号 prim 移出\nint is_even = (@primnum % 2 == 0);\nsetprimgroup(0, \"even\", @primnum, is_even, \"set\");\n// 另一个组用 toggle：无论 value 如何都翻转成员关系\nsetprimgroup(0, \"flipped\", @primnum, 0, \"toggle\");\ni@is_even = is_even;",
+          "note_zh": "在 Primitive Wrangle 中按 @primnum 的奇偶维护 even 组，并演示 toggle 模式忽略 value、只翻转成员关系的用法。"
+        }
+      ]
+    },
+    {
+      "id": "setvertexgroup",
+      "summary_zh": "向 geometry 中的组添加 vertex，或从组中移除 vertex。",
+      "description_zh": [
+        "若要使用线性 vertex 索引，请把 prim_num 设为线性 vertex 号、并把 vertex_num 设为 -1。注意这一点与大多数其他 vertex 函数的行为不同。"
+      ],
+      "arguments_zh": [
+        "要写入的 geometry 的 handle。目前唯一合法的值是 0 或 geoself，表示当前节点内的 geometry。（该参数将来可能用于写入其他 geometry。）",
+        "要修改的组的名称。",
+        "包含要添加/移除的 vertex 的 primitive 编号。",
+        "要添加/移除的 vertex 在该 primitive 上的 vertex 偏移。",
+        "1 表示把该项放入组，0 表示把该项移出组。当 mode 为 \"toggle\" 时该参数被忽略。",
+        "用 \"set\" 按 value 设置成员关系；用 \"toggle\" 无视 value，直接翻转成员关系。"
+      ],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "把高处的 vertex 加入 vertex 组",
+          "code": "// Vertex Wrangle（Run Over: Vertices）\n// @vtxnum 是线性 vertex 号，先拆成 prim 号与 prim 内的 vertex 偏移\nint pr = vertexprim(0, @vtxnum);\nint off = vertexprimindex(0, @vtxnum);\n// 按顶点位置高度决定是否入组\nint keep = vector(vertex(0, \"P\", @vtxnum)).y > 0.5;\nsetvertexgroup(0, \"topvtx\", pr, off, keep, \"set\");\n// 也可以用线性索引的简写：prim_num 填 @vtxnum，vertex_num 填 -1\n// setvertexgroup(0, \"topvtx\", @vtxnum, -1, keep, \"set\");\ni@kept = keep;",
+          "note_zh": "Vertex Wrangle 中 @vtxnum 是线性索引，需用 vertexprim / vertexprimindex 拆成 prim_num 与 vertex_num 再调用；注释里给出了 prim_num=线性号、vertex_num=-1 的等价写法。"
+        }
+      ]
+    },
+    {
+      "id": "hex_adjacent",
+      "summary_zh": "返回相邻 hexahedron 的 primitive 号。",
+      "description_zh": [
+        "可用 hex_faceindex 取得 hexahedron 每个面的 vertex 索引。"
+      ],
+      "arguments_zh": [
+        "在节点（例如 wrangle SOP）上下文中运行时，该参数可以是一个整数，表示要读取 geometry 的输入编号（从 0 开始）。\n\n该参数也可以是一个字符串，指定要读取的 geometry 文件（例如一个 .bgeo）。在 Houdini 内部运行时，它可以是 op:/path/to/sop 形式的引用。",
+        "primitive 编号。",
+        "hexahedron 上的面，取值范围为 0 到 5。"
+      ],
+      "returns_zh": "与该面相连的 hexahedron 的 primitive 号。如果该 primitive 不是 hex，或该面没有相邻的 hexahedron，则返回 -1。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "遍历 hex 的六个面查找相邻 hex",
+          "code": "// Primitive Wrangle（Run Over: Primitives）\n// hexahedron 有 8 个 vertex，先据此排除非 hex 的 primitive\nif (primvertexcount(0, @primnum) == 8) {\n    int nb = -1;\n    for (int f = 0; f < 6; f++) {\n        // faceno 取 0-5，没有相邻 hex 时返回 -1\n        int adj = hex_adjacent(0, @primnum, f);\n        printf(\"prim %d face %d -> %d\\n\", @primnum, f, adj);\n        if (f == 0) nb = adj;   // 只记录 0 号面的结果\n    }\n    i@adj_face0 = nb;\n}",
+          "note_zh": "只对 8 个顶点的 hexahedron 逐个面查询相邻 prim，非 hex 或该面处于开放边界时 hex_adjacent 返回 -1。"
+        }
+      ]
+    },
+    {
+      "id": "hex_faceindex",
+      "summary_zh": "返回 hexahedron 每个面对应的 vertex 索引。",
+      "description_zh": [
+        "如果指定了无效的编号则返回 -1。",
+        "返回 0 到 7，对应通用 hexahedron 的八个 vertex。"
+      ],
+      "arguments_zh": [
+        "hexahedron 上的面，取值范围为 0 到 5。",
+        "要返回四边形上的哪个 vertex，取 0 到 3。从编号最小的 vertex 开始，并遵循 Houdini 的环绕（winding）约定。"
+      ],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "用面与角编号定位 hex 的 point",
+          "code": "// Primitive Wrangle（Run Over: Primitives）\n// 面 0 上的四个角，各自映射到 hex 的某个 vertex（0-7）\nint f = 0;\nfor (int corner = 0; corner < 4; corner++) {\n    int hv = hex_faceindex(f, corner);          // hex 的 vertex 索引\n    int pt = primpoint(0, @primnum, hv);        // 转成 point 号\n    printf(\"prim %d face %d corner %d: hexvtx %d point %d\\n\",\n           @primnum, f, corner, hv, pt);\n}\n// 越界编号会返回 -1\ni@bad = hex_faceindex(9, 0);",
+          "note_zh": "对 hex 的 0 号面按 0-3 的角顺序取 vertex 索引，再用 primpoint 转成 point 号；faceno 或 vtxno 越界时函数返回 -1。"
+        }
+      ]
+    }
+  ]
+}

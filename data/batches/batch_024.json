@@ -1,0 +1,746 @@
+{
+  "batch_id": "batch_024",
+  "count": 18,
+  "functions": [
+    {
+      "id": "mx_perlin",
+      "name": "mx_perlin",
+      "category": "Noise and Randomness",
+      "summary_en": "MaterialX compatible Perlin noise",
+      "signatures": [
+        "float|vector mx_perlin(vector2 pos)",
+        "float|vector mx_perlin(vector pos)",
+        "float|vector mx_perlin(vector pos, int periodx, int periody, int periodz)",
+        "float|vector mx_perlin(vector2 pos, int periodx, int periody)"
+      ],
+      "description_en": [],
+      "arguments": [],
+      "returns_en": "",
+      "related": [
+        "curlgxnoise",
+        "curlgxnoise2d",
+        "random_shash",
+        "gxnoise",
+        "gxnoised",
+        "mx_cellnoise",
+        "mx_voronoi",
+        "mx_worley",
+        "nrandom",
+        "rand",
+        "random",
+        "random_fhash",
+        "random_ihash",
+        "random_poisson"
+      ],
+      "official_examples": []
+    },
+    {
+      "id": "mx_voronoi",
+      "name": "mx_voronoi",
+      "category": "Noise and Randomness",
+      "summary_en": "MaterialX compatible Voronoi noise",
+      "signatures": [
+        "void mx_voronoi(vector2 position, float jitter, int metric, float &d1, float &d2, float &d3, vector2 &p1, vector2 &p2, vector2 &p3)",
+        "void mx_voronoi(vector2 position, float jitter, int metric, float &d1, float &d2, vector2 &p1, vector2 &p2)",
+        "void mx_voronoi(vector2 position, float jitter, int metric, float &d1, vector2 &p1)",
+        "void mx_voronoi(vector2 position, float jitter, int metric, float &d1, float &d2, float &d3, vector2 &p1, vector2 &p2, vector2 &p3, int periodx, int periody)",
+        "void mx_voronoi(vector2 position, float jitter, int metric, float &d1, float &d2, vector2 &p1, vector2 &p2, int periodx, int periody)",
+        "void mx_voronoi(vector2 position, float jitter, int metric, float &d1, vector2 &p1, int periodx, int periody)",
+        "void mx_voronoi(vector position, float jitter, int metric, float &d1, float &d2, float &d3, vector &p1, vector &p2, vector &p3)",
+        "void mx_voronoi(vector position, float jitter, int metric, float &d1, float &d2, vector &p1, vector &p2)",
+        "void mx_voronoi(vector position, float jitter, int metric, float &d1, vector &p1)",
+        "void mx_voronoi(vector position, float jitter, int metric, float &d1, float &d2, float &d3, vector &p1, vector &p2, vector &p3, int periodx, int periody, int periodz)",
+        "void mx_voronoi(vector position, float jitter, int metric, float &d1, float &d2, vector &p1, vector &p2, int periodx, int periody, int periodz)",
+        "void mx_voronoi(vector position, float jitter, int metric, float &d1, vector &p1, int periodx, int periody, int periodz)"
+      ],
+      "description_en": [],
+      "arguments": [
+        {
+          "name": "position",
+          "description_en": "The position at which to sample the noise."
+        },
+        {
+          "name": "jitter",
+          "description_en": "The jitter should normally be clamped between 0 and 1."
+        },
+        {
+          "name": "metric",
+          "description_en": "The metric is an integer representing how the distance is measured for Worley noise\n\n• 0 - Euclidean Distance\n• 1 - Distance Squared\n• 2 - Manhattan Distance\n• 3 - Chebyshev Distance"
+        },
+        {
+          "name": "d1, d2, d3",
+          "description_en": "These variables are overwritten with the distances to the nearest cell points, in order of closeness."
+        },
+        {
+          "name": "p1, p2, p3",
+          "description_en": "These variables are overwritten with the cell positions, in order of closeness to the input position."
+        }
+      ],
+      "returns_en": "",
+      "related": [
+        "curlgxnoise",
+        "curlgxnoise2d",
+        "random_shash",
+        "gxnoise",
+        "gxnoised",
+        "mx_cellnoise",
+        "mx_perlin",
+        "mx_worley",
+        "nrandom",
+        "rand",
+        "random",
+        "random_fhash",
+        "random_ihash",
+        "random_poisson"
+      ],
+      "official_examples": []
+    },
+    {
+      "id": "mx_worley",
+      "name": "mx_worley",
+      "category": "Noise and Randomness",
+      "summary_en": "MaterialX compatible Worley noise",
+      "signatures": [
+        "float|vector|vector2 mx_worley(vector2 pos, float jitter, int metric)",
+        "float|vector|vector2 mx_worley(vector pos, float jitter, int metric)",
+        "float|vector|vector2 mx_worley(vector2 pos, float jitter, int periodx, int periody, int periodz)",
+        "float|vector|vector2 mx_worley(vector pos, float jitter, int periodx, int periody, int periodz, int periodw)"
+      ],
+      "description_en": [],
+      "arguments": [],
+      "returns_en": "",
+      "related": [
+        "curlgxnoise",
+        "curlgxnoise2d",
+        "random_shash",
+        "gxnoise",
+        "gxnoised",
+        "mx_cellnoise",
+        "mx_perlin",
+        "mx_voronoi",
+        "nrandom",
+        "rand",
+        "random",
+        "random_fhash",
+        "random_ihash",
+        "random_poisson"
+      ],
+      "official_examples": []
+    },
+    {
+      "id": "noise",
+      "name": "noise",
+      "category": "Noise and Randomness",
+      "summary_en": "There are two forms of Perlin-style noise: a non-periodic noise which changes randomly throughout N-dimensional space, and a periodic form which repeats over a given range of space.",
+      "signatures": [
+        "float noise(float pos)",
+        "vector noise(float pos)",
+        "float noise(float posx, float posy)",
+        "vector noise(float posx, float posy)",
+        "float noise(vector pos)",
+        "vector noise(vector pos)",
+        "float noise(vector4 pos)",
+        "vector noise(vector4 pos)"
+      ],
+      "description_en": [
+        "There are two forms of Perlin-style noise: a non-periodic noise which changes randomly throughout N-dimensional space, and a periodic form which repeats over a given range of space.",
+        "Note\n\nThis function generates non-periodic noise. Use the pnoise function to generate periodic Perlin noise.",
+        "The various functions return the noise value at a 4D (vector4 argument), 3D (vector argument), 2D (two float arguments) or 1D (float argument) position. You can get a random float value or a vector of three random values.",
+        "The noise is in the range 0-1 with a median of 0.5. The distribution of the noise depends on the dimension, with higher dimensions approaching a Gaussian distribution of noise values."
+      ],
+      "arguments": [],
+      "returns_en": "",
+      "related": [
+        "Noise and randomness",
+        "anoise",
+        "curlnoise",
+        "flownoise",
+        "onoise",
+        "pnoise",
+        "snoise",
+        "vnoise",
+        "wnoise",
+        "xnoise",
+        "curlnoise2d",
+        "curlxnoise",
+        "curlxnoise2d",
+        "cwnoise",
+        "flowpnoise",
+        "hscript_noise",
+        "hscript_rand",
+        "hscript_snoise",
+        "hscript_sturb",
+        "hscript_turb",
+        "mwnoise",
+        "noised",
+        "pxnoised",
+        "xnoised"
+      ],
+      "official_examples": []
+    },
+    {
+      "id": "noised",
+      "name": "noised",
+      "category": "Noise and Randomness",
+      "summary_en": "Derivatives of Perlin Noise.",
+      "signatures": [
+        "void noised(float x, float &v, float &dvdx)",
+        "void noised(float x, vector &v, vector &dvdx)",
+        "void noised(float x, float y, float &v, float &dvdx, float &dvdy)",
+        "void noised(float x, float y, vector &v, vector &dvdx, vector &dvdy)",
+        "void noised(vector xyz, float &v, float &dvdx, float &dvdy, float &dvdz)",
+        "void noised(vector xyz, vector &v, vector &dvdx, vector &dvdy, vector &dvdz)",
+        "void noised(vector4 xyzw, float &v, float &dvdx, float &dvdy, float &dvdz, float &dvdw)",
+        "void noised(vector4 xyzw, vector &v, vector &dvdx, vector &dvdy, vector &dvdz, vector &dvdw)"
+      ],
+      "description_en": [
+        "This computes both the perlin noise value, and the derivatives of the noise along each axis. This can be performed quite efficiently as there are analytic derivatives available.",
+        "See noise and randomness in the VEX language guide for more information."
+      ],
+      "arguments": [],
+      "returns_en": "",
+      "related": [
+        "noise",
+        "anoise",
+        "curlnoise",
+        "curlnoise2d",
+        "curlxnoise",
+        "curlxnoise2d",
+        "cwnoise",
+        "flownoise",
+        "flowpnoise",
+        "hscript_noise",
+        "hscript_rand",
+        "hscript_snoise",
+        "hscript_sturb",
+        "hscript_turb",
+        "mwnoise",
+        "onoise",
+        "pnoise",
+        "xnoise",
+        "pxnoised",
+        "snoise",
+        "vnoise",
+        "wnoise",
+        "xnoised"
+      ],
+      "official_examples": []
+    },
+    {
+      "id": "nrandom",
+      "name": "nrandom",
+      "category": "Noise and Randomness",
+      "summary_en": "Non-deterministic random number generation function.",
+      "signatures": [
+        "float nrandom(...)",
+        "vector2 nrandom(...)",
+        "vector nrandom(...)",
+        "vector4 nrandom(...)",
+        "void nrandom(float &x, float &y, ...)"
+      ],
+      "description_en": [
+        "These random generators will generate the same sequence of random numbers if called in precisely the same order. However, there is no seed involved so it is not possible to reproduce the same random number or sequence multiple times."
+      ],
+      "arguments": [
+        {
+          "name": "…",
+          "description_en": "You can optionally specify a string argument to choose the random number generation method. The string may be one of:\n\n• default: Efficient random number generation. This method is backward compatible with previous releases of Houdini.\n• mersenne or twister: Uses the Mersenne Twister which has some very nice properties. This code is based of the work of: Copyright (C) 1997\n• 2002, Makoto Matsumoto and Takuji Nishimura, All rights reserved.\n• qstrat: Uses a quasi-stratified random number generator. This tends to distribute the random numbers evenly, reducing clumping and spacing."
+        }
+      ],
+      "returns_en": "",
+      "related": [
+        "curlgxnoise",
+        "curlgxnoise2d",
+        "random_shash",
+        "gxnoise",
+        "gxnoised",
+        "mx_cellnoise",
+        "mx_perlin",
+        "mx_voronoi",
+        "mx_worley",
+        "rand",
+        "random",
+        "random_fhash",
+        "random_ihash",
+        "random_poisson"
+      ],
+      "official_examples": []
+    },
+    {
+      "id": "onoise",
+      "name": "onoise",
+      "category": "Noise and Randomness",
+      "summary_en": "These functions are similar to wnoise and vnoise.",
+      "signatures": [
+        "float onoise(vector pos)",
+        "vector onoise(vector pos)",
+        "float onoise(vector pos, int turbulence, float rough, float atten)",
+        "vector onoise(vector pos, int turbulence, float rough, float atten)",
+        "float onoise(vector pos, int periodX, int periodY, int periodZ)",
+        "vector onoise(vector pos, int periodX, int periodY, int periodZ)",
+        "float onoise(vector pos, int periodX, int periodY, int periodZ, int turbulence, float rough, float atten)",
+        "vector onoise(vector pos, int periodX, int periodY, int periodZ, int turbulence, float rough, float atten)"
+      ],
+      "description_en": [
+        "These functions are similar to wnoise and vnoise. However, they are marginally less efficient in computation and don’t have the same characteristics. The bounds on the noise are roughly (-1, 1). Only 3D noise is supported. However, this noise has the ability to compute turbulence with roughness and attenuation on the noise."
+      ],
+      "arguments": [],
+      "returns_en": "",
+      "related": [
+        "Noise and randomness",
+        "anoise",
+        "curlnoise",
+        "flownoise",
+        "noise",
+        "pnoise",
+        "snoise",
+        "vnoise",
+        "wnoise",
+        "xnoise",
+        "curlnoise2d",
+        "curlxnoise",
+        "curlxnoise2d",
+        "cwnoise",
+        "flowpnoise",
+        "hscript_noise",
+        "hscript_rand",
+        "hscript_snoise",
+        "hscript_sturb",
+        "hscript_turb",
+        "mwnoise",
+        "noised",
+        "pxnoised",
+        "xnoised"
+      ],
+      "official_examples": []
+    },
+    {
+      "id": "pnoise",
+      "name": "pnoise",
+      "category": "Noise and Randomness",
+      "summary_en": "There are two forms of Perlin-style noise: a non-periodic noise which changes randomly throughout N-dimensional space, and a periodic form which repeats over a given range of space.",
+      "signatures": [
+        "float|vector pnoise(float x, int px)",
+        "float|vector pnoise(vector x, vector p)",
+        "float|vector pnoise(vector4 xyzt, vector4 p)",
+        "float|vector pnoise(float x, float y, int px, int py)",
+        "float|vector pnoise(vector xyz, int px, int py, int pz)",
+        "float|vector pnoise(vector4 xyzt, int px, int py, int pz, int pt)"
+      ],
+      "description_en": [
+        "There are two forms of Perlin-style noise: a non-periodic noise which changes randomly throughout N-dimensional space, and a periodic form which repeats over a given range of space.",
+        "This function generates periodic noise. Use the noise function to generate non-periodic Perlin noise.",
+        "The various functions return the noise value at a 4D (vector4 argument), 3D (vector argument), 2D (two float arguments) or 1D (float argument) position. You can get a random float value or a vector of three random values.",
+        "The “p” int or vector arguments specify the range of periodicity. For example, if you're making a 2D image and you want it to tile:",
+        "clr = pnoise(X * 4, Y * 5, _4, 5_)",
+        "In this example, X is in the range 0-4, Y is in the range 0-5, and the noise is periodic within that segment.",
+        "If a period argument is 0, VEX treats that as no periodicity. Use this to make the noise periodic in one dimension but not another.",
+        "The distribution of the noise depends on the dimension, with higher dimensions approaching a Gaussian distribution of noise values."
+      ],
+      "arguments": [],
+      "returns_en": "",
+      "related": [
+        "Noise and randomness",
+        "anoise",
+        "curlnoise",
+        "flownoise",
+        "noise",
+        "onoise",
+        "snoise",
+        "vnoise",
+        "wnoise",
+        "xnoise",
+        "curlnoise2d",
+        "curlxnoise",
+        "curlxnoise2d",
+        "cwnoise",
+        "flowpnoise",
+        "hscript_noise",
+        "hscript_rand",
+        "hscript_snoise",
+        "hscript_sturb",
+        "hscript_turb",
+        "mwnoise",
+        "noised",
+        "pxnoised",
+        "xnoised"
+      ],
+      "official_examples": []
+    },
+    {
+      "id": "pxnoised",
+      "name": "pxnoised",
+      "category": "Noise and Randomness",
+      "summary_en": "Periodic derivatives of Simplex Noise.",
+      "signatures": [
+        "void pxnoised(float x, int px, float &v, float &dvdx)",
+        "void pxnoised(float x, int px, vector &v, vector &dvdx)",
+        "void pxnoised(float x, float y, int px, int py, float &v, float &dvdx, float &dvdy)",
+        "void pxnoised(float x, float y, int px, int py, vector &v, vector &dvdx, vector &dvdy)",
+        "void pxnoised(vector xyz, int px, int py, int pz, float &v, float &dvdx, float &dvdy, float &dvdz)",
+        "void pxnoised(vector xyz, int px, int py, int pz, vector &v, vector &dvdx, vector &dvdy, vector &dvdz)",
+        "void pxnoised(vector4 xyzw, int px, int py, int pz, int pw, float &v, float &dvdx, float &dvdy, float &dvdz, float &dvdw)",
+        "void pxnoised(vector4 xyzw, int px, int py, int pz, int pw, vector &v, vector &dvdx, vector &dvdy, vector &dvdz, vector &dvdw)"
+      ],
+      "description_en": [
+        "This computes both the simplex noise value, and the derivatives of the noise along each axis. This can be performed quite efficiently as there are analytic derivatives available.",
+        "See xnoise and pxnoise for other versions of xnoise.",
+        "See noise and randomness in the VEX language guide for more information."
+      ],
+      "arguments": [],
+      "returns_en": "",
+      "related": [
+        "xnoised",
+        "anoise",
+        "curlnoise",
+        "curlnoise2d",
+        "curlxnoise",
+        "curlxnoise2d",
+        "cwnoise",
+        "flownoise",
+        "flowpnoise",
+        "hscript_noise",
+        "hscript_rand",
+        "hscript_snoise",
+        "hscript_sturb",
+        "hscript_turb",
+        "mwnoise",
+        "noise",
+        "noised",
+        "onoise",
+        "pnoise",
+        "xnoise",
+        "snoise",
+        "vnoise",
+        "wnoise"
+      ],
+      "official_examples": []
+    },
+    {
+      "id": "rand",
+      "name": "rand",
+      "category": "Noise and Randomness",
+      "summary_en": "Creates a random number between 0 and 1 from a seed.",
+      "signatures": [
+        "float rand(float seed)",
+        "vector2 rand(float seed)",
+        "vector rand(float seed)",
+        "vector4 rand(float seed)",
+        "float rand(float seed, float seed2)",
+        "vector2 rand(float seed, float seed2)",
+        "vector rand(float seed, float seed2)",
+        "vector4 rand(float seed, float seed2)",
+        "float rand(vector2 seed)",
+        "vector2 rand(vector2 seed)",
+        "vector rand(vector2 seed)",
+        "vector4 rand(vector2 seed)",
+        "float rand(vector seed)",
+        "vector2 rand(vector seed)",
+        "vector rand(vector seed)",
+        "vector4 rand(vector seed)",
+        "float rand(vector4 seed)",
+        "vector2 rand(vector4 seed)",
+        "vector rand(vector4 seed)",
+        "vector4 rand(vector4 seed)"
+      ],
+      "description_en": [
+        "Creates a random number based on the provided seed. The number will be in the range of 0 to 1. In particular, it will be in the half-open interval [0, 1). The same number is produced for the same seed, so to vary the random number the seed should be varied.",
+        "Note that even the smallest changes in the seed value will produce completely different numbers, so it may produce different results on different operating systems or compilers.",
+        "Tip\n\nTo get a random number from -1 to 1, you can use fit01:\n\nfit01(rand(seed), -1, 1);",
+        "If the result is a vector2, vector, or vector4, each component will be a different random number. Thus, if you have the code:",
+        "vector        pos = 1;\nfloat        seed = 0;\n\npos *= rand(seed);",
+        "pos will get different values in its .x, .y, and .z components. If you wish a uniform scale, use the float() cast:",
+        "vector        pos = 1;\nfloat        seed = 0;\n\npos *= float(rand(seed));",
+        "Note that VEX has return value casting, so if you use rand in an expression it may surprisingly become scalar:"
+      ],
+      "arguments": [],
+      "returns_en": "",
+      "related": [
+        "random_fhash",
+        "random_ihash",
+        "random_shash",
+        "curlgxnoise",
+        "curlgxnoise2d",
+        "gxnoise",
+        "gxnoised",
+        "mx_cellnoise",
+        "mx_perlin",
+        "mx_voronoi",
+        "mx_worley",
+        "nrandom",
+        "random",
+        "random_poisson"
+      ],
+      "official_examples": []
+    },
+    {
+      "id": "random",
+      "name": "random",
+      "category": "Noise and Randomness",
+      "summary_en": "Generate a random number based on the integer position in 1-4D space.",
+      "signatures": [
+        "float random(float|intposition)",
+        "vector random(float|intposition)",
+        "vector2 random(int position)",
+        "vector4 random(float|intposition)",
+        "float random(float|intxpos, float|intypos)",
+        "vector random(float|intxpos, float|intypos)",
+        "vector4 random(float|intxpos, float|intypos)",
+        "float random(vector position)",
+        "vector random(vector position)",
+        "vector4 random(vector position)",
+        "float random(vector4 position)",
+        "vector random(vector4 position)",
+        "vector4 random(vector4 position)"
+      ],
+      "description_en": [
+        "Generate a random number based on the integer position in N dimensional space (where N is 1 to 4 dimensions). Unlike the noise functions, the random functions do not smoothly interpolate the random values between integer lattice points. The random() functions are very efficient ways of doing something like noise(floor(position)).",
+        "While random() takes floats, it only varies the random effect for integer changes. To have a random result that varies with even the smallest float changes, use rand().",
+        "The result of this is in the half-open interval [0, 1)."
+      ],
+      "arguments": [],
+      "returns_en": "",
+      "related": [
+        "curlgxnoise",
+        "curlgxnoise2d",
+        "random_shash",
+        "gxnoise",
+        "gxnoised",
+        "mx_cellnoise",
+        "mx_perlin",
+        "mx_voronoi",
+        "mx_worley",
+        "nrandom",
+        "rand",
+        "random_fhash",
+        "random_ihash",
+        "random_poisson"
+      ],
+      "official_examples": []
+    },
+    {
+      "id": "random_brj",
+      "name": "random_brj",
+      "category": "Noise and Randomness",
+      "summary_en": "Generate a uniformly distributed random number.",
+      "signatures": [
+        "float random_brj(float seed, int offset)",
+        "float random_brj(int seed, int offset)",
+        "float random_brj(vector4 seed, int offset)",
+        "float random_brj(vector seed, int offset)",
+        "vector2 random_brj(float seed, int offset)",
+        "vector2 random_brj(int seed, int offset)",
+        "vector2 random_brj(vector4 seed, int offset)",
+        "vector2 random_brj(vector seed, int offset)",
+        "vector random_brj(float seed, int offset)",
+        "vector random_brj(int seed, int offset)",
+        "vector random_brj(vector4 seed, int offset)",
+        "vector random_brj(vector seed, int offset)"
+      ],
+      "description_en": [
+        "When generating a sequence of random numbers you will notice that it tends to clump. However, sometimes you want a bunch of samples that are better distributed. A binary random jittered (BRJ) sample is a series of random numbers which are relatively evenly distributed, similar to random_sobol().",
+        "The seed allows you to generate different sequences. If it is a floating point seed, note very small differences will select very different sequences.",
+        "The offset is which entry in the sequence to extract. This should be an integer sequence, like ptnum, in order for the distribution property to work.",
+        "Each number is in the [0..1) range."
+      ],
+      "arguments": [],
+      "returns_en": "",
+      "related": [],
+      "official_examples": []
+    },
+    {
+      "id": "random_fhash",
+      "name": "random_fhash",
+      "category": "Noise and Randomness",
+      "summary_en": "Hashes floating point numbers to integers.",
+      "signatures": [
+        "int random_fhash(float seed)",
+        "int random_fhash(float seed, float seed2)",
+        "int random_fhash(vector seed)",
+        "int random_fhash(vector4 seed)",
+        "int random_fhash(vector2 seed)"
+      ],
+      "description_en": [
+        "Hashes the given number into an integer value. The hash may vary for even the smallest differences in inputs."
+      ],
+      "arguments": [],
+      "returns_en": "",
+      "related": [
+        "curlgxnoise",
+        "curlgxnoise2d",
+        "random_shash",
+        "gxnoise",
+        "gxnoised",
+        "mx_cellnoise",
+        "mx_perlin",
+        "mx_voronoi",
+        "mx_worley",
+        "nrandom",
+        "rand",
+        "random",
+        "random_ihash",
+        "random_poisson"
+      ],
+      "official_examples": []
+    },
+    {
+      "id": "random_ihash",
+      "name": "random_ihash",
+      "category": "Noise and Randomness",
+      "summary_en": "Hashes integer numbers to integers.",
+      "signatures": [
+        "int random_ihash(int seed)"
+      ],
+      "description_en": [
+        "Hashes the given number into an integer value."
+      ],
+      "arguments": [],
+      "returns_en": "",
+      "related": [
+        "curlgxnoise",
+        "curlgxnoise2d",
+        "random_shash",
+        "gxnoise",
+        "gxnoised",
+        "mx_cellnoise",
+        "mx_perlin",
+        "mx_voronoi",
+        "mx_worley",
+        "nrandom",
+        "rand",
+        "random",
+        "random_fhash",
+        "random_poisson"
+      ],
+      "official_examples": []
+    },
+    {
+      "id": "random_poisson",
+      "name": "random_poisson",
+      "category": "Noise and Randomness",
+      "summary_en": "Generates a random Poisson variable given the mean to the distribution and a seed.",
+      "signatures": [
+        "int random_poisson(int seed, float mean)",
+        "int random_poisson(int seed, float mean, int minvalue, int maxvalue)"
+      ],
+      "description_en": [
+        "Creates a random number given the mean of the Poisson distribution. The seed is given to allow for the generation of different numbers with the same mean.",
+        "When minvalue and maxvalue are specified the numbers generated will be limited to the specified range.",
+        "Warning\n\nThe specified range should not be farther apart from the mean than 3 standard deviations, which in the case of Poisson distribution is equal to sqrt(mean)."
+      ],
+      "arguments": [],
+      "returns_en": "",
+      "related": [
+        "curlgxnoise",
+        "curlgxnoise2d",
+        "random_shash",
+        "gxnoise",
+        "gxnoised",
+        "mx_cellnoise",
+        "mx_perlin",
+        "mx_voronoi",
+        "mx_worley",
+        "nrandom",
+        "rand",
+        "random",
+        "random_fhash",
+        "random_ihash"
+      ],
+      "official_examples": []
+    },
+    {
+      "id": "fnv1a_hash",
+      "name": "random_shash",
+      "category": "Noise and Randomness",
+      "summary_en": "Hashes a string to an integer.",
+      "signatures": [
+        "int fnv1a_hash(string seed)"
+      ],
+      "description_en": [
+        "Hashes the given string into an integer value using the Fowlder-Noll-Vo string hashing function.",
+        "Note\n\nTwo different strings may hash to the same value, but the chance of duplicate strings is much less than with random_shash.\n\nNote\n\nThe returned value may be very large and can cause an overflow when further multiplied or is cast to float."
+      ],
+      "arguments": [],
+      "returns_en": "",
+      "related": [
+        "curlgxnoise",
+        "curlgxnoise2d",
+        "gxnoise",
+        "gxnoised",
+        "mx_cellnoise",
+        "mx_perlin",
+        "mx_voronoi",
+        "mx_worley",
+        "nrandom",
+        "rand",
+        "random",
+        "random_fhash",
+        "random_ihash",
+        "random_poisson"
+      ],
+      "official_examples": []
+    },
+    {
+      "id": "random_shash",
+      "name": "random_shash",
+      "category": "Noise and Randomness",
+      "summary_en": "Hashes a string to an integer.",
+      "signatures": [
+        "int random_shash(string seed)"
+      ],
+      "description_en": [
+        "Hashes the given string into an integer value.",
+        "Note\n\nTwo different strings may hash to the same value.\n\nNote\n\nThe returned value may be very large and can cause an overflow when further multiplied or is cast to float."
+      ],
+      "arguments": [],
+      "returns_en": "",
+      "related": [
+        "curlgxnoise",
+        "curlgxnoise2d",
+        "gxnoise",
+        "gxnoised",
+        "mx_cellnoise",
+        "mx_perlin",
+        "mx_voronoi",
+        "mx_worley",
+        "nrandom",
+        "rand",
+        "random",
+        "random_fhash",
+        "random_ihash",
+        "random_poisson"
+      ],
+      "official_examples": []
+    },
+    {
+      "id": "random_sobol",
+      "name": "random_sobol",
+      "category": "Noise and Randomness",
+      "summary_en": "Generate a uniformly distributed random number.",
+      "signatures": [
+        "float random_sobol(float seed, int offset)",
+        "float random_sobol(int seed, int offset)",
+        "float random_sobol(vector4 seed, int offset)",
+        "float random_sobol(vector seed, int offset)",
+        "vector4 random_sobol(float seed, int offset)",
+        "vector4 random_sobol(int seed, int offset)",
+        "vector4 random_sobol(vector4 seed, int offset)",
+        "vector4 random_sobol(vector seed, int offset)",
+        "vector random_sobol(float seed, int offset)",
+        "vector random_sobol(int seed, int offset)",
+        "vector random_sobol(vector4 seed, int offset)",
+        "vector random_sobol(vector seed, int offset)"
+      ],
+      "description_en": [
+        "When generating a sequence of random numbers you will notice that it tends to clump. Sometimes you want a bunch of samples that are better distributed, however. A sobol sequence is a series of random numbers which are relatively evenly distributed.",
+        "The seed allows you to select different sobol sequences. If it is a floating point seed, note very small differences will select very different sequences.",
+        "The offset is which entry in the sequence to extract. This should be an integer sequence, like ptnum, in order for the distribution property to work.",
+        "Each number is in the [0..1) range."
+      ],
+      "arguments": [],
+      "returns_en": "",
+      "related": [],
+      "official_examples": []
+    }
+  ]
+}

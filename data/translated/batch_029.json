@@ -1,0 +1,333 @@
+{
+ "batch_id": "batch_029",
+ "functions": [
+  {
+   "id": "sample_orientation_uniform",
+   "summary_zh": "给定一组 0 到 1 之间的均匀随机数，生成均匀分布的单位 vector4。",
+   "description_zh": [
+    "根据 u 返回一个长度 1 的 vector4。若 u 是三个取值在 [0,1) 的均匀随机数构成的向量，则返回的单位向量在单位超球面上均匀分布，并相对 u 连续。换言之，它们就是均匀随机的朝向四元数。"
+   ],
+   "arguments_zh": [
+    "三个 0 到 1 之间的数。"
+   ],
+   "returns_zh": "",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "生成均匀随机的朝向四元数",
+     "code": "// Detail Wrangle（Run Over: Detail）\n// sample_orientation_uniform：3 个 [0,1) 均匀随机数 -> 均匀随机朝向的单位 vector4\nfor (int i = 0; i < 8; i++) {\n    vector u = set(rand(i + 0.11), rand(i + 0.37), rand(i + 0.73)); // 三个均匀随机数\n    vector4 q = sample_orientation_uniform(u);                      // 长度恒为 1 的四元数\n    float len2 = q.x*q.x + q.y*q.y + q.z*q.z + q.w*q.w;             // 自检：len2 约为 1\n    printf(\"quat %d = (%g, %g, %g, %g), |q|^2 = %g\\n\", i, q.x, q.y, q.z, q.w, len2);\n}",
+     "note_zh": "在 Detail Wrangle 里用 rand() 造出三个 [0,1) 均匀随机数作为 u，sample_orientation_uniform 会返回长度恒为 1 的 vector4，可直接当作朝向四元数使用。"
+    }
+   ]
+  },
+  {
+   "id": "sample_photon",
+   "summary_zh": "在光源上采样一个 3D 位置，并在该点运行 light shader。",
+   "description_zh": [
+    "从给定光源发射一个 photon，并返回该 photon 在场景中第一次求交的信息。pos、dir 与 scale 会被填入 photon 在场景中命中位置的相关信息。",
+    "返回的整数表示 bounce type 掩码（由光源上的各种 illumination label 类型决定）。",
+    "如果 photon 没有与任何 geometry 相交，函数返回 0。"
+   ],
+   "arguments_zh": [],
+   "returns_zh": "",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "用 sample_photon 采样光源并检查首次求交",
+     "code": "// Shading Context（Mantra surface / displace 等着色器，不适用于 SOP wrangle）\n// sample_photon：向场景发射一个 photon，取它首次与几何体求交的信息\nint lids[] = getlights();                                  // 当前光照环境里的 light id\nforeach (int lid; lids) {\n    light lp = getlight(lid);                              // 由 id 取得 light handle\n    vector hitpos, hitdir;                                 // 输出：命中位置 / 飞行方向\n    float scl;                                             // 输出：能量缩放\n    int bounce = sample_photon(lp, hitpos, hitdir, scl, 0.0); // time 固定为 0\n    if (bounce != 0)\n        printf(\"photon hit at %g %g %g, scale %g\\n\", hitpos.x, hitpos.y, hitpos.z, scl);\n    else\n        printf(\"photon missed the geometry\\n\");\n}",
+     "note_zh": "sample_photon 只能在 Mantra 着色上下文里使用：遍历 getlights() 返回的 light id，用 getlight() 取得 light handle，再由函数填出命中位置、方向和能量缩放。返回 0 表示 photon 未命中任何 geometry。"
+    }
+   ]
+  },
+  {
+   "id": "sample_sphere_cone",
+   "summary_zh": "给定一组 0 到 1 之间的均匀随机数，生成长度 < 1、且位于 center 方向 maxangle 范围内的均匀向量。",
+   "description_zh": [
+    "根据 u 返回一个长度 < 1 的向量。若 u 是三个取值在 [0,1) 的均匀随机数构成的向量，则返回的向量在单位球内、center 所指方向 maxangle 范围所限定的体积中均匀分布，并相对 u 连续。"
+   ],
+   "arguments_zh": [
+    "锥体中心方向。不需要归一化。",
+    "离开 center 的最大角度，单位为弧度；只要所有 u 值都在 0 到 1 之间，锥体的任何采样点都不会超出这个角度。",
+    "三个 0 到 1 之间的数。"
+   ],
+   "returns_zh": "",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "在圆锥形方向范围内均匀采样",
+     "code": "// Detail Wrangle（Run Over: Detail）\n// sample_sphere_cone：在单位球内、偏离 +Y 方向 20 度的锥体内均匀采样\nvector center = set(0, 1, 0);                 // 锥体中心方向（无需归一化）\nfloat maxangle = radians(20);                 // 最大偏角，单位为弧度\nfor (int i = 0; i < 12; i++) {\n    vector u = set(rand(i + 0.2), rand(i + 0.5), rand(i + 0.9));\n    vector p = sample_sphere_cone(center, maxangle, u);  // 长度 < 1 的采样点\n    int pt = addpoint(0, p);                             // 生成点便于观察分布\n    float ang = degrees(acos(p.y / max(length(p), 1e-6))); // 与 +Y 的夹角\n    setpointattrib(0, \"cone_angle\", pt, ang);\n}",
+     "note_zh": "sample_sphere_cone 返回长度 < 1 的向量，且与 center 的夹角不超过 maxangle。示例统计每个采样点到 center 的实际夹角，验证结果都落在 20 度以内。"
+    }
+   ]
+  },
+  {
+   "id": "sample_sphere_shell_uniform",
+   "summary_zh": "给定一组 0 到 1 之间的均匀随机数，生成长度满足 alpha < length < 1（0 < alpha < 1）的均匀向量。",
+   "description_zh": [
+    "根据 u 返回一个长度 < 1 的向量。若 u 是三个取值在 [0,1) 的均匀随机数构成的向量，并给定 [0,1] 内的一个数，则返回的向量在以 alpha 为内半径的单位球壳内均匀分布，并相对 u 连续。"
+   ],
+   "arguments_zh": [
+    "三个 0 到 1 之间的数。",
+    "作为下界的内半径，是 0 到 1 之间的数。"
+   ],
+   "returns_zh": "",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "在球壳内均匀采样",
+     "code": "// Detail Wrangle（Run Over: Detail）\n// sample_sphere_shell_uniform：在半径 0.5..1 的球壳内均匀采样\nfloat alpha = 0.5;                            // 内半径，取值在 0..1\nfor (int i = 0; i < 12; i++) {\n    vector u = set(rand(i + 0.13), rand(i + 0.47), rand(i + 0.83));\n    vector p = sample_sphere_shell_uniform(u, alpha);\n    int pt = addpoint(0, p);\n    setpointattrib(0, \"shell_r\", pt, length(p)); // 自检：结果应落在 0.5..1\n}",
+     "note_zh": "alpha 是内半径，sample_sphere_shell_uniform 的输出长度始终在 alpha 与 1 之间。示例把每个采样点的半径写成 attribute，方便验证分布。"
+    }
+   ]
+  },
+  {
+   "id": "sample_sphere_uniform",
+   "summary_zh": "给定一组 0 到 1 之间的均匀随机数，生成长度 < 1 的均匀向量。",
+   "description_zh": [
+    "根据 u 返回一个长度 < 1 的向量。若 u 是三个取值在 [0,1) 的均匀随机数构成的向量，则返回的向量在单位球内均匀分布，并相对 u 连续。"
+   ],
+   "arguments_zh": [
+    "三个 0 到 1 之间的数。"
+   ],
+   "returns_zh": "",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "在单位球内均匀采样",
+     "code": "// Detail Wrangle（Run Over: Detail）\n// sample_sphere_uniform：把均匀随机数映射成单位球内的均匀分布点\nfor (int i = 0; i < 16; i++) {\n    vector u = set(rand(i + 0.05), rand(i + 0.31), rand(i + 0.67));\n    vector p = sample_sphere_uniform(u);          // 输出长度 < 1\n    int pt = addpoint(0, p);\n    setpointattrib(0, \"ball_r\", pt, length(p));   // 半径分布可用于验算密度\n}",
+     "note_zh": "把三个均匀随机数交给 sample_sphere_uniform，得到单位球内按体积均匀分布的点；示例同时记录半径，可用于检查采样密度是否符合预期。"
+    }
+   ]
+  },
+  {
+   "id": "sampledisk",
+   "summary_zh": "把均匀随机样本扭曲到圆盘上。",
+   "description_zh": [
+    "该函数会对均匀样本值做变换，使它们在圆盘上等密度分布。变换过程中会尽量保留原始样本的分层（stratification）特性。"
+   ],
+   "arguments_zh": [
+    "函数会用单位圆盘内均匀分布的点覆盖这两个变量。",
+    "取值在 [0,1] 的均匀随机值，例如由 nextsample 生成的值。"
+   ],
+   "returns_zh": "",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "把均匀随机样本映射到圆盘",
+     "code": "// Detail Wrangle（Run Over: Detail）\n// sampledisk：把 [0,1) 均匀随机值扭曲成单位圆盘上的均匀分布点\nfor (int i = 0; i < 16; i++) {\n    float x, y;                                      // 由函数写入结果\n    sampledisk(x, y, rand(i + 0.2), rand(i + 0.8));  // 输入两个均匀样本\n    int pt = addpoint(0, set(x, y, 0));\n    setpointattrib(0, \"disk_r\", pt, length(set(x, y, 0))); // 自检：应 <= 1\n}",
+     "note_zh": "sampledisk 用两个引用参数返回结果，因此要先声明 x、y 再传入；sx、sy 是任意 [0,1) 均匀随机值。输出点始终落在单位圆盘内。"
+    }
+   ]
+  },
+  {
+   "id": "variance",
+   "summary_zh": "计算某个值的均值与方差。",
+   "description_zh": [
+    "该函数会根据邻近样本计算均值和方差。与 VEX 计算导数的方式类似，它能够考察变量在邻近区域的取值，并计算该变量的均值与方差。",
+    "函数返回方差（σ²）。均值也会一并返回，sample_size 表示参与计算的邻近样本数量。"
+   ],
+   "arguments_zh": [],
+   "returns_zh": "",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "估计邻域均值与方差",
+     "code": "// Point Wrangle（Run Over: Points）；也可用于 shading 上下文\n// variance：对某个变量做邻域统计，得到均值与方差\nfloat mean;                              // 输出：邻域均值\nint n;                                   // 输出：参与计算的样本数\nfloat var = variance(@P.y, mean, n);     // 对 @P.y 求方差（σ²）\nf@height_mean = mean;\nf@height_var = var;\ni@sample_count = n;\nprintf(\"mean=%g var=%g n=%d\\n\", mean, var, n);",
+     "note_zh": "variance 通过引用参数带回均值和样本数，返回值是方差 σ²。它像导数一样使用邻近样本，示例把 @P.y 的均值、方差与样本数分别写成 attribute，便于在 Geometry Spreadsheet 里查看。"
+    }
+   ]
+  },
+  {
+   "id": "abspath",
+   "summary_zh": "返回文件的完整路径。",
+   "description_zh": [
+    "把传入的路径转换为绝对路径。相对路径会被视为相对于 Houdini 当前工作目录。如果传入的路径已经是绝对路径，则原样返回。文件不需要存在。"
+   ],
+   "arguments_zh": [],
+   "returns_zh": "",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "把相对路径解析为绝对路径",
+     "code": "// Detail Wrangle（Run Over: Detail）\n// abspath：把相对路径解析成基于 Houdini 当前工作目录的绝对路径\nstring rel = \"geo/cache.bgeo.sc\";    // 不要求该文件真的存在\nstring full = abspath(rel);\ns@fullpath = full;                   // 存成 string attribute 便于查看\nprintf(\"%s -> %s\\n\", rel, full);\nstring already = \"C:/temp/a.bgeo\";   // 已是绝对路径\nprintf(\"absolute stays: %s\\n\", abspath(already));",
+     "note_zh": "abspath 按 Houdini 当前工作目录补全相对路径，文件本身不需要存在；已经是绝对路径的输入会原样返回。"
+    }
+   ]
+  },
+  {
+   "id": "chr",
+   "summary_zh": "把 Unicode 码点转换为 UTF8 字符串。",
+   "description_zh": [
+    "返回把给定 Unicode 码点编码为 UTF8 值的字符串。对于小于 128 的值，就是一个该值的单字节字符串；更大的值会产生多字节字符串。",
+    "如果给定的码点不是合法码点，则返回空字符串。"
+   ],
+   "arguments_zh": [],
+   "returns_zh": "",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "用码点拼出 UTF8 字符串",
+     "code": "// Detail Wrangle（Run Over: Detail）\n// chr：把 Unicode 码点逐个转成 UTF8 字符串\nint cps[] = {72, 111, 117, 100, 105, 110, 105, 32, 19990, 30028};\nstring text = \"\";\nforeach (int cp; cps) {\n    text += chr(cp);      // 每个码点编码成一个逻辑字符\n}\ns@greeting = text;        // 结果为 \"Houdini 世界\"\nprintf(\"%s\\n\", text);",
+     "note_zh": "chr 把整数码点转成对应的 UTF8 字符，示例用码点数组拼出中英文混合文本，说明每个逻辑字符都从码点独立生成。"
+    }
+   ]
+  },
+  {
+   "id": "concat",
+   "summary_zh": "把指定的所有字符串拼接成一个字符串。",
+   "description_zh": [
+    "把各个参数拼接成一个字符串。",
+    "这等价于 s1 + s2 + s3 ……。不过当字符串多于 2 个时，concat() 的效率略高。"
+   ],
+   "arguments_zh": [],
+   "returns_zh": "",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "一次拼接多个字符串",
+     "code": "// Detail Wrangle（Run Over: Detail）\n// concat：一次拼接多个字符串，比连续用 + 更高效\nstring a = \"Houdini\";\nstring b = \" VEX\";\nstring frame = itoa(int(@Frame));                 // 帧号转成字符串\nstring label = concat(a, b, \" @ frame \", frame);\ns@label = label;\nprintf(\"%s\\n\", label);",
+     "note_zh": "concat 接受任意多个字符串参数，效果等同连续使用 +，但字符串较多时效率更高。示例把固定文字与当前帧号拼成一个标签。"
+    }
+   ]
+  },
+  {
+   "id": "decode",
+   "summary_zh": "解码此前被编码过的变量名。",
+   "description_zh": [
+    "Houdini VEX 变量名只允许包含字母、数字和下划线，并且不能以数字开头。任意字符串都可以通过 encode 函数生成符合这一限制的字符串。本函数接收这样一个编码后的字符串，并返回原始字符串。未被编码过的字符串会原样返回。"
+   ],
+   "arguments_zh": [],
+   "returns_zh": "",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "编码后再解码还原变量名",
+     "code": "// Detail Wrangle（Run Over: Detail）\n// decode：还原 encode 生成的合法变量名\nstring raw = \"my value-1\";          // 含空格和减号，不能直接作变量名\nstring encoded = encode(raw);       // 例如 xn__my_20value_2d1\nstring restored = decode(encoded);  // 还原成原始字符串\ns@encoded = encoded;\ns@restored = restored;\nprintf(\"%s -> %s -> %s\\n\", raw, encoded, restored);",
+     "note_zh": "encode 会把空格、减号等非法字符转义并加上 xn__ 前缀，decode 则把结果还原成原始字符串；示例打印整个往返过程。"
+    }
+   ]
+  },
+  {
+   "id": "decodeattrib",
+   "summary_zh": "解码此前被编码过的 geometry attribute 名。",
+   "description_zh": [
+    "Houdini geometry 的 attribute 名和 group 名只允许包含字母、数字和下划线，并且不能以数字开头。任意字符串都可以通过 encodeattrib 函数生成符合这一限制的字符串。本函数接收这样一个编码后的字符串，并返回原始字符串。未被编码过的字符串会原样返回。"
+   ],
+   "arguments_zh": [],
+   "returns_zh": "",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "编码后再解码还原 attribute 名",
+     "code": "// Detail Wrangle（Run Over: Detail）\n// decodeattrib：还原 encodeattrib 生成的合法 attribute 名\nstring raw = \"my attrib!\";              // 含空格和感叹号，不是合法 attribute 名\nstring encoded = encodeattrib(raw);     // 加 xn__ 前缀并转义非法字符\nstring restored = decodeattrib(encoded);\ns@attrib_encoded = encoded;\ns@attrib_restored = restored;\nprintf(\"%s -> %s -> %s\\n\", raw, encoded, restored);",
+     "note_zh": "encodeattrib 让任意字符串变成合法的 attribute 名，decodeattrib 负责还原；只要编码次数与解码次数相同，就能回到原始字符串。"
+    }
+   ]
+  },
+  {
+   "id": "decodeparm",
+   "summary_zh": "解码此前被编码过的节点参数名。",
+   "description_zh": [
+    "Houdini 参数名只允许包含字母、数字、井号字符（用于 multiparm）和下划线，并且不能以数字开头。任意字符串都可以通过 encodeparm 函数生成符合这一限制的字符串。本函数接收这样一个编码后的字符串，并返回原始字符串。未被编码过的字符串会原样返回。"
+   ],
+   "arguments_zh": [],
+   "returns_zh": "",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "编码后再解码还原参数名",
+     "code": "// Detail Wrangle（Run Over: Detail）\n// decodeparm：还原 encodeparm 生成的合法参数名\nstring raw = \"my parm name#1\";       // 含空格，不是合法参数名\nstring encoded = encodeparm(raw);    // 编码后可安全用作参数名\nstring restored = decodeparm(encoded);\ns@parm_encoded = encoded;\ns@parm_restored = restored;\nprintf(\"%s -> %s -> %s\\n\", raw, encoded, restored);",
+     "note_zh": "encodeparm 会转义参数名中不允许的字符（例如空格），decodeparm 把编码后的名字还原，适合把用户输入的任意名字映射成合法参数名。"
+    }
+   ]
+  },
+  {
+   "id": "decodeutf8",
+   "summary_zh": "把 UTF8 字符串解码为一系列码点。",
+   "description_zh": [
+    "把 UTF8 字符串转换为一组 code point。VEX 默认把字符串按 UTF8 处理，这也意味着对字符串取下标时可能出现不寻常的行为。生成 code point 可以保证每个逻辑字符对应一个下标。"
+   ],
+   "arguments_zh": [],
+   "returns_zh": "",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "把 UTF8 字符串拆成码点数组",
+     "code": "// Detail Wrangle（Run Over: Detail）\n// decodeutf8：把 UTF8 字符串拆成码点数组，每个逻辑字符对应一个下标\nstring text = \"Houdini 世界\";\nint cps[] = decodeutf8(text);\ni@num_codepoints = len(cps);        // 码点数量，即逻辑字符数\ns@first_char = chr(cps[0]);         // 用 chr 还原第一个字符\nforeach (int cp; cps) {\n    printf(\"%d \", cp);\n}\nprintf(\"\\n\");",
+     "note_zh": "decodeutf8 返回 int 数组，每个元素是一个逻辑字符的码点，因此可以用数组下标安全地按字符访问 UTF8 字符串；再用 chr 即可还原字符。"
+    }
+   ]
+  },
+  {
+   "id": "encode",
+   "summary_zh": "把任意字符串编码成合法的变量名。",
+   "description_zh": [
+    "Houdini VEX 变量名只允许包含字母、数字和下划线，并且不能以数字开头。本函数接收任意字符串，把它编码成符合这一限制的字符串，原始字符串可以用 decode 函数还原。已经符合规则的字符串会原样返回。",
+    "此规则有一个例外：以 xn__ 开头的字符串即使已经是合法的变量名也会被编码。这是因为 xn__ 是用来标识编码字符串的前缀。遇到这种情况会再额外加上一层 xn__ 前缀。这意味着字符串可以被编码任意多次，再按相同次数解码，就总能还原成原始字符串，无论其内容是什么。"
+   ],
+   "arguments_zh": [],
+   "returns_zh": "",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "把任意字符串编码成合法变量名",
+     "code": "// Detail Wrangle（Run Over: Detail）\n// encode：把任意字符串变成合法的 VEX 变量名\nstring raw = \"my value-1\";      // 含空格和减号，不能直接作变量名\nstring enc = encode(raw);       // 得到 xn__ 开头的合法名字\nstring enc2 = encode(enc);      // 已合法但以 xn__ 开头，会再加一层前缀\ns@encoded = enc;\ns@encoded_twice = enc2;\nprintf(\"%s | %s | %s\\n\", enc, enc2, decode(decode(enc2)));",
+     "note_zh": "encode 输出的名字总以 xn__ 开头；对已编码的字符串再次 encode 会叠加前缀，所以解码同样次数即可精确还原，示例演示两次编码和两次解码。"
+    }
+   ]
+  },
+  {
+   "id": "encodeattrib",
+   "summary_zh": "把任意字符串编码成合法的 geometry attribute 名。",
+   "description_zh": [
+    "Houdini geometry 的 attribute 名和 group 名只允许包含字母、数字和下划线，并且不能以数字开头。本函数接收任意字符串，把它编码成符合这一限制的字符串，原始字符串可以用 decodeattrib 函数还原。已经符合规则的字符串会原样返回。",
+    "此规则有一个例外：以 xn__ 开头的字符串即使已经是合法的 attribute 名也会被编码。这是因为 xn__ 是用来标识编码字符串的前缀。遇到这种情况会再额外加上一层 xn__ 前缀。这意味着字符串可以被编码任意多次，再按相同次数解码，就总能还原成原始字符串，无论其内容是什么。"
+   ],
+   "arguments_zh": [],
+   "returns_zh": "",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "把任意字符串编码成合法 attribute 名",
+     "code": "// Detail Wrangle（Run Over: Detail）\n// encodeattrib：把任意字符串变成合法的 geometry attribute / group 名\nstring raw = \"my attrib!\";             // 空格和感叹号都不允许\nstring enc = encodeattrib(raw);        // 编码后即可安全使用\nint pt = addpoint(0, @P);\nsetpointattrib(0, enc, pt, 1.0);       // 用编码后的名字创建 float attribute\ns@attrib_name = enc;\nprintf(\"%s -> %s\\n\", raw, decodeattrib(enc));",
+     "note_zh": "编码后的名字以 xn__ 开头，可直接传给 setpointattrib 之类的接口创建 attribute；decodeattrib 能把名字还原。"
+    }
+   ]
+  },
+  {
+   "id": "encodeparm",
+   "summary_zh": "把任意字符串编码成合法的节点参数名。",
+   "description_zh": [
+    "Houdini 参数名只允许包含字母、数字、井号字符（用于 multiparm）和下划线，并且不能以数字开头。本函数接收任意字符串，把它编码成符合这一限制的字符串，原始字符串可以用 decodeparm 函数还原。已经符合规则的字符串会原样返回。",
+    "此规则有一个例外：以 xn__ 开头的字符串即使已经是合法的参数名也会被编码。这是因为 xn__ 是用来标识编码字符串的前缀。遇到这种情况会再额外加上一层 xn__ 前缀。这意味着字符串可以被编码任意多次，再按相同次数解码，就总能还原成原始字符串，无论其内容是什么。"
+   ],
+   "arguments_zh": [],
+   "returns_zh": "",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "把任意字符串编码成合法参数名",
+     "code": "// Detail Wrangle（Run Over: Detail）\n// encodeparm：把任意字符串变成合法的节点参数名\nstring raw = \"my parm name#1\";        // 空格需要转义，# 可保留给 multiparm\nstring enc = encodeparm(raw);         // 参数名只允许字母、数字、# 和下划线\ns@parm_name = enc;\ns@parm_original = decodeparm(enc);\nprintf(\"%s -> %s\\n\", raw, enc);",
+     "note_zh": "参数名只允许字母、数字、# 和下划线，encodeparm 会把空格等非法字符转义；decodeparm 可还原原始名字。"
+    }
+   ]
+  },
+  {
+   "id": "encodeutf8",
+   "summary_zh": "由一系列码点编码出 UTF8 字符串。",
+   "description_zh": [
+    "把一组 code point 转换为 UTF8 字符串。VEX 默认把字符串按 UTF8 处理，这也意味着对字符串取下标时可能出现不寻常的行为。生成 code point 可以保证每个逻辑字符对应一个下标。"
+   ],
+   "arguments_zh": [],
+   "returns_zh": "",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "由码点数组构造 UTF8 字符串",
+     "code": "// Detail Wrangle（Run Over: Detail）\n// encodeutf8：由码点数组构造 UTF8 字符串\nint cps[] = {72, 111, 117, 100, 105, 110, 105, 32, 19990, 30028};\nstring text = encodeutf8(cps);        // 结果为 \"Houdini 世界\"\ns@text = text;\nint roundtrip[] = decodeutf8(text);   // 往返验证：码点数量应一致\ni@num_chars = len(roundtrip);\nprintf(\"%s (%d characters)\\n\", text, len(roundtrip));",
+     "note_zh": "encodeutf8 把 int 数组按 Unicode 码点拼成 UTF8 字符串，decodeutf8 是它的逆操作；示例用往返验证字符数一致。"
+    }
+   ]
+  }
+ ]
+}

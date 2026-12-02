@@ -1,0 +1,312 @@
+{
+  "batch_id": "batch_018",
+  "functions": [
+    {
+      "id": "sin",
+      "summary_zh": "返回参数的正弦值。",
+      "description_zh": [],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "用 sin 在单位圆上采样并生成点",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 用 sin/cos 在单位圆上均匀采样，并生成对应位置的点\nint n = 16;\nfor (int i = 0; i < n; i++) {\n    float ang = 2.0 * 3.14159265 * float(i) / float(n);\n    vector pos = set(cos(ang), sin(ang), 0.0);\n    addpoint(0, pos);\n}\n",
+          "note_zh": "输入为弧度角，输出为 -1 到 1 之间的正弦值；这里用它在 XY 平面上逐点构造圆周。"
+        }
+      ]
+    },
+    {
+      "id": "sinh",
+      "summary_zh": "返回参数的双曲正弦值。",
+      "description_zh": [],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "对标量和向量分别求双曲正弦",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 双曲正弦：sinh(1) 约等于 1.1752\nfloat x = 1.0;\nfloat y = sinh(x);\nprintf(\"sinh(%g) = %g\\n\", x, y);\n// 向量重载逐分量计算\nvector vs = sinh(set(0.0, x, 2.0));\nprintf(\"vector = %g %g %g\\n\", vs.x, vs.y, vs.z);\n",
+          "note_zh": "标量版本返回 float，向量版本对每个分量分别求双曲正弦。"
+        }
+      ]
+    },
+    {
+      "id": "sinpi",
+      "summary_zh": "返回参数乘以 Pi 后的正弦值。",
+      "description_zh": [],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "用 sinpi 生成周期为 2 的正弦遮罩",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// sinpi(u) 等价于 sin(u * PI)，在整数 u 处恒为 0\nfloat u = chf(\"u\");\nfloat s = sinpi(u);\nprintf(\"sinpi(%g) = %g\\n\", u, s);\n// 取绝对值得到 0..1 之间的遮罩\nf@mask = abs(sinpi(u));\n",
+          "note_zh": "输入是以 Pi 为单位的相位，输出为 -1 到 1；相比手写 sin(u*PI) 更精确且略快。"
+        }
+      ]
+    },
+    {
+      "id": "slideframe",
+      "summary_zh": "求沿曲线滑动标架时法线对应的分量。",
+      "description_zh": [
+        "给定任意向量 v0 以及两个归一化向量 t0 和 t1，该函数会对 v0 施加能把 t0 转到 t1 的最小旋转，并返回旋转结果。它等价于 v0*dihedral(t0,t1)，但速度应当略快一些。",
+        "第二个函数签名要求 x1-x0 与 t0、t1 的平均方向一致；它只是为了兼容性而提供，结果应当大致相同。",
+        "可以用这个函数把曲线起点处的曲线法线以旋转最小的方式延展到整条曲线。"
+      ],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "把起点法线沿曲线滑动到终点",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// t0 为起点切线，t1 为终点切线，v0 为起点处的法线\nvector t0 = normalize(set(1.0, 0.0, 0.0));\nvector t1 = normalize(set(0.0, 1.0, 0.0));\nvector v0 = normalize(set(0.0, 0.0, 1.0));\n// 施加 t0→t1 的最小旋转，得到终点处的法线\nvector n = slideframe(t0, t1, v0);\nv@N = n;\n",
+          "note_zh": "输入是三个 vector（起点切线、终点切线、待旋转向量），输出是旋转后的 vector；用它延展曲线法线可以避免标架翻滚。"
+        }
+      ]
+    },
+    {
+      "id": "solvecubic",
+      "summary_zh": "求解三次方程并返回实根的个数。",
+      "description_zh": [
+        "求解给定的三次函数，其中 a、b、c、d 是如下形式的系数：ax^3 + bx^2 + cx + d = 0。",
+        "返回实根的个数。",
+        "在实数情形下，返回的根按升序排列；如果只有一个根，该根会同时写入 t1、t2 和 t3。",
+        "在复数情形下，t1、t2 和 t3 是三个复数根。"
+      ],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "求解一个有三个实根的三次方程",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 求解 x^3 - 6x^2 + 11x - 6 = 0，三个实根为 1、2、3\nfloat t1, t2, t3;\nint nroots = solvecubic(1.0, -6.0, 11.0, -6.0, t1, t2, t3);\nprintf(\"real roots: %d\\n\", nroots);\nif (nroots > 0) {\n    printf(\"roots: %g %g %g\\n\", t1, t2, t3);\n}\n",
+          "note_zh": "四个系数依次对应 x^3、x^2、x、常数项；返回值是实根个数，根通过引用参数 t1/t2/t3 带回并按升序排列。"
+        }
+      ]
+    },
+    {
+      "id": "solvepoly",
+      "summary_zh": "求多项式的实根。",
+      "description_zh": [],
+      "arguments_zh": [
+        "多项式的系数数组。必须按 coef[i] 对应 x^i 的顺序排列，这与通常书写多项式的顺序相反。",
+        "函数会用多项式的实根覆盖该数组，根按升序排列。"
+      ],
+      "returns_zh": "实根的个数。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "求二次多项式的实根",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// coef[i] 对应 x^i：2x^2 - 3x + 1 = (x - 1)(2x - 1)\nfloat coef[] = {1.0, -3.0, 2.0};\nfloat roots[];\nint n = solvepoly(coef, roots);\nprintf(\"%d real roots\\n\", n);\nforeach (float r; roots) {\n    printf(\"root = %g\\n\", r);\n}\n",
+          "note_zh": "系数数组按 x^0 到 x^n 升幂排列，结果通过 roots 数组返回；这里验证 (x-1)(2x-1) 的两个根。"
+        }
+      ]
+    },
+    {
+      "id": "solvequadratic",
+      "summary_zh": "求解二次方程并返回实根的个数。",
+      "description_zh": [
+        "求解给定的二次函数，其中 a、b、c 是如下形式的系数：ax^2 + bx + c = 0。",
+        "返回实根的个数。",
+        "在实数情形下，t1 和 t2 会被填充且满足 t1 ≤ t2。如果只有一个根，则 t1 = t2；如果没有根，则 t1 = t2，其值为二次函数顶点在 x 轴上的投影。",
+        "在复数情形下，t1 和 t2 是这两个复数根。"
+      ],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "求解一个单根的二次方程",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 求解 2x^2 - 4x + 2 = 0：判别式为 0，只有一个根 x = 1\nfloat t1, t2;\nint n = solvequadratic(2.0, -4.0, 2.0, t1, t2);\nprintf(\"roots: %d\\n\", n);\nprintf(\"t1 = %g, t2 = %g\\n\", t1, t2);\n",
+          "note_zh": "参数依次为二次项、一次项和常数项系数；返回实根个数，根通过引用参数 t1/t2 带回。"
+        }
+      ]
+    },
+    {
+      "id": "solvetriangleSSS",
+      "summary_zh": "由三角形的三条边求三个内角。",
+      "description_zh": [],
+      "arguments_zh": [],
+      "returns_zh": "使用余弦定理，由三角形三条边的长度求出三个内角，单位为弧度。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "由 3-4-5 三边求三个内角",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 边长 3-4-5 的直角三角形\nvector angles = solvetriangleSSS(3.0, 4.0, 5.0);\nprintf(\"angles (rad) = %g %g %g\\n\", angles.x, angles.y, angles.z);\n// 转成角度便于查看\nvector deg = degrees(angles);\nprintf(\"angles (deg) = %g %g %g\\n\", deg.x, deg.y, deg.z);\n",
+          "note_zh": "输入三条边长（可用 vector 或三个 float），返回三个内角的 vector，单位为弧度；也可用 degrees() 转成角度。"
+        }
+      ]
+    },
+    {
+      "id": "spline",
+      "summary_zh": "在折线或样条曲线上采样某个位置的值。",
+      "description_zh": [
+        "注意\n\n对于 b-spline basis，该函数会隐式假定曲线端点的 b-spline 重数为 3，即使给定的控制点和 knot 并没有显式重复。这样可以保证曲线经过端点的控制点，便于用混合插值 basis（例如两端为线性插值、中间为 b-spline 段）创建连续的 ramp 曲线。"
+      ],
+      "arguments_zh": [
+        "与 ramp 参数支持的插值方式相同。\n\n\"constant\"\n\n保持每个键值直到下一个键，形成“阶梯”曲线。\n\n\"linear\"\n\n用折线连接各键点。\n\n例如，如果你指定了四个值：\n\nspline(\"linear\", t, v0, v1, v2, v3)\n\n……函数会返回位于 sample_pos 位置的橙色点的高度。\n\n\"cubic\"（或 \"catmullrom\"、\"cspline\"）\n\n用 Catmull-Rom 样条连接各点值。\n\n注意第一个和最后一个值位于采样区间之外，用来提供第二个点（采样区间起点）和倒数第二个点（采样区间终点）处的曲线斜率。\n\n例如，如果你指定了六个值：\n\nspline(\"catrom\", t, v0, v1, v2, v3, v4, v5)\n\n……函数会返回位于 t 位置的橙色点的高度。\n\n（此图仅用于示意，并没有画出示意图中那些点的正确曲线。）\n\n\"linearsolve\"（或 \"solvelinear\"）\n\n在一组非均匀位置与一组值之间做映射。kspline 函数会隐式完成这种映射。\n\ntk = spline(\"linearsolve\", t, k0, k1, k2, k3, ...);\nv = spline(basis, tk, v1, v2, v3, ...);\n\n（严格来说，linearsolve 会把各值当作键值，求出样条的交点，并返回截距点。）\n\n\"monotonecubic\"\n\n不会超出控制值的三次样条。\n\n\"bezier\"\n\n贝塞尔样条。\n\n\"bspline\"\n\nb-spline basis。\n\n\"hermite\"\n\nHermite 样条。",
+        "沿曲线采样的位置。"
+      ],
+      "returns_zh": "折线或三次样条上 sample_pos 位置处的值。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "用线性 basis 沿曲线采样高度",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 在 0..1 区间上按线性 basis 采样四个键值\nfloat t = clamp(chf(\"pos\"), 0.0, 1.0);\nfloat val = spline(\"linear\", t, 0.0, 1.0, 4.0, 2.0);\nf@height = val;\n// 也可以直接传入数组\nfloat values[] = {0.0, 1.0, 4.0, 2.0};\nf@height2 = spline(\"constant\", t, values);\n",
+          "note_zh": "第一个参数是插值 basis，第二个是采样位置，其后可跟任意多个值或一个值数组；返回该位置的插值结果。"
+        }
+      ]
+    },
+    {
+      "id": "spline_cdf",
+      "summary_zh": "通过采样样条曲线生成累积分布函数（CDF）。",
+      "description_zh": [
+        "概述",
+        "create_cdf 函数由样本值构建 CDF，而该函数则通过对一条由值列表及对应位置定义的曲线（类似 Ramp 参数）做随机采样来构建 CDF。\n\n关于使用 CDF 的示例代码，请参阅 create_cdf 函数的文档。",
+        "用法",
+        "float [] spline_cdf(string bases[], float values[], float positions[], ...)\n\n接收一个 basis 数组、一个键值数组、一个对应的键位置数组，以及可选的整数 res（分辨率），它表示构建 CDF 时使用的采样数。函数按该分辨率对样条采样，然后由这些样本创建并返回一个 CDF。注意只支持一维样条。\n\nbases\n\n一个字符串数组，描述如何解释对应的值：每个字符串可以是 \"constant\"、\"linear\"、\"cubic\"（或 \"catmullrom\"、\"cspline\"）、\"linearsolve\"（或 \"solvelinear\"）或 \"monotonecubic\"。关于这些选项如何控制值的解释方式，请参阅 spline 函数的文档。\n\n\"res\"，=128\n\n构建 CDF 时，有些样条可能需要更多采样才能准确表达。res（分辨率）控制函数构建 CDF 时的采样数量（也因此决定 CDF 的大小），默认值为 128。\n\n返回值\n\n一个表示 CDF 的 float 数组（与 create_cdf 返回的数组类似）。"
+      ],
+      "arguments_zh": [
+        "一个字符串数组，描述如何解释对应的值：每个字符串可以是 \"constant\"、\"linear\"、\"cubic\"（或 \"catmullrom\"、\"cspline\"）、\"linearsolve\"（或 \"solvelinear\"）或 \"monotonecubic\"。关于这些选项如何控制值的解释方式，请参阅 spline 函数的文档。",
+        "构建 CDF 时，有些样条可能需要更多采样才能准确表达。res（分辨率）控制函数构建 CDF 时的采样数量（也因此决定 CDF 的大小），默认值为 128。"
+      ],
+      "returns_zh": "一个表示 CDF 的 float 数组（与 create_cdf 返回的数组类似）。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "由 ramp 曲线生成 CDF",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 用三个线性段描述一条 ramp 曲线\nstring bases[] = {\"linear\", \"linear\", \"linear\"};\nfloat values[] = {0.0, 1.0, 2.0};\nfloat positions[] = {0.0, 0.5, 1.0};\n// 按 256 个采样构建 CDF\nfloat cdf[] = spline_cdf(bases, values, positions, 256);\nprintf(\"cdf size = %d\\n\", len(cdf));\n",
+          "note_zh": "输入为 basis、键值与键位置数组，可再跟分辨率；输出是长度为 res 的 float 数组，可直接用于 create_cdf 相关的采样流程。"
+        }
+      ]
+    },
+    {
+      "id": "sqrt",
+      "summary_zh": "返回参数的平方根。",
+      "description_zh": [
+        "注意\n\n负数的平方根定义为 0。\n\n引用 Edgar Rice Burroughs《Pirates of Venus》中的一句话：“I saw that argument was useless and said no more: there is no use arguing with a man who can multiply anything by the square root of minus one”。"
+      ],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "用 sqrt 计算径向衰减",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 对点到原点的距离开方，得到更平缓的衰减\nfloat dist = length(v@P);\nfloat falloff = 1.0 / (1.0 + sqrt(dist));\nv@P *= falloff;\nprintf(\"falloff = %g\\n\", falloff);\n",
+          "note_zh": "输入为非负 float，返回平方根；负数会被当作 0 处理，所以这里先用 length() 保证非负。"
+        }
+      ]
+    },
+    {
+      "id": "sum",
+      "summary_zh": "返回一组数字的和。",
+      "description_zh": [],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "对数组、向量和矩阵分别求和",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 数组、向量与矩阵都有对应的重载\nfloat nums[] = {0.5, 1.5, 2.0};\nfloat total = sum(nums);\nint counts[] = {2, 3, 4};\nint itotal = sum(counts);\nvector vec = {1.0, 2.0, 3.0};\nprintf(\"float = %g, int = %d, vector = %g\\n\", total, itotal, sum(vec));\n",
+          "note_zh": "传入数组时对所有元素求和，传入 vector/matrix 时对全部分量求和；返回类型与输入类型对应。"
+        }
+      ]
+    },
+    {
+      "id": "svddecomp",
+      "summary_zh": "计算给定矩阵的奇异值分解。",
+      "description_zh": [
+        "计算给定矩阵的奇异值分解。更准确地说，求出 U、S、V，使得 M = U*T*transpose(V)，其中 T 是由奇异值向量 S 构造的对角矩阵。",
+        "该函数的第二种形式只返回奇异值向量。"
+      ],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "对对角矩阵做奇异值分解",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// M = U * T * transpose(V)，这里用一个对角矩阵验证\nmatrix3 M = set(3.0, 0.0, 0.0, 0.0, 2.0, 0.0, 0.0, 0.0, 1.0);\nmatrix3 U, V;\nvector S;\nsvddecomp(M, U, S, V);\nprintf(\"singular values: %g %g %g\\n\", S.x, S.y, S.z);\n",
+          "note_zh": "输出参数依次为左奇异矩阵 U、奇异值向量 S 和右奇异矩阵 V；对角矩阵的奇异值就是其对角线元素。"
+        }
+      ]
+    },
+    {
+      "id": "tan",
+      "summary_zh": "返回参数的三角正切值。",
+      "description_zh": [],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "对角度求正切",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// tan 在 90 度附近会趋于无穷，这里用 30 度\nfloat ang = radians(30.0);\nfloat t = tan(ang);\nprintf(\"tan(30 deg) = %g\\n\", t);\nv@P.y += tan(ang) * 0.1;\n",
+          "note_zh": "输入为弧度角，返回正切值；vector 重载会逐分量计算。"
+        }
+      ]
+    },
+    {
+      "id": "tanh",
+      "summary_zh": "返回参数的双曲正切值。",
+      "description_zh": [],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "用 tanh 做平滑的位移衰减",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// tanh 把任意实数平滑压到 (-1, 1)\nfloat x = v@P.x;\nfloat th = tanh(x);\nv@P.y += th * 0.5;\nprintf(\"tanh(%g) = %g\\n\", x, th);\n",
+          "note_zh": "输入为任意实数或 vector，输出落在 -1 到 1 之间；常用来把距离映射为柔和的权重。"
+        }
+      ]
+    },
+    {
+      "id": "tanpi",
+      "summary_zh": "返回参数乘以 Pi 后的三角正切值。",
+      "description_zh": [],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "用 tanpi 计算 45 度角的斜率",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// tanpi(u) = tan(u * PI)，u = 0.25 时结果为 1\nfloat u = 0.25;\nfloat t = tanpi(u);\nprintf(\"tanpi(%g) = %g\\n\", u, t);\nf@slope = t;\n",
+          "note_zh": "输入是以 Pi 为单位的相位；它等价于 tan(u*PI)，但在接近奇点处精度更好。"
+        }
+      ]
+    },
+    {
+      "id": "tr",
+      "summary_zh": "返回给定矩阵的迹。",
+      "description_zh": [
+        "返回给定矩阵的迹。"
+      ],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "求旋转矩阵的迹",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 旋转矩阵的迹等于主对角线元素之和，与旋转角有关\nmatrix3 m = ident();\nrotate(m, radians(45.0), set(0.0, 1.0, 0.0));\nfloat trace = tr(m);\nprintf(\"trace = %g\\n\", trace);\n",
+          "note_zh": "输入为 matrix2、matrix3 或 matrix4，返回主对角线元素之和。"
+        }
+      ]
+    },
+    {
+      "id": "transpose",
+      "summary_zh": "转置给定矩阵。",
+      "description_zh": [],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "用转置矩阵做逆旋转",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 正交的旋转矩阵，其转置就是逆矩阵\nmatrix3 m = ident();\nrotate(m, radians(30.0), set(0.0, 1.0, 0.0));\nmatrix3 mt = transpose(m);\nv@P = mt * v@P;\n",
+          "note_zh": "第一种形式把结果写回引用参数，第二种形式返回转置后的新矩阵；对旋转矩阵而言转置等价于逆旋转。"
+        }
+      ]
+    }
+  ]
+}

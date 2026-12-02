@@ -1,0 +1,323 @@
+{
+  "batch_id": "batch_030",
+  "functions": [
+    {
+      "id": "endswith",
+      "summary_zh": "判断字符串是否以指定字符串结尾",
+      "description_zh": [
+        "若字符串以给定的字符串结尾则返回 1，否则返回 0。"
+      ],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "用 endswith 判断名称后缀",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 判断几何体名称是否以 \"_geo\" 结尾\nstring name = \"box_geo\";\nint is_geo = endswith(name, \"_geo\");   // 1：确实以 \"_geo\" 结尾\nint is_box = endswith(name, \"box\");    // 0：不是以 \"box\" 结尾\nprintf(\"_geo=%d box=%d\\n\", is_geo, is_box);",
+          "note_zh": "在 Detail Wrangle 中对字符串做后缀判断，返回 1/0，可直接用于分支筛选逻辑。"
+        }
+      ]
+    },
+    {
+      "id": "find",
+      "summary_zh": "在字符串或数组中查找子串/元素首次出现的位置",
+      "description_zh": [
+        "• 指定 end 位置时，表示匹配到的子串必须从 end 之前开始。\n• 标量版本在没有匹配时返回 -len(haystack)-1。这个值的用意是：如果把它当作字符串/数组的下标使用，就会直接报错。\n• 查找空字符串总是失败，这一点与 Python 不同。\n• start 和 end 参数不能使用负数下标。"
+      ],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "用 find 循环定位所有分隔符",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 在名称里循环查找每一个 \"_\" 的位置\nstring name = \"piece_12_left_A\";\nint first = find(name, \"_\");           // 第一次出现的位置\nint last = -1;\nint from = 0;\nwhile (true) {\n    int p = find(name, \"_\", from);     // 从 from 之后继续找\n    if (p < 0) break;                  // 负值表示没有更多匹配\n    last = p;\n    from = p + 1;\n}\nprintf(\"first=%d last=%d\\n\", first, last);",
+          "note_zh": "在 Detail Wrangle 中借助 find 的 start 参数逐次向后查找，可拿到子串出现的全部位置；返回值为负即表示找不到。"
+        }
+      ]
+    },
+    {
+      "id": "isalpha",
+      "summary_zh": "判断字符串是否全部由字母组成",
+      "description_zh": [
+        "若字符串中的所有字符都是字母则返回 1；不含数字、标点或其他特殊字符。只要出现其中任意一类即返回 0。"
+      ],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "用 isalpha 校验纯字母字符串",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 校验名称是否只包含字母\nstring good = \"Houdini\";\nstring bad  = \"Houdini19\";\nint a = isalpha(good);    // 1：全是字母\nint b = isalpha(bad);     // 0：含有数字\nprintf(\"%s -> %d, %s -> %d\\n\", good, a, bad, b);",
+          "note_zh": "在 Detail Wrangle 中对两个名称做纯字母校验，含有数字的字符串会得到 0，可用于命名合法性检查。"
+        }
+      ]
+    },
+    {
+      "id": "isdigit",
+      "summary_zh": "判断字符串是否全部由数字组成",
+      "description_zh": [
+        "若字符串中的所有字符都是数字（0-9）则返回 1；不含字母、标点或其他特殊字符。只要出现其中任意一类即返回 0。",
+        "若传入字符串 “543.34”，该函数会返回 0，因为 “.” 不是数字。"
+      ],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "用 isdigit 过滤纯数字文本",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 判断文本是否为纯数字，是则转成整数属性\nstring id_text  = \"12345\";\nstring ver_text = \"543.34\";\nint a = isdigit(id_text);    // 1：全是数字\nint b = isdigit(ver_text);   // 0：\".\" 不是数字\nif (a) {\n    i@id = atoi(id_text);    // 纯数字才写入属性\n}\nprintf(\"a=%d b=%d\\n\", a, b);",
+          "note_zh": "在 Detail Wrangle 中先用 isdigit 判断字符串是否为整数文本，再决定是否用 atoi 转成属性值，避免把 “543.34” 这类文本错误解析。"
+        }
+      ]
+    },
+    {
+      "id": "itoa",
+      "summary_zh": "把整数转换成字符串",
+      "description_zh": [
+        "将整数转换为字符串。"
+      ],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "用 itoa 把点序号拼进字符串属性",
+          "code": "// Point Wrangle（Run Over: Points）\n// 把点序号转成字符串再拼接\nstring sid = itoa(@ptnum);          // 整数转字符串\ns@label = \"pt_\" + sid;              // 字符串拼接\nint doubled = @ptnum * 2;\ns@label2 = itoa(doubled);           // 转换结果可直接作为字符串使用",
+          "note_zh": "在 Point Wrangle 中把 @ptnum 转成字符串后拼接前缀，写入字符串属性，便于导出后再按名字索引。"
+        }
+      ]
+    },
+    {
+      "id": "join",
+      "summary_zh": "用分隔符把字符串数组拼接成一个字符串",
+      "description_zh": [
+        "把数组中的所有字符串拼接成单个字符串，每两个字符串之间插入 spacer。"
+      ],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "用 join 拼接路径与逗号列表",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 把字符串数组拼接成一行\nstring parts[] = {\"geo\", \"box\", \"01\"};   // 数组声明用 name[] 形式\nstring path = join(parts, \"/\");          // 用 \"/\" 连接\nstring csv  = join(parts, \",\");          // 用逗号连接\nprintf(\"path=%s csv=%s\\n\", path, csv);",
+          "note_zh": "在 Detail Wrangle 中用不同的 spacer 拼接同一个字符串数组，一次得到路径和 CSV 两种形式。"
+        }
+      ]
+    },
+    {
+      "id": "lstrip",
+      "summary_zh": "去掉字符串开头的空白字符",
+      "description_zh": [
+        "返回去除前导空白后的字符串。若提供 whitespace，则它是一组会被剥离的字符。"
+      ],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "用 lstrip 清理名称前缀",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 去掉名称的前导空白和路径前缀\nstring raw = \"   /obj/geo1\";\nstring s1 = lstrip(raw);          // 只去前导空白 -> \"/obj/geo1\"\nstring s2 = lstrip(raw, \" /\");    // 空格和 \"/\" 都作为剥离字符 -> \"obj/geo1\"\nprintf(\"s1=%s s2=%s\\n\", s1, s2);",
+          "note_zh": "在 Detail Wrangle 中先去掉空白，再利用自定义 whitespace 参数把路径前缀字符一并剥离，得到裸名称。"
+        }
+      ]
+    },
+    {
+      "id": "makevalidvarname",
+      "summary_zh": "把任意字符串转换成合法的变量名",
+      "description_zh": [
+        "在 VEX 这类语言中，变量名只允许包含字母、数字和下划线，且不能以数字开头。Houdini 中的节点名和属性名也有类似限制。该函数接受任意字符串，把其中的非法字符替换为下划线，从而转换为符合这些限制的字符串。"
+      ],
+      "arguments_zh": [
+        "需要转换成合法变量名的字符串。",
+        "指定允许额外保留的字符，这些字符不会被替换成下划线。"
+      ],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "用 makevalidvarname 清理自定义名字",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 把不规范的名称清理成合法变量名\nstring raw = \"2 my-attr.name\";\nstring safe  = makevalidvarname(raw);            // 非法字符换成下划线\nstring safe2 = makevalidvarname(raw, \"-\");       // \"-\" 保留，其他照旧替换\nprintf(\"%s -> %s / %s\\n\", raw, safe, safe2);",
+          "note_zh": "在 Detail Wrangle 中把含空格、连字符和点号的名称转成合法标识符；第二个可选参数可用于保留个别特殊字符。"
+        }
+      ]
+    },
+    {
+      "id": "match",
+      "summary_zh": "按 Houdini 通配符规则匹配字符串",
+      "description_zh": [
+        "若 subject 匹配给定的 pattern 则返回 1，不匹配则返回 0。这里使用 Houdini 标准模式匹配规则，多个 pattern 可用空格或逗号分隔。匹配用的特殊字符有：",
+        "• ? 匹配任意单个字符\n• * 匹配任意子串\n• [list] 匹配 list 中给出的任意字符。\n• 若 pattern 以脱字符（^）开头，则匹配该 pattern 的 subject 会被排除在结果之外。",
+        "示例：",
+        "• a* - 匹配以 a 开头的任意字符串。\n• a*,^aardvark - 匹配以 a 开头的任意字符串，但排除 aardvark。\n• [abc]*z - 匹配以 a、b 或 c 开头并以 z 结尾的字符串。\n• g*,^geo* - 匹配以 g 开头的字符串，但不含以 geo 开头的字符串。"
+      ],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "用 match 做包含排除的通配符筛选",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 用 Houdini 通配符筛选名称\nstring name = \"geo_box\";\nint m1 = match(\"geo*\", name);           // 1：以 geo 开头\nint m2 = match(\"geo*,^geo_m*\", name);   // 0：被排除项挡掉\nint m3 = match(\"[abc]*z\", \"abcz\");      // 1：首字母在列表内且以 z 结尾\nprintf(\"m1=%d m2=%d m3=%d\\n\", m1, m2, m3);",
+          "note_zh": "在 Detail Wrangle 中演示星号、字符列表以及 ^ 排除三种写法，适合照抄到 group 或 path 的筛选逻辑里。"
+        }
+      ]
+    },
+    {
+      "id": "opdigits",
+      "summary_zh": "取字符串中最后一段连续数字的整数值",
+      "description_zh": [
+        "返回输入字符串中最后一段连续数字的整数值。",
+        "若不传参数，则等价于：",
+        "string dir, name;\nsplitpath(opfullpath(\".\"), dir, name);\nreturn opdigits(name);"
+      ],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "用 opdigits 解析节点路径末尾编号",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 从节点路径里取出末段编号\nint a = opdigits(\"/obj/geo34/box21\");   // 21：最后一段数字\nint b = opdigits(\"/obj/geo34/box\");     // 34：box 后面没有数字\nint c = opdigits(\"/obj/geo34/box2.1\");  // 1：\".\" 会打断数字段\nprintf(\"a=%d b=%d c=%d\\n\", a, b, c);",
+          "note_zh": "在 Detail Wrangle 中演示 opdigits 的取值规则：只取最后一段连续数字，遇到非数字字符即从头重新计数。"
+        }
+      ]
+    },
+    {
+      "id": "ord",
+      "summary_zh": "取字符串中第一个 UTF8 字符的码点",
+      "description_zh": [
+        "返回给定字符串中第一个 UTF8 字符的码点。",
+        "若字符串前缀不是合法的 UTF8 编码，或字符串为空，则返回 -1。",
+        "过长（overlong）的 UTF8 编码会返回 -1。"
+      ],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "用 ord 取得首字符码点",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 取首字符的码点并做简单分类\nstring ch = \"A\";\nint code = ord(ch);              // 65：'A' 的码点\nif (code >= 65 && code <= 90) {\n    printf(\"%s is uppercase, code=%d\\n\", ch, code);\n}\nint bad = ord(\"\");               // 空字符串 -> -1",
+          "note_zh": "在 Detail Wrangle 中读取首字符的码点并据此判断是否为大写字母；同时演示空字符串返回 -1 的情况。"
+        }
+      ]
+    },
+    {
+      "id": "pluralize",
+      "summary_zh": "把英文名词转换成复数形式",
+      "description_zh": [
+        "英语中名词变复数有大量不规则规则，该函数会为输入字符串正确生成复数词尾。只使用输入字符串的末尾部分。"
+      ],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "用 pluralize 生成不规则复数",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 把物体英文名转成复数\nstring objects[] = {\"box\", \"woman\", \"geometry\"};\nfor (int i = 0; i < len(objects); i++) {\n    // 逐个应用不规则复数规则\n    printf(\"%s -> %s\\n\", objects[i], pluralize(objects[i]));\n}",
+          "note_zh": "在 Detail Wrangle 中遍历名称数组，把 box、woman、geometry 分别转成 boxes、women、geometries，展示其对不规则词尾的处理。"
+        }
+      ]
+    },
+    {
+      "id": "re_find",
+      "summary_zh": "用正则表达式在字符串中查找匹配",
+      "description_zh": [],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "用 re_find 判断并取出首个正则匹配",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 判断名称中是否含数字，并取出第一个数字匹配\nstring name = \"box_07_left\";\nint hit = re_find(\"[0-9]+\", name);        // 1：匹配到数字\nstring first = re_find(\"[0-9]+\", name);   // \"07\"：字符串版返回首个匹配\nprintf(\"hit=%d first=%s\\n\", hit, first);",
+          "note_zh": "在 Detail Wrangle 中同一个正则分别取整数版（是否匹配）和字符串版（首个匹配子串），注意这里的整数版返回的是 1/0 而非下标。"
+        }
+      ]
+    },
+    {
+      "id": "re_findall",
+      "summary_zh": "用正则表达式找出字符串中所有匹配",
+      "description_zh": [
+        "返回一个数组，包含所有匹配整个正则表达式的字符串（不包含捕获组）。"
+      ],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "用 re_findall 提取全部数字段",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 找出名称中所有数字段\nstring name = \"piece_12_of_07\";\nstring hits[] = re_findall(\"[0-9]+\", name);   // {\"12\", \"07\"}\nstring joined = join(hits, \"-\");              // \"12-07\"\nprintf(\"count=%d joined=%s\\n\", len(hits), joined);",
+          "note_zh": "在 Detail Wrangle 中提取名称里所有数字段，再用 join 拼成一个字符串，适合批量解析命名规范。"
+        }
+      ]
+    },
+    {
+      "id": "re_match",
+      "summary_zh": "判断整个字符串是否匹配正则表达式",
+      "description_zh": [
+        "若整个 input 字符串都匹配 regex 则返回 1，不匹配则返回 0。"
+      ],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "用 re_match 做整体格式校验",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 检查整段文本是否完全符合正则\nint a = re_match(\"[0-9]+\", \"12345\");   // 1：整体都是数字\nint b = re_match(\"[0-9]+\", \"12a45\");   // 0：含字母，整体不匹配\nprintf(\"a=%d b=%d\\n\", a, b);",
+          "note_zh": "在 Detail Wrangle 中区分“包含匹配”和“整体匹配”：re_match 要求整段字符串都符合正则，因此带字母的文本会返回 0。"
+        }
+      ]
+    },
+    {
+      "id": "re_replace",
+      "summary_zh": "用正则表达式替换字符串中的匹配",
+      "description_zh": [
+        "返回一个字符串，其中 regex 的每个不重叠匹配都被替换为 replacement。替换串可以用 $1 语法引用 regex 中的捕获组。",
+        "若给出 maxreplace 且不为 0，它指定最多替换的次数。"
+      ],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "用 re_replace 规范化空白字符",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 把连续空格规范成下划线\nstring raw = \"my  vex  wrangle\";\nstring clean   = re_replace(\" +\", \"_\", raw);        // 所有匹配都替换\nstring limited = re_replace(\" +\", \"_\", raw, 1);     // 只替换第一处\nprintf(\"clean=%s limited=%s\\n\", clean, limited);",
+          "note_zh": "在 Detail Wrangle 中把连续空格替换成单个下划线，并通过 maxreplace 限制替换次数，便于生成干净的属性名。"
+        }
+      ]
+    },
+    {
+      "id": "re_split",
+      "summary_zh": "按正则匹配的位置拆分字符串",
+      "description_zh": [
+        "把 input 拆分成 regex 各次匹配之间的子串。",
+        "若给出 maxsplits 且不为 0，它指定最多拆分的次数。",
+        "注意：本函数与 Python 等语言的 split 不同，对结尾分隔符的处理有差异。a,b, 只会拆成两个字符串。可以用 |($(?!\\s)) 扩充正则来拆出三个词。在 VEX 中经常需要 \\\\s，在 wrangle 里还要再转义一层，写成 \\\\\\\\s。"
+      ],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "用 re_split 拆分路径层级",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 按 \"/\" 把路径拆成层级名称\nstring path = \"geo1/box1/points\";\nstring parts[] = re_split(\"/\", path);    // {\"geo1\", \"box1\", \"points\"}\nstring head = parts[0];\nstring tail = parts[len(parts) - 1];\nprintf(\"n=%d head=%s tail=%s\\n\", len(parts), head, tail);",
+          "note_zh": "在 Detail Wrangle 中按斜杠拆分路径，再用 len 和下标取出首尾两段，注意结尾分隔符不会被拆成空串。"
+        }
+      ]
+    },
+    {
+      "id": "relativepath",
+      "summary_zh": "计算两个完整路径之间的相对路径",
+      "description_zh": [
+        "计算从 src 路径到 dest 路径所需的相对路径。"
+      ],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "用 relativepath 求节点间相对路径",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 计算从当前节点到目标节点的相对路径\nstring src  = \"/obj/geo1/box\";\nstring dest = \"/obj/ropnet1/mantra1\";\nstring rel = relativepath(src, dest);   // \"../../ropnet1/mantra1\"\nprintf(\"relative = %s\\n\", rel);",
+          "note_zh": "在 Detail Wrangle 中把两个绝对节点路径换算成相对路径，结果可直接用于写文件或跨节点引用。"
+        }
+      ]
+    }
+  ]
+}

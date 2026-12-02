@@ -1,0 +1,274 @@
+{
+  "batch_id": "batch_007",
+  "functions": [
+    {
+      "id": "setprimattrib",
+      "summary_zh": "在几何体上设置一个 primitive attribute。",
+      "description_zh": [
+        "如果事先不知道 attribute 属于哪个类别，请使用 setattrib。",
+        "成功时返回 geohandle 的值，失败时返回 -1。",
+        "注意\n\n如果 attribute 不存在，此函数会以零、空字符串或空数组作为默认值创建该 attribute。如果想控制数值 attribute 的默认值，请在设置之前使用 addattrib。\n\n如果 attribute 尚不存在，对于 Cd、orient 等标准名称的 attribute，其 type info 会被自动设置。如果想控制数值 attribute 的 type info，请在设置之前使用 setattribtypeinfo。"
+      ],
+      "arguments_zh": [
+        "要写入的几何体句柄。目前唯一有效的值是 0 或 geoself，表示节点中的当前几何体。（此参数将来可能用于写入其他几何体。）",
+        "要在给定 primitive 上设置的 attribute。",
+        "要设置 attribute 的 primitive 编号。",
+        "要设置的 attribute 值。\n\n注意在 VEX 程序中，同一个 attribute 只能写入一种类型，也就是不能混写 float 和 integer。这种地方容易让人意外：像 1 这样的字面量属于整数写入，如果之前写入的是 float，这次写入就会被忽略。",
+        "（可选）如果提供，用于控制函数如何修改 attribute 中已有的值。\n\n\"set\" 用给定值覆盖 attribute。\"add\" 把值加到 attribute 上。\"min\"、\"minimum\" 把 attribute 设为它自身与给定值中的较小者。\"max\"、\"maximum\" 把 attribute 设为它自身与给定值中的较大者。\"mult\"、\"multiply\" 把 attribute 乘以给定值；对矩阵做矩阵乘法，对 vector 逐分量相乘。\"toggle\" 切换 attribute，与源值无关，常用于切换 group 成员关系。\"append\" 对 string、dict 和 array attribute 有效：对 string 和 array 把源值追加到原值末尾；对 dictionary 用源 dictionary 更新原 dictionary，并替换同名键。"
+      ],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "按 set / add 两种模式写入 primitive attribute",
+          "code": "// Prim Wrangle（Run Over: Prim）\n// 给每个 primitive 新建 float attribute \"pscale\"\nint ok = setprimattrib(0, \"pscale\", @primnum, 0.5, \"set\");\n// add 模式在现有值基础上累加：0.5 + 0.25\nsetprimattrib(0, \"pscale\", @primnum, 0.25, \"add\");\n// 读回验证：primattrib 的第四个参数是输出参数，表示读取是否成功\nint found = 0;\nfloat ps = primattrib(0, \"pscale\", @primnum, found);\nprintf(\"prim %d 写入=%d 找到=%d pscale=%g\\n\", @primnum, ok, found, ps);\n",
+          "note_zh": "示例在 Prim Wrangle 中运行。第一次用 set 模式把 pscale 设为 0.5，第二次用 add 模式在现有值上再加 0.25，最后用 primattrib() 读回验证。注意两次写入的都是 float，混写整数会被忽略。"
+        }
+      ]
+    },
+    {
+      "id": "setprimintrinsic",
+      "summary_zh": "设置可写的 primitive intrinsic attribute 的值。",
+      "description_zh": [
+        "尽管名字里带 intrinsic，primitive 上某些“intrinsic” attribute 其实是可写的。"
+      ],
+      "arguments_zh": [
+        "要写入的几何体句柄。目前唯一有效的值是 0 或 geoself，表示节点中的当前几何体。（此参数将来可能用于写入其他几何体。）",
+        "要设置的 intrinsic 名称。",
+        "要修改其值的 primitive 编号。",
+        "（可选）如果提供，用于控制函数如何修改 attribute 中已有的值。\n\n\"set\" 用给定值覆盖 attribute。\"add\" 把值加到 attribute 上。\"min\"、\"minimum\" 把 attribute 设为它自身与给定值中的较小者。\"max\"、\"maximum\" 把 attribute 设为它自身与给定值中的较大者。\"mult\"、\"multiply\" 把 attribute 乘以给定值；对矩阵做矩阵乘法，对 vector 逐分量相乘。\"toggle\" 切换 attribute，与源值无关，常用于切换 group 成员关系。\"append\" 对 string、dict 和 array attribute 有效：对 string 和 array 把源值追加到原值末尾；对 dictionary 用源 dictionary 更新原 dictionary，并替换同名键。"
+      ],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "修改 packed primitive 的 transform intrinsic",
+          "code": "// Prim Wrangle（Run Over: Prim）\n// 对 packed primitive 绕 Y 轴旋转 45 度，再写回其 transform intrinsic\nmatrix m = ident();\nrotate(m, radians(45), {0, 1, 0});   // 原地修改矩阵\nint ok = setprimintrinsic(0, \"transform\", @primnum, m, \"set\");\nprintf(\"prim %d 写入 transform 结果=%d\\n\", @primnum, ok);\n",
+          "note_zh": "transform 是 packed primitive 上少数可写的 intrinsic 之一。示例用 ident() 建单位矩阵，再用 rotate() 绕 Y 轴旋转 45 度，最后整体写回该 primitive 的 transform。"
+        }
+      ]
+    },
+    {
+      "id": "setvertexattrib",
+      "summary_zh": "在几何体上设置一个 vertex attribute。",
+      "description_zh": [
+        "如果想用线性 vertex 索引，可以把 prim_num 设为线性 vertex 编号、vertex_num 设为 -1；也可以反过来把 prim_num 设为 -1、vertex_num 设为线性 vertex 编号。",
+        "成功时返回 geohandle 的值，失败时返回 -1。",
+        "注意\n\n如果 attribute 不存在，此函数会以零、空字符串或空数组作为默认值创建该 attribute。如果想控制数值 attribute 的默认值，请在设置之前使用 addattrib。\n\n如果 attribute 尚不存在，对于 Cd、orient 等标准名称的 attribute，其 type info 会被自动设置。如果想控制数值 attribute 的 type info，请在设置之前使用 setattribtypeinfo。"
+      ],
+      "arguments_zh": [
+        "要写入的几何体句柄。目前唯一有效的值是 0 或 geoself，表示节点中的当前几何体。（此参数将来可能用于写入其他几何体。）",
+        "要设置的 attribute 名称。",
+        "包含目标 vertex 的 primitive 编号。",
+        "目标 vertex 在该 primitive 上的 vertex 偏移。",
+        "要设置的 attribute 值。\n\n注意在 VEX 程序中，同一个 attribute 只能写入一种类型，也就是不能混写 float 和 integer。这种地方容易让人意外：像 1 这样的字面量属于整数写入，如果之前写入的是 float，这次写入就会被忽略。",
+        "（可选）如果提供，用于控制函数如何修改 attribute 中已有的值。\n\n\"set\" 用给定值覆盖 attribute。\"add\" 把值加到 attribute 上。\"min\"、\"minimum\" 把 attribute 设为它自身与给定值中的较小者。\"max\"、\"maximum\" 把 attribute 设为它自身与给定值中的较大者。\"mult\"、\"multiply\" 把 attribute 乘以给定值；对矩阵做矩阵乘法，对 vector 逐分量相乘。\"toggle\" 切换 attribute，与源值无关，常用于切换 group 成员关系。\"append\" 对 string、dict 和 array attribute 有效：对 string 和 array 把源值追加到原值末尾；对 dictionary 用源 dictionary 更新原 dictionary，并替换同名键。"
+      ],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "用线性 vertex 索引写入 vertex attribute",
+          "code": "// Vertex Wrangle（Run Over: Vertex）\n// @vtxnum 是线性 vertex 编号：prim_num 传它、vertex_num 传 -1 即线性索引写法\nfloat val = float(@vtxnum) * 0.1;\nint ok = setvertexattrib(0, \"vorder\", @vtxnum, -1, val, \"set\");\n// 用同样的线性索引读回该 vertex attribute\nfloat back = vertex(0, \"vorder\", @vtxnum);\nprintf(\"vtx %d 写入=%d 读回=%g\\n\", @vtxnum, ok, back);\n",
+          "note_zh": "在 Vertex Wrangle 里 @vtxnum 就是线性 vertex 编号。把它传给 prim_num、vertex_num 传 -1，即可按线性索引写入；随后用 vertex() 以同样的索引读回，确认写入生效。"
+        }
+      ]
+    },
+    {
+      "id": "uniqueval",
+      "summary_zh": "从某个 int 或 string attribute 的全部取值中返回一个唯一值。",
+      "description_zh": [
+        "如果几何体中某些 point/primitive/vertex 在给定 attribute 上取值相同，唯一值的集合就会小于 point/primitive/vertex 的总数。此函数让你可以遍历这个唯一值集合。",
+        "此函数只适用于 string 和 integer attribute。"
+      ],
+      "arguments_zh": [
+        "在节点上下文（例如 wrangle SOP）中运行时，此参数可以是一个整数，表示要读取的输入编号（从 0 开始）。\n\n也可以是一个字符串，指定要读取的几何体文件（例如 .bgeo）。在 Houdini 内部运行时，可以是 op:/path/to/sop 形式的引用。",
+        "以下之一：\"detail\"（或 \"global\"）、\"point\"、\"prim\"（或 \"primitive\"）、\"vertex\"。",
+        "要读取的 attribute 名称。",
+        "要返回第几个唯一值。可以用 nuniqueval 获取该 attribute 的唯一值个数。"
+      ],
+      "returns_zh": "",
+      "example_notes_zh": [
+        ""
+      ],
+      "generated_examples": []
+    },
+    {
+      "id": "uniquevals",
+      "summary_zh": "返回某个 int 或 string attribute 全部取值构成的唯一值集合。",
+      "description_zh": [
+        "如果几何体中某些 point/primitive/vertex 在给定 attribute 上取值相同，唯一值的集合就会小于 point/primitive/vertex 的总数。此函数让你可以获取这个唯一值集合。",
+        "此函数只适用于 string 和 integer attribute。"
+      ],
+      "arguments_zh": [
+        "在节点上下文（例如 wrangle SOP）中运行时，此参数可以是一个整数，表示要读取的输入编号（从 0 开始）。\n\n也可以是一个字符串，指定要读取的几何体文件（例如 .bgeo）。在 Houdini 内部运行时，可以是 op:/path/to/sop 形式的引用。",
+        "以下之一：\"detail\"（或 \"global\"）、\"point\"、\"prim\"（或 \"primitive\"）、\"vertex\"。",
+        "要读取的 attribute 名称。"
+      ],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "列出 point attribute 的唯一取值",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 假设输入 0 的 point 上有 string attribute \"category\"\nstring cats[] = uniquevals(0, \"point\", \"category\");\nprintf(\"唯一 category 共 %d 个：\\n\", len(cats));\nforeach (string c; cats) {\n    printf(\"  %s\\n\", c);\n}\n// int attribute 同样适用\nint ids[] = uniquevals(0, \"point\", \"id\");\nprintf(\"唯一 id 共 %d 个\\n\", len(ids));\n",
+          "note_zh": "函数一次返回整个唯一值数组，省去手写 nuniqueval + uniqueval 的循环。示例分别取回 string 的 category 和 int 的 id，并打印各自的唯一值个数。"
+        }
+      ]
+    },
+    {
+      "id": "uvsample",
+      "summary_zh": "借助 UV attribute，在指定 UV 坐标处插值采样 attribute 的值。",
+      "description_zh": [
+        "此函数用 UV attribute 中的 UV 来指定位置。若要用 primitive 的 intrinsic UV，请改用 primuv。"
+      ],
+      "arguments_zh": [
+        "在节点上下文（例如 wrangle SOP）中运行时，此参数可以是一个整数，表示要读取的输入编号（从 0 开始）。\n\n也可以是一个字符串，指定要读取的几何体文件（例如 .bgeo）。在 Houdini 内部运行时，可以是 op:/path/to/sop 形式的引用。",
+        "primitive group 名称，或用于生成 primitive group 的 pattern。语义与 SOP group 相同，因此空字符串会匹配所有 primitive。也可以使用 @Cd.x>0 这类 attribute group，但注意在 Snippet VOP 中 @ 可能需要用反斜杠转义。",
+        "要采样的 point 或 vertex attribute 名称。对 primitive attribute，取给定 UV 所在 primitive 的值；对 point 和 vertex attribute，给定 UV 坐标处的值由周围的 point/vertex 插值得到。取值来自该名称 attribute 存在的“最低”层级。\n\n这必须是一个 3-float attribute。",
+        "包含 UV 的 point 或 vertex attribute 名称。Houdini 默认创建的 UV 位于名为 uv 的 attribute 中。所指定的 attribute 可以是任意 vector 类型的 2D（UV）或 3D（UVW）。",
+        "在 UV(W) 空间中采样的位置。"
+      ],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "在 UV 中心处采样 Cd",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 前提：输入 0 的 point 上有 uv 和 Cd（都是 vector）\nvector uvw = {0.5, 0.5, 0};\n// UV 中心处的 Cd 由周围 point 插值得到\nvector c = uvsample(0, \"Cd\", \"uv\", uvw);\nv@center_cd = c;\nprintf(\"UV(0.5,0.5) 处 Cd = (%g, %g, %g)\\n\", c.x, c.y, c.z);\n",
+          "note_zh": "uv 是 Houdini 默认的 UV attribute 名称，值是 vector。示例在 UV 空间 (0.5,0.5) 处对 Cd 做插值采样，并把结果写成 detail attribute；若只想在某个 prim group 上采样，可在 geometry 之后插入 group pattern 参数。"
+        }
+      ]
+    },
+    {
+      "id": "vertex",
+      "summary_zh": "从几何体上读取 vertex attribute 的值。",
+      "description_zh": [],
+      "arguments_zh": [
+        "在节点上下文（例如 wrangle SOP）中运行时，此参数可以是一个整数，表示要读取的输入编号（从 0 开始）。\n\n也可以是一个字符串，指定要读取的几何体文件（例如 .bgeo）。在 Houdini 内部运行时，可以是 op:/path/to/sop 形式的引用。",
+        "要读取的 attribute（或 intrinsic）名称。"
+      ],
+      "returns_zh": "给定 vertex 上该 attribute 的值；若 attribute 或 vertex 不存在，则返回 0。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "用线性 vertex 索引读取 uv",
+          "code": "// Vertex Wrangle（Run Over: Vertex）\n// 线性 vertex 索引 @vtxnum 可直接作为第三个参数\nvector uv = vertex(0, \"uv\", @vtxnum);\nf@uv_u = uv.x;\n// 读取不存在的 attribute 时返回 0\nfloat miss = vertex(0, \"no_such_attr\", @vtxnum);\nprintf(\"vtx %d uv=(%g,%g) 缺失属性=%g\\n\", @vtxnum, uv.x, uv.y, miss);\n",
+          "note_zh": "vertex() 的第三参数是线性 vertex 索引，在 Vertex Wrangle 中正好是 @vtxnum；也可以改用 prim 编号加该 prim 上 vertex 偏移的四参数形式。函数不报错，读不到时一律返回 0，因此可据返回值判断 attribute 是否缺失。"
+        }
+      ]
+    },
+    {
+      "id": "vertexattrib",
+      "summary_zh": "从几何体上读取 vertex attribute 的值。",
+      "description_zh": [],
+      "arguments_zh": [
+        "在节点上下文（例如 wrangle SOP）中运行时，此参数可以是一个整数，表示要读取的输入编号（从 0 开始）。\n\n也可以是一个字符串，指定要读取的几何体文件（例如 .bgeo）。在 Houdini 内部运行时，可以是 op:/path/to/sop 形式的引用。",
+        "要读取的 attribute（或 intrinsic）名称。",
+        "指向所有 vertex 列表的线性索引。如果你有 primitive 编号和 primitive 上的 vertex 编号，可以用 vertexindex 把二者转换成线性索引。",
+        "如果 attribute 存在且读取成功，函数会把此变量覆盖为 1，否则为 0。"
+      ],
+      "returns_zh": "给定 point 编号上该 attribute 的值。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "带成功标志地读取 vertex attribute",
+          "code": "// Vertex Wrangle（Run Over: Vertex）\n// success 是输出参数，读取状态会写回该变量\nint success = 0;\nvector uv = vertexattrib(0, \"uv\", @vtxnum, success);\nif (success) {\n    f@uv_u = uv.x;      // 读取成功才使用结果\n} else {\n    printf(\"vertex %d 上没有 uv\\n\", @vtxnum);\n}\n",
+          "note_zh": "success 是输出参数，在 VEX 里直接传变量名即可，不需要加 &。示例先按线性索引 @vtxnum 读取 uv，只有在 success 为 1 时才使用结果，从而避免把“读不到”误当成真实的 0 值。"
+        }
+      ]
+    },
+    {
+      "id": "vertexattribsize",
+      "summary_zh": "返回几何体上某个 vertex attribute 的大小。",
+      "description_zh": [
+        "更多信息参见 attribsize。",
+        "找不到该 attribute 时返回 0。"
+      ],
+      "arguments_zh": [
+        "在节点上下文（例如 wrangle SOP）中运行时，此参数可以是一个整数，表示要读取的输入编号（从 0 开始）。\n\n也可以是一个字符串，指定要读取的几何体文件（例如 .bgeo）。在 Houdini 内部运行时，可以是 op:/path/to/sop 形式的引用。"
+      ],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "查询 vertex attribute 的分量个数",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 查询 vertex attribute uv 的分量个数\nint size = vertexattribsize(0, \"uv\");\nprintf(\"uv 的分量数 = %d\\n\", size);\n// 对不存在的 attribute，函数返回 0\nint missing = vertexattribsize(0, \"no_such_attr\");\nif (missing == 0) {\n    printf(\"no_such_attr 不存在\\n\");\n}\n",
+          "note_zh": "返回值是 attribute 的分量个数：uv 这类 vector 通常是 3，float 是 1。对不存在的 attribute 返回 0，所以可以用它做存在性检查，再决定后续读取方式。"
+        }
+      ]
+    },
+    {
+      "id": "vertexattribtype",
+      "summary_zh": "返回几何体上某个 vertex attribute 的类型。",
+      "description_zh": [
+        "更多信息参见 attribtype。"
+      ],
+      "arguments_zh": [
+        "在节点上下文（例如 wrangle SOP）中运行时，此参数可以是一个整数，表示要读取的输入编号（从 0 开始）。\n\n也可以是一个字符串，指定要读取的几何体文件（例如 .bgeo）。在 Houdini 内部运行时，可以是 op:/path/to/sop 形式的引用。"
+      ],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "查询 vertex attribute 的类型编号",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 查询 vertex attribute 的类型编号\nint t = vertexattribtype(0, \"uv\");\nprintf(\"uv 的类型编号 = %d\\n\", t);\n// 与 vertexattribsize 配合即可还原出完整的属性结构\nint n = vertexattribsize(0, \"uv\");\nprintf(\"uv 的大小 = %d，类型编号 = %d\\n\", n, t);\n",
+          "note_zh": "vertexattribtype() 返回的是类型编号而非字符串，与 vertexattribsize() 搭配即可还原出属性的完整结构，适合在工具里做通用化的 attribute 检查。"
+        }
+      ]
+    },
+    {
+      "id": "vertexattribtypeinfo",
+      "summary_zh": "返回几何体上某个 attribute 的 type info。",
+      "description_zh": [
+        "更多信息参见 attribtypeinfo。"
+      ],
+      "arguments_zh": [
+        "在节点上下文（例如 wrangle SOP）中运行时，此参数可以是一个整数，表示要读取的输入编号（从 0 开始）。\n\n也可以是一个字符串，指定要读取的几何体文件（例如 .bgeo）。在 Houdini 内部运行时，可以是 op:/path/to/sop 形式的引用。"
+      ],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "读取 attribute 的 type info",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// Houdini 用 type info 决定如何解释一个数值 attribute\nstring info = vertexattribtypeinfo(0, \"uv\");\nprintf(\"uv 的 type info = %s\\n\", info);\n// 同名 attribute 在 point 层级的 type info 可以分开查询\nstring cinfo = vertexattribtypeinfo(0, \"Cd\");\nprintf(\"Cd 的 type info = %s\\n\", cinfo);\n",
+          "note_zh": "type info 是一个字符串，Houdini 用它决定如何解释数值属性（例如当作 normal、color 还是 texture 坐标）。示例分别查询 vertex 层级的 uv 和 Cd，便于对比不同 attribute 的设置。"
+        }
+      ]
+    },
+    {
+      "id": "atof",
+      "summary_zh": "把字符串转换成 float。",
+      "description_zh": [
+        "把字符串转换为浮点值。",
+        "• 此函数会忽略数字前后的空白。\n• 如果字符串中不含数字，返回 0.0。\n• 字符串可以使用指数记法（例如 \"1.25e+5\"）。"
+      ],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "从字符串解析浮点数",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 从字符串中解析浮点数\nfloat a = atof(\"3.75\");           // 3.75\nfloat b = atof(\"  1.25e+5  \");    // 忽略空白，支持指数记法 → 125000\nfloat c = atof(\"abc\");            // 不含数字 → 0.0\nf@parsed = a + b + c;\nprintf(\"a=%g b=%g c=%g\\n\", a, b, c);\n",
+          "note_zh": "三个字符串分别演示普通小数、带空白与指数记法的数字，以及完全不含数字的情况。解析失败不会报错，只会静默返回 0.0，所以对用户输入最好另外做校验。"
+        }
+      ]
+    },
+    {
+      "id": "atoi",
+      "summary_zh": "把字符串转换成整数。",
+      "description_zh": [
+        "把字符串参数转换为整数值。如果提供了 2 到 36（含）之间的 base，则按 base 进制转换字符串。",
+        "• 此函数会忽略数字前后的空白。\n• 如果字符串中不含数字，或指定的 base 无效，返回 0。\n• 字符串可以使用指数记法（例如 \"1.25e+5\"）。"
+      ],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "按十进制和十六进制解析整数",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 十进制与十六进制字符串解析\nint a = atoi(\"-42\");        // -42\nint b = atoi(\"  7 \");       // 忽略前后空白 → 7\nint c = atoi(\"ff\", 16);     // 按 16 进制解析 → 255\nint d = atoi(\"xyz\");        // 不含数字 → 0\ni@sum = a + b + c + d;\nprintf(\"a=%d b=%d c=%d d=%d\\n\", a, b, c, d);\n",
+          "note_zh": "不带 base 时按十进制解析，带 base 时按指定进制解析，因此 \"ff\" 配 base 16 得到 255。解析失败或 base 越界（不在 2–36 之间）时返回 0。"
+        }
+      ]
+    }
+  ]
+}

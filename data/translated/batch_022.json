@@ -1,0 +1,331 @@
+{
+  "batch_id": "batch_022",
+  "functions": [
+    {
+      "id": "chu",
+      "summary_zh": "求值一个 channel 或参数，并返回其 vector2 值。",
+      "description_zh": [
+        "求值一个 channel 或参数，并返回其值。",
+        "如果该参数是 vector 参数，可以使用基础参数名一次性返回所有分量组成的 vector。",
+        "时间以秒为单位，而不是帧。"
+      ],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "读取 vector2 参数并按时间求值",
+          "note_zh": "chu 返回 vector2，适合读取 UV 偏移一类的二维参数；示例假设节点上已有一个名为 uvoffset 的 vector2 参数，第二个重载可以指定以秒为单位的时间。",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 读取当前节点上的 vector2 参数，分别按当前时间与指定时间求值\nvector2 off = chu(\"uvoffset\");          // 不传时间：使用当前时间\nvector2 off2 = chu(\"uvoffset\", 0.5);    // 第二个参数以秒为单位\nv@uv_offset = set(off.x, off.y, 0.0);   // 转成 vector 写出，便于查看\nf@uv_offset2_y = off2.y;                // 单独取指定时间下的 y 分量"
+        }
+      ]
+    },
+    {
+      "id": "chv",
+      "summary_zh": "求值一个 channel 或参数，并返回其 vector 值。",
+      "description_zh": [
+        "求值一个 channel 或参数，并返回其值。",
+        "如果该参数是 vector 参数，可以使用基础参数名一次性返回所有分量组成的 vector。",
+        "时间以秒为单位，而不是帧。"
+      ],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "从参数读取 vector 并支持指定时间",
+          "note_zh": "chv 直接返回 vector，可以把参数值当作颜色或位置使用；示例假设当前节点上有 color 参数，也支持传入 op 路径和以秒为单位的时间。",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 从参数取一个 vector，并按时间读取另一个节点的参数\nvector clr = chv(\"color\");                              // 当前时间\nvector clr_late = chv(\"../attribwrangle1/color\", 0.5);  // 指定时间（秒）\nv@Cd = clr;\nf@clr_late_len = length(clr_late);                      // 用长度确认取到了值"
+        }
+      ]
+    },
+    {
+      "id": "cregioncapturetransform",
+      "summary_zh": "返回与 Capture Region SOP 关联的捕捉变换。",
+      "description_zh": [
+        "返回与 Capture Region SOP 关联的捕捉（capture）变换。该变换由 SOP 的参数直接构建，无需 cook 该 SOP。可以指定求值该变换的时间（以秒为单位，而不是帧）。",
+        "注意\n\n可以使用 op: 语法，通过标准的变换函数来模拟这一行为。"
+      ],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "用 Capture Region 的捕捉变换移动点",
+          "note_zh": "cregioncapturetransform 直接根据参数算出捕捉变换，不 cook 目标 SOP，因此可以在 wrangle 里安全地对点做空间转换。",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 读取 Capture Region SOP 的捕捉变换，把点转换到捕捉空间\nmatrix cap = cregioncapturetransform(\"../captureregion1\");\nmatrix cap_t = cregioncapturetransform(\"../captureregion1\", @Time);\nvector p_cap = @P * cap;\nvector p_cap_t = @P * cap_t;\nv@P_capture = p_cap;\nf@P_capture_len = length(p_cap_t);   // 同时用到按时间求值的结果"
+        }
+      ]
+    },
+    {
+      "id": "cregiondeformtransform",
+      "summary_zh": "返回与 Capture Region SOP 关联的变形变换。",
+      "description_zh": [
+        "返回与 Capture Region SOP 关联的变形（deform）变换。该变换由 SOP 的参数直接构建，无需 cook 该 SOP。可以指定求值该变换的时间（以秒为单位，而不是帧）。",
+        "注意\n\n可以使用 op: 语法，通过标准的变换函数来模拟这一行为。"
+      ],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "用 Capture Region 的变形变换校正 rest 位置",
+          "note_zh": "cregiondeformtransform 常用来把 rest 空间的位置映射到变形后的空间；示例同时演示按当前时间与指定时间求值。",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 读取变形变换，把 rest 位置映射到变形后的空间\nmatrix def = cregiondeformtransform(\"../captureregion1\");\nmatrix def_t = cregiondeformtransform(\"../captureregion1\", 1.0);\nvector rest_p = @P;\nvector p_def = rest_p * def;\nvector p_def_t = rest_p * def_t;\nv@P_deform = p_def;\nf@P_deform_len = length(p_def_t);"
+        }
+      ]
+    },
+    {
+      "id": "cregionoverridetransform",
+      "summary_zh": "根据全局 capture override 标志返回 Capture Region SOP 的捕捉或变形变换。",
+      "description_zh": [
+        "根据全局 capture override 标志，返回与 Capture Region SOP 关联的捕捉变换或变形变换。该变换由 SOP 的参数直接构建，无需 cook 该 SOP。可以指定求值该变换的时间（以秒为单位，而不是帧）。",
+        "注意\n\n可以使用 op: 语法，通过标准的变换函数来模拟这一行为。"
+      ],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "按 override 标志取捕捉或变形变换",
+          "note_zh": "cregionoverridetransform 会根据全局 capture override 设置自动在捕捉与变形变换之间切换，适合写与流程设置无关的通用代码。",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 按全局 capture override 标志读取变换，不需要自己判断用捕捉还是变形\nmatrix ovr = cregionoverridetransform(\"../captureregion1\");\nmatrix ovr_t = cregionoverridetransform(\"../captureregion1\", @Time);\nvector p_ovr = @P * ovr;\nv@P_override = p_ovr;\nf@P_override_len = length(@P * ovr_t);"
+        }
+      ]
+    },
+    {
+      "id": "isconnected",
+      "summary_zh": "如果指定输入已连接则返回 1，否则返回 0。",
+      "description_zh": [],
+      "arguments_zh": [
+        "要读取的输入编号，从 0 开始。例如第一个输入是 0，第二个输入是 1，依此类推。"
+      ],
+      "returns_zh": "如果输入 input_number 已连接则返回 1，若该输入未连接则返回 0。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "输入缺失时回退到默认值",
+          "note_zh": "isconnected 用来在读取输入前判断连线是否存在，避免第二输入为空时出错。",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 第二个输入可能为空，先判断连接状态再决定取哪份几何体\nint has_input1 = isconnected(1);\nvector src = {0, 0, 0};\nif (has_input1 && npoints(1) > 0) {\n    src = point(1, \"P\", 0);     // 有输入才读取点位置\n}\nv@src_P = src;\ni@input1_connected = has_input1;"
+        }
+      ]
+    },
+    {
+      "id": "opfullpath",
+      "summary_zh": "返回给定相对路径对应的完整路径。",
+      "description_zh": [
+        "该函数把相对于当前求值对象的相对路径转换为绝对路径。",
+        "该函数目前仅在 Houdini 中才有意义。"
+      ],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "把相对路径解析成完整路径",
+          "note_zh": "opfullpath 适合在日志或调试属性里记录真正的节点路径，避免相对路径在不同网络下产生歧义。",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 把相对路径解析成完整路径，方便在属性或日志里追踪来源\nstring full = opfullpath(\"../transform1\");\nstring self = opfullpath(\".\");\ns@src_path = full;\ns@self_path = self;\nprintf(\"解析结果: %s\\n\", full);"
+        }
+      ]
+    },
+    {
+      "id": "opid",
+      "summary_zh": "解析 operator 路径字符串并返回其 op_id。",
+      "description_zh": [
+        "失败时返回 -1。以 operator id 作为输入的那种形式，如果该 id 是有效的 operator id 则返回 1，否则返回 0，可以用它来检验一个 operator id 是否有效。"
+      ],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "取 op id 并验证其有效性",
+          "note_zh": "先用路径形式拿到 op id，再用 id 形式返回的 0/1 判断这个 id 是否仍然有效，是 op id 常见的自检写法。",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 用路径拿到 op id，再用 id 形式验证其有效性\nint oid = opid(\"../transform1\");\nint valid = opid(oid);          // 有效返回 1，无效返回 0\ni@transform_op_id = oid;\ni@transform_op_valid = valid;\nif (oid == -1) {\n    warning(\"找不到 ../transform1\");\n}"
+        }
+      ]
+    },
+    {
+      "id": "opparentbonetransform",
+      "summary_zh": "返回与某个 OP 关联的父骨骼变换。",
+      "description_zh": [
+        "返回与某个 OP 关联的父骨骼（parent bone）变换。如果指定的 OP 没有关联变换（例如 COP），则返回单位矩阵。可以指定求值该变换的时间（以秒为单位，而不是帧）。若存在父骨骼，则返回其根部的变换，否则返回父级变换。",
+        "注意\n\n可以使用 op: 语法，通过标准的变换函数来模拟这一行为。"
+      ],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "把点转换到父骨骼空间",
+          "note_zh": "opparentbonetransform 取的是骨骼层级中父骨骼根部的变换，示例用它把点搬到父骨骼空间以观察层级偏移。",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 把点转换到父骨骼空间，观察骨骼层级带来的偏移\nmatrix bone = opparentbonetransform(\"../bone1\");\nmatrix bone_t = opparentbonetransform(\"../bone1\", @Time);\nvector p_bone = @P * bone;\nvector p_bone_t = @P * bone_t;\nv@P_parent_bone = p_bone;\nf@P_parent_bone_len = length(p_bone_t);"
+        }
+      ]
+    },
+    {
+      "id": "opparenttransform",
+      "summary_zh": "返回与某个 OP 关联的父级变换。",
+      "description_zh": [
+        "返回与某个 OP 关联的父级变换。如果指定的 OP 没有关联变换（例如 COP），则返回单位矩阵。可以指定求值该变换的时间（以秒为单位，而不是帧）。",
+        "注意\n\n可以使用 op: 语法，通过标准的变换函数来模拟这一行为。"
+      ],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "用父级变换对齐空间",
+          "note_zh": "opparenttransform 不含对象自身参数，只取父级链上的变换，常用来把点放到父对象空间中。",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 只取父级变换，把点放到父对象空间中\nmatrix parent = opparenttransform(\"../transform1\");\nmatrix parent_t = opparenttransform(\"../transform1\", 1.0);\nvector p_parent = @P * parent;\nv@P_in_parent = p_parent;\nf@P_in_parent_len = length(@P * parent_t);"
+        }
+      ]
+    },
+    {
+      "id": "opparmtransform",
+      "summary_zh": "返回与某个 OP 关联的 parm 变换。",
+      "description_zh": [
+        "返回与某个 OP 关联的 parm 变换。如果指定的 OP 没有关联变换（例如 COP），则返回单位矩阵。可以指定求值该变换的时间（以秒为单位，而不是帧）。",
+        "注意\n\n可以使用 op: 语法，通过标准的变换函数来模拟这一行为。"
+      ],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "读取 parm 变换并作用于点",
+          "note_zh": "opparmtransform 只反映节点自身的变换参数，不包含父级，因此常用于把局部位置转成参数空间位置。",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 读取节点自身的 parm 变换（不含父级），作用于点位置\nmatrix parm = opparmtransform(\"../transform1\");\nmatrix parm_t = opparmtransform(\"../transform1\", @Time);\nvector p_local = @P * parm;\nv@P_parm_space = p_local;\nf@P_parm_len = length(@P * parm_t);"
+        }
+      ]
+    },
+    {
+      "id": "oppreconstrainttransform",
+      "summary_zh": "返回与某个 OP 关联的约束前变换。",
+      "description_zh": [
+        "返回与某个 OP 关联的约束前（preconstraint）变换。如果指定的 OP 没有关联变换（例如 COP），则返回单位矩阵。可以指定求值该变换的时间（以秒为单位，而不是帧）。",
+        "注意\n\n可以使用 op: 语法，通过标准的变换函数来模拟这一行为。"
+      ],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "对比约束前后的位置",
+          "note_zh": "oppreconstrainttransform 给出约束解算之前的位置，配合 optransform 就能看出约束带来的偏移量。",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 约束前变换：用于对比约束解算前后的位置差异\nmatrix pre = oppreconstrainttransform(\"../transform1\");\nmatrix pre_t = oppreconstrainttransform(\"../transform1\", @Time);\nvector p_pre = @P * pre;\nv@P_preconstraint = p_pre;\nv@P_preconstraint_t = @P * pre_t;"
+        }
+      ]
+    },
+    {
+      "id": "oppreparmtransform",
+      "summary_zh": "返回与某个 OP 关联的 pre 与 parm 变换。",
+      "description_zh": [
+        "返回与某个 OP 关联的 pre 与 parm 变换（两者的合并结果）。如果指定的 OP 没有关联变换（例如 COP），则返回单位矩阵。可以指定求值该变换的时间（以秒为单位，而不是帧）。",
+        "注意\n\n可以使用 op: 语法，通过标准的变换函数来模拟这一行为。"
+      ],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "用 pre 与 parm 合并变换摆点",
+          "note_zh": "oppreparmtransform 相当于在 parm 变换之外再叠加 pre 变换，示例把两者结果分别写出以便对比。",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// pre 与 parm 的合并变换，把点放到合并后的空间\nmatrix pre_parm = oppreparmtransform(\"../transform1\");\nmatrix pre_parm_t = oppreparmtransform(\"../transform1\", 0.5);\nvector p_pp = @P * pre_parm;\nv@P_pre_parm = p_pp;\nf@P_pre_parm_len = length(@P * pre_parm_t);"
+        }
+      ]
+    },
+    {
+      "id": "opprerawparmtransform",
+      "summary_zh": "返回与某个 OP 关联的 pre 与 raw parm 变换。",
+      "description_zh": [
+        "返回与某个 OP 关联的 pre 与 raw parm 变换（两者的合并结果）。如果指定的 OP 没有关联变换（例如 COP），则返回单位矩阵。可以指定求值该变换的时间（以秒为单位，而不是帧）。",
+        "raw 参数变换由变换参数直接构建，不包含 CHOP IK 解算器的影响。",
+        "注意\n\n可以使用 op: 语法，通过标准的变换函数来模拟这一行为。"
+      ],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "用 pre 与 raw parm 变换求点位置",
+          "note_zh": "raw 版本不含 CHOP IK 解算结果，适合在解算之外单独读取参数本身表达的变换。",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// pre 与 raw parm 的合并变换：不含 CHOP IK 解算结果\nmatrix raw = opprerawparmtransform(\"../transform1\");\nmatrix raw_t = opprerawparmtransform(\"../transform1\", @Time);\nvector p_raw = @P * raw;\nv@P_pre_raw_parm = p_raw;\nf@P_pre_raw_len = length(@P * raw_t);"
+        }
+      ]
+    },
+    {
+      "id": "oppretransform",
+      "summary_zh": "返回与某个 OP 关联的 pretransform。",
+      "description_zh": [
+        "返回与某个 OP 关联的 pretransform。如果指定的 OP 没有关联变换（例如 COP），则返回单位矩阵。可以指定求值该变换的时间（以秒为单位，而不是帧）。",
+        "注意\n\n可以使用 op: 语法，通过标准的变换函数来模拟这一行为。"
+      ],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "把点送入 pretransform 空间",
+          "note_zh": "oppretransform 只包含 pre 变换部分，示例在 Detail Wrangle 中读取它并把 @P 映射到该空间。",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 读取 pretransform，把点映射到 pre 变换空间\nmatrix pre = oppretransform(\"../transform1\");\nmatrix pre_t = oppretransform(\"../transform1\", @Time);\nvector p_pre = @P * pre;\nv@P_pretransform = p_pre;\nf@P_pretransform_len = length(@P * pre_t);"
+        }
+      ]
+    },
+    {
+      "id": "oprawparmtransform",
+      "summary_zh": "返回与某个 OP 关联的 raw parm 变换。",
+      "description_zh": [
+        "返回与某个 OP 关联的 raw parm 变换。如果指定的 OP 没有关联变换（例如 COP），则返回单位矩阵。可以指定求值该变换的时间（以秒为单位，而不是帧）。",
+        "raw 参数变换由变换参数直接构建，不包含 CHOP IK 解算器的影响。",
+        "注意\n\n可以使用 op: 语法，通过标准的变换函数来模拟这一行为。"
+      ],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "读取 raw parm 变换做局部对齐",
+          "note_zh": "raw parm 变换只由变换参数构建，示例同时演示按当前时间和指定时间取矩阵。",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 读取 raw parm 变换，把点转到参数表达的空间\nmatrix raw = oprawparmtransform(\"../transform1\");\nmatrix raw_t = oprawparmtransform(\"../transform1\", 1.0);\nvector p_raw = @P * raw;\nv@P_raw_parm = p_raw;\nf@P_raw_parm_len = length(@P * raw_t);"
+        }
+      ]
+    },
+    {
+      "id": "optransform",
+      "summary_zh": "返回与某个 OP 关联的变换。",
+      "description_zh": [
+        "返回与某个 OP 关联的变换。如果指定的 OP 没有关联变换（例如 COP），则返回单位矩阵。可以指定求值该变换的时间（以秒为单位，而不是帧）。",
+        "注意：可以使用 op: 语法，通过标准的变换函数来模拟这一行为。"
+      ],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "把点变换到另一个对象空间",
+          "note_zh": "optransform 返回对象完整的世界变换，是最常用的跨对象空间转换方式。",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 把点变换到 ../transform1 所在的对象空间\nmatrix m = optransform(\"../transform1\");\nmatrix m_t = optransform(\"../transform1\", @Time);\nvector p_world = @P * m;\nv@P_in_xform1 = p_world;\nf@P_in_xform1_len = length(@P * m_t);"
+        }
+      ]
+    },
+    {
+      "id": "anoise",
+      "summary_zh": "生成“alligator”噪声。",
+      "description_zh": [
+        "这些函数生成“alligator”噪声，这是一种与 Worley 噪声（wnoise）相似的 cellular 噪声。目前无法用 Worley 函数模拟 alligator 噪声，但可以得到非常相似的“外观”。",
+        "噪声的取值范围大致为 (0, 1)。该函数只支持 3D 噪声。"
+      ],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "用 alligator 噪声驱动颜色和位移",
+          "note_zh": "anoise 支持标量、向量和分形重载；示例用三种重载分别取噪声值，混合后写入颜色并轻微位移点。",
+          "code": "// Point Wrangle（Run Over: Points）\n// 用 alligator 噪声扰动颜色与位置\nfloat n = anoise(@P * 2.0);                   // 标量噪声，取值范围约 0-1\nfloat nf = anoise(@P * 2.0, 3, 0.5, 0.7);     // 分形：湍流层数 / 粗糙度 / 衰减\nvector nv = anoise(@P * 2.0 + {0.5, 0, 0});   // 向量噪声，三个分量各自独立\nv@Cd = set(n, nf, nv.x);                       // 写入颜色便于观察\n@P += @N * (n - 0.5) * 0.1;                    // 沿法线做轻微位移"
+        }
+      ]
+    }
+  ]
+}

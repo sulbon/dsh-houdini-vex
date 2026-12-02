@@ -1,0 +1,283 @@
+{
+  "batch_id": "batch_002",
+  "functions": [
+    {
+      "id": "sort",
+      "summary_zh": "返回按升序排列的数组。",
+      "description_zh": [
+        "返回给定数组按升序排列后的版本。",
+        "• argsort 和 sort 使用稳定排序。\n• 使用 reverse 可以反转排序结果的顺序。"
+      ],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [
+        ""
+      ],
+      "generated_examples": []
+    },
+    {
+      "id": "upush",
+      "summary_zh": "向数组中添加一个统一值（uniform item）。",
+      "description_zh": [],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "用 upush 向数组追加元素",
+          "code": "// Context: Attribute Wrangle（Run Over: Detail）\n// upush 与 push 类似，向数组末尾追加一个元素\nint values[] = {};\n\n// 依次追加两个整数\nupush(values, 10);\nupush(values, 20);\n\n// 写入 detail attribute，便于在 Geometry Spreadsheet 中查看\ni[]@result = values;   // {10, 20}",
+          "note_zh": "upush 的用法与 push 相同，都是把值追加到数组末尾。示例在 detail wrangle 中构建数组，并把结果写成 detail attribute 以便查看。"
+        }
+      ]
+    },
+    {
+      "id": "addattrib",
+      "summary_zh": "向 geometry 添加一个 attribute。",
+      "description_zh": [
+        "如果事先知道要添加的 attribute 类别，使用 adddetailattrib、addprimattrib、addpointattrib 或 addvertexattrib 可能更快。",
+        "• 如果同名 attribute 已经存在，函数会尝试将其转换为新的类型。"
+      ],
+      "arguments_zh": [
+        "指向要写入的 geometry 的 handle。目前唯一有效的值是 0 或 geoself，表示节点中的当前 geometry。（该参数将来可能用于写入其他 geometry。）",
+        "取值为 \"detail\"（或 \"global\"）、\"point\"、\"prim\"（或 \"primitive\"）或 \"vertex\" 之一。\n\n也可以使用 \"primgroup\"、\"pointgroup\"、\"edgegroup\" 或 \"vertexgroup\" 来作用于 group。",
+        "要创建的 attribute 的名称。",
+        "attribute 的默认值，同时决定要创建的 attribute 类型。string 和数组 attribute 不能有默认值，因此这些情况下只使用类型。"
+      ],
+      "returns_zh": "成功时返回 geohandle，失败时返回 -1。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "在运行时按类别添加 attribute",
+          "code": "// Context: Attribute Wrangle（Run Over: Detail）\n// 用运行时才确定的类别添加一个 point attribute\nstring cls = \"point\";\nint ok = addattrib(0, cls, \"myweight\", 0.5);\n\n// addattrib 返回 geohandle，失败时为 -1\nif (ok >= 0) {\n    // 再用 setpointattrib 写入具体数值\n    setpointattrib(0, \"myweight\", 0, 1.0, \"set\");\n}",
+          "note_zh": "addattrib 的类别参数可以是运行时才确定的字符串，这是它相对 addpointattrib 等专用函数的主要优势。默认值 0.5 同时决定了新建 attribute 为 float 类型。"
+        }
+      ]
+    },
+    {
+      "id": "adddetailattrib",
+      "summary_zh": "向 geometry 添加一个 detail attribute。",
+      "description_zh": [
+        "如果在运行时才能确定 attribute 的类别，请使用 addattrib。",
+        "geohandle\n\n指向要写入的 geometry 的 handle。目前唯一有效的值是 0 或 geoself，表示节点中的当前 geometry。（该参数将来可能用于写入其他 geometry。）\n\nname\n\n要创建的 attribute 的名称。\n\ndefvalue\n\nattribute 的默认值，同时决定要创建的 attribute 类型。string 和数组 attribute 不能有默认值，因此这些情况下只使用类型。\n\n返回值\n\n成功时返回 geohandle，失败时返回 -1。\n\n• 如果同名 attribute 已经存在，函数会尝试将其转换为新的类型。"
+      ],
+      "arguments_zh": [
+        "指向要写入的 geometry 的 handle。目前唯一有效的值是 0 或 geoself，表示节点中的当前 geometry。（该参数将来可能用于写入其他 geometry。）",
+        "要创建的 attribute 的名称。",
+        "attribute 的默认值，同时决定要创建的 attribute 类型。string 和数组 attribute 不能有默认值，因此这些情况下只使用类型。"
+      ],
+      "returns_zh": "成功时返回 geohandle，失败时返回 -1。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "添加并写入 detail attribute",
+          "code": "// Context: Attribute Wrangle（Run Over: Detail）\n// 创建一个默认值为 0 的 detail attribute\nint ok = adddetailattrib(0, \"myflag\", 0);\n\n// 成功时返回 geohandle（即 0），失败返回 -1\nif (ok >= 0) {\n    setdetailattrib(0, \"myflag\", 1, \"set\");\n}",
+          "note_zh": "adddetailattrib 只创建 attribute 并设置默认值，写入具体数值要另外调用 setdetailattrib。返回值可以直接用于判断是否创建成功。"
+        }
+      ]
+    },
+    {
+      "id": "addpointattrib",
+      "summary_zh": "向 geometry 添加一个 point attribute。",
+      "description_zh": [
+        "如果在运行时才能确定 attribute 的类别，请使用 addattrib。",
+        "geohandle\n\n指向要写入的 geometry 的 handle。目前唯一有效的值是 0 或 geoself，表示节点中的当前 geometry。（该参数将来可能用于写入其他 geometry。）\n\nname\n\n要创建的 attribute 的名称。\n\ndefvalue\n\nattribute 的默认值，同时决定要创建的 attribute 类型。string 和数组 attribute 不能有默认值，因此这些情况下只使用类型。\n\n返回值\n\n成功时返回 geohandle，失败时返回 -1。\n\n• 如果同名 attribute 已经存在，函数会尝试将其转换为新的类型。"
+      ],
+      "arguments_zh": [
+        "指向要写入的 geometry 的 handle。目前唯一有效的值是 0 或 geoself，表示节点中的当前 geometry。（该参数将来可能用于写入其他 geometry。）",
+        "要创建的 attribute 的名称。",
+        "attribute 的默认值，同时决定要创建的 attribute 类型。string 和数组 attribute 不能有默认值，因此这些情况下只使用类型。"
+      ],
+      "returns_zh": "成功时返回 geohandle，失败时返回 -1。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "添加 point attribute 并赋值",
+          "code": "// Context: Attribute Wrangle（Run Over: Point）\n// 为当前 geometry 添加默认值为 0.0 的 point attribute\nint ok = addpointattrib(0, \"mass\", 0.0);\n\n// 成功时返回 geohandle，失败返回 -1\nif (ok >= 0) {\n    f@mass = 1.0;   // 用 @ 语法写入当前 point 的值\n}",
+          "note_zh": "addpointattrib 按默认值 0.0 推断出 float 类型。attribute 就绪后可以直接用 f@mass 这种 @ 语法赋值。"
+        }
+      ]
+    },
+    {
+      "id": "addprimattrib",
+      "summary_zh": "向 geometry 添加一个 primitive attribute。",
+      "description_zh": [
+        "如果在运行时才能确定 attribute 的类别，请使用 addattrib。",
+        "geohandle\n\n指向要写入的 geometry 的 handle。目前唯一有效的值是 0 或 geoself，表示节点中的当前 geometry。（该参数将来可能用于写入其他 geometry。）\n\nname\n\n要创建的 attribute 的名称。\n\ndefvalue\n\nattribute 的默认值，同时决定要创建的 attribute 类型。string 和数组 attribute 不能有默认值，因此这些情况下只使用类型。\n\n返回值\n\n成功时返回 geohandle，失败时返回 -1。\n\n• 如果同名 attribute 已经存在，函数会尝试将其转换为新的类型。"
+      ],
+      "arguments_zh": [
+        "指向要写入的 geometry 的 handle。目前唯一有效的值是 0 或 geoself，表示节点中的当前 geometry。（该参数将来可能用于写入其他 geometry。）",
+        "要创建的 attribute 的名称。",
+        "attribute 的默认值，同时决定要创建的 attribute 类型。string 和数组 attribute 不能有默认值，因此这些情况下只使用类型。"
+      ],
+      "returns_zh": "成功时返回 geohandle，失败时返回 -1。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "添加 prim attribute 并按 prim 编号写入",
+          "code": "// Context: Attribute Wrangle（Run Over: Primitive）\n// 添加默认值为 0 的 prim attribute\nint ok = addprimattrib(0, \"matid\", 0);\n\n// 写入当前 primitive 的值\nif (ok >= 0) {\n    setprimattrib(0, \"matid\", @primnum, 3, \"set\");\n}",
+          "note_zh": "addprimattrib 创建 attribute 后，用 setprimattrib 按 primitive 编号写入数值，@primnum 即当前 prim 的编号。"
+        }
+      ]
+    },
+    {
+      "id": "addvertexattrib",
+      "summary_zh": "向 geometry 添加一个 vertex attribute。",
+      "description_zh": [
+        "如果在运行时才能确定 attribute 的类别，请使用 addattrib。",
+        "geohandle\n\n指向要写入的 geometry 的 handle。目前唯一有效的值是 0 或 geoself，表示节点中的当前 geometry。（该参数将来可能用于写入其他 geometry。）\n\nname\n\n要创建的 attribute 的名称。\n\ndefvalue\n\nattribute 的默认值，同时决定要创建的 attribute 类型。string 和数组 attribute 不能有默认值，因此这些情况下只使用类型。\n\n返回值\n\n成功时返回 geohandle，失败时返回 -1。\n\n• 如果同名 attribute 已经存在，函数会尝试将其转换为新的类型。"
+      ],
+      "arguments_zh": [
+        "指向要写入的 geometry 的 handle。目前唯一有效的值是 0 或 geoself，表示节点中的当前 geometry。（该参数将来可能用于写入其他 geometry。）",
+        "要创建的 attribute 的名称。",
+        "attribute 的默认值，同时决定要创建的 attribute 类型。string 和数组 attribute 不能有默认值，因此这些情况下只使用类型。"
+      ],
+      "returns_zh": "成功时返回 geohandle，失败时返回 -1。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "添加 vertex attribute 并按 vertex 编号写入",
+          "code": "// Context: Attribute Wrangle（Run Over: Vertex）\n// 添加默认值为 0.0 的 vertex attribute\nint ok = addvertexattrib(0, \"vweight\", 0.0);\n\n// 写入当前 vertex 的值\nif (ok >= 0) {\n    setvertexattrib(0, \"vweight\", @vtxnum, 1.0, \"set\");\n}",
+          "note_zh": "在 vertex wrangle 中 @vtxnum 就是当前 vertex 编号，可直接传给 setvertexattrib。default 值 0.0 使新建 attribute 为 float 类型。"
+        }
+      ]
+    },
+    {
+      "id": "addvisualizer",
+      "summary_zh": "向 geometry 的 visualizer detail attribute 追加内容。",
+      "description_zh": [
+        "如果 visualizer detail string array attribute 不存在，该函数会先创建它，然后把给定的 visualizer 字符串追加进去。如果该 visualizer 字符串已经在数组中，函数不会重复添加。",
+        "• Houdini 通过 op: 引用查找 visualizer，因此被引用节点上 visualizer 的修改会反映到该 geometry 的可视化中。"
+      ],
+      "arguments_zh": [
+        "指向要写入的 geometry 的 handle。目前唯一有效的值是 0 或 geoself，表示节点中的当前 geometry。（该参数将来可能用于写入其他 geometry。）",
+        "形如 \"op:/path/to/node\" 的字符串。该 geometry 将使用那个节点的 visualizer。"
+      ],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "复用其他节点的 visualizer",
+          "code": "// Context: Attribute Wrangle（Run Over: Detail）\n// 让当前 geometry 使用另一个节点的 visualizer\nstring op_url = \"op:/obj/geo1/attribwrangle1\";\n\n// 同一字符串重复调用不会重复添加\nint ok = addvisualizer(0, op_url);\n\n// 成功时返回 geohandle，失败时返回 -1\nif (ok < 0) {\n    printf(\"addvisualizer failed\\n\");\n}",
+          "note_zh": "op_url 必须写成 op:/ 形式的节点路径，Houdini 会去该节点上读取 visualizer 设置。重复调用是安全的，相同字符串只会保存一份。"
+        }
+      ]
+    },
+    {
+      "id": "attrib",
+      "summary_zh": "从 geometry 读取某个 attribute 的值。",
+      "description_zh": [],
+      "arguments_zh": [
+        "在节点上下文（例如 wrangle SOP）中运行时，该参数可以是一个整数，表示要读取的输入编号（从 0 开始）。\n\n该参数也可以是一个指定 geometry 文件（例如 .bgeo）的字符串。在 Houdini 内部运行时，还可以是 op:/path/to/sop 引用。",
+        "取值为 \"detail\"（或 \"global\"）、\"point\"、\"prim\"（或 \"primitive\"）或 \"vertex\" 之一。\n\n也可以使用 \"primgroup\"、\"pointgroup\" 或 \"vertexgroup\" 从 group 中读取。",
+        "要读取的 attribute、group 或 intrinsic 的名称。",
+        "要读取的元素编号（例如 point 编号、primitive 编号、vertex 编号）。对 detail attribute 会被忽略。可以使用 vertexindex 把 primitive/point 对转换为 vertex 编号。"
+      ],
+      "returns_zh": "如果 attribute 不存在，返回零值或空值。如果想检查 attribute 是否存在，请使用 getattrib。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "按元素编号读取 attribute",
+          "code": "// Context: Attribute Wrangle（Run Over: Point）\n// 读取 0 号 point 的位置\nvector p = attrib(0, \"point\", \"P\", 0);\n\n// detail attribute 的 elemnum 会被忽略\nint count = attrib(0, \"detail\", \"mycount\", 0);\n\n// 读取不存在的 attribute 会得到空值\nstring missing = attrib(0, \"point\", \"no_such_attrib\", 0);",
+          "note_zh": "attrib 的返回类型由 attribute 类型决定，所以可以按需赋给 vector、int 或 string。读取 detail attribute 时把 elemnum 填 0 即可，它会被忽略。"
+        }
+      ]
+    },
+    {
+      "id": "attribclass",
+      "summary_zh": "返回某个 geometry attribute 所属的类别。",
+      "description_zh": [],
+      "arguments_zh": [
+        "在节点上下文（例如 wrangle SOP）中运行时，该参数可以是一个整数，表示要读取的输入编号（从 0 开始）。\n\n该参数也可以是一个指定 geometry 文件（例如 .bgeo）的字符串。在 Houdini 内部运行时，还可以是 op:/path/to/sop 引用。",
+        "要读取的 attribute 的名称。\n\n如果同名 attribute 存在于多个“层级”，返回该 attribute 存在的最低层级。例如，如果同时存在 prim attribute foo 和 vertex attribute foo，attribclass(0, \"foo\") 会返回 \"vertex\"。"
+      ],
+      "returns_zh": "描述该 attribute 类别的字符串（\"detail\"、\"prim\"、\"point\" 或 \"vertex\"）。如果 attribute 不存在，返回空字符串（\"\"）。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "查询 attribute 的类别",
+          "code": "// Context: Attribute Wrangle（Run Over: Detail）\n// 查询属性的类别；同名时返回最低层级\nstring cls = attribclass(0, \"P\");   // \"point\"\n\n// 不存在的属性返回空字符串\nif (attribclass(0, \"no_such_attrib\") == \"\") {\n    printf(\"attribute not found\\n\");\n}",
+          "note_zh": "P 通常是 point attribute，因此返回 \"point\"；若同时存在 prim 与 vertex 层级的同名 attribute，则返回层级更低的 \"vertex\"。"
+        }
+      ]
+    },
+    {
+      "id": "attribdataid",
+      "summary_zh": "返回某个 geometry attribute 的 data id。",
+      "description_zh": [],
+      "arguments_zh": [
+        "在节点上下文（例如 wrangle SOP）中运行时，该参数可以是一个整数，表示要读取的输入编号（从 0 开始）。\n\n该参数也可以是一个指定 geometry 文件（例如 .bgeo）的字符串。在 Houdini 内部运行时，还可以是 op:/path/to/sop 引用。",
+        "取值为 \"detail\"（或 \"global\"）、\"point\"、\"prim\"（或 \"primitive\"）或 \"vertex\" 之一。\n\n也可以使用 \"primgroup\"、\"pointgroup\" 或 \"vertexgroup\" 从 group 中读取。",
+        "要读取的 attribute（或 intrinsic）的名称。"
+      ],
+      "returns_zh": "一个整数数组，表示该 attribute 的 data id。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "读取 attribute 的 data id",
+          "code": "// Context: Attribute Wrangle（Run Over: Detail）\n// 读取 point attribute \"P\" 的 data id\nint ids[] = attribdataid(0, \"point\", \"P\");\n\nprintf(\"data id count: %d\\n\", len(ids));\n\n// intrinsic 也可以查询\nint ids2[] = attribdataid(0, \"detail\", \"bounds\");",
+          "note_zh": "data id 会随底层数据重新分配而变化，可用于判断 attribute 数据是否被重建。返回的是整数数组，所以要用 int[] 接收。"
+        }
+      ]
+    },
+    {
+      "id": "attribsize",
+      "summary_zh": "返回某个 geometry attribute 的类型大小。",
+      "description_zh": [
+        "如果事先知道 attribute 类别，使用 detailattribsize、primattribsize、pointattribsize 或 vertexattribsize 可能更快。",
+        "• 该函数作用于 attribute 的类型，不会返回某个 attribute 值的大小。不能用它获取 string 或数组值的长度。"
+      ],
+      "arguments_zh": [
+        "在节点上下文（例如 wrangle SOP）中运行时，该参数可以是一个整数，表示要读取的输入编号（从 0 开始）。\n\n该参数也可以是一个指定 geometry 文件（例如 .bgeo）的字符串。在 Houdini 内部运行时，还可以是 op:/path/to/sop 引用。",
+        "取值为 \"detail\"（或 \"global\"）、\"point\"、\"prim\"（或 \"primitive\"）或 \"vertex\" 之一。\n\n也可以使用 \"primgroup\"、\"pointgroup\" 或 \"vertexgroup\" 从 group 中读取。"
+      ],
+      "returns_zh": "attribute 类型的大小。\n\n• 对于 vector 类型，返回分量个数。\n• 对于 integer、float 或 string，返回 1。\n• 对于数组 attribute，返回数组中 tuple 的大小。tuple 大小由 Attribute Create 节点的 Size 参数控制。\n\n如果 attribute 不存在，返回 0。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "查询 attribute 的类型大小",
+          "code": "// Context: Attribute Wrangle（Run Over: Detail）\n// P 是 vector，类型大小为 3\nint ps = attribsize(0, \"point\", \"P\");\n\n// int 属性的类型大小为 1\nint fs = attribsize(0, \"point\", \"id\");\n\nprintf(\"P size: %d, id size: %d\\n\", ps, fs);",
+          "note_zh": "attribsize 返回的是类型的分量数，而不是某个值占用的内存或字符串长度。vector 返回 3，int/float/string 返回 1。"
+        }
+      ]
+    },
+    {
+      "id": "attribtype",
+      "summary_zh": "返回某个 geometry attribute 的类型。",
+      "description_zh": [
+        "如果事先知道 attribute 类别，使用 detailattribtype、primattribtype、pointattribtype 或 vertexattribtype 可能更快。"
+      ],
+      "arguments_zh": [
+        "在节点上下文（例如 wrangle SOP）中运行时，该参数可以是一个整数，表示要读取的输入编号（从 0 开始）。\n\n该参数也可以是一个指定 geometry 文件（例如 .bgeo）的字符串。在 Houdini 内部运行时，还可以是 op:/path/to/sop 引用。",
+        "取值为 \"detail\"（或 \"global\"）、\"point\"、\"prim\"（或 \"primitive\"）或 \"vertex\" 之一。\n\n也可以使用 \"primgroup\"、\"pointgroup\" 或 \"vertexgroup\" 从 group 中读取。"
+      ],
+      "returns_zh": "表示 attribute 类型的数字码：\n\n-1 找不到 attribute，或类型未知。 0 Integer 1 Float 或 vector 2 String 3 整数数组（或整数 tuple） 4 浮点数组（或浮点 tuple） 5 字符串数组 6 Dictionary 7 Dictionary 数组",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "判断 attribute 的类型码",
+          "code": "// Context: Attribute Wrangle（Run Over: Detail）\n// 类型码 1 表示 float 或 vector\nint t = attribtype(0, \"point\", \"P\");\n\nif (t == 1) {\n    printf(\"P is a float or vector attribute\\n\");\n}\n\n// 不存在的 attribute 返回 -1\nint u = attribtype(0, \"point\", \"no_such_attrib\");",
+          "note_zh": "返回的只是类型码，float 与 vector 都返回 1，需要进一步用 attribsize 区分分量数。attribute 不存在时返回 -1。"
+        }
+      ]
+    },
+    {
+      "id": "attribtypeinfo",
+      "summary_zh": "返回某个 geometry attribute 的变换元数据（transformation metadata）。",
+      "description_zh": [],
+      "arguments_zh": [
+        "在节点上下文（例如 wrangle SOP）中运行时，该参数可以是一个整数，表示要读取的输入编号（从 0 开始）。\n\n该参数也可以是一个指定 geometry 文件（例如 .bgeo）的字符串。在 Houdini 内部运行时，还可以是 op:/path/to/sop 引用。",
+        "取值为 \"detail\"（或 \"global\"）、\"point\"、\"prim\"（或 \"primitive\"）或 \"vertex\" 之一。\n\n也可以使用 \"primgroup\"、\"pointgroup\" 或 \"vertexgroup\" 从 group 中读取。",
+        "要读取的 attribute（或 intrinsic）的名称。"
+      ],
+      "returns_zh": "表示给定 geometry attribute 元数据的字符串；如果 attribute 不存在，返回空字符串（\"\"）。\n\n\"none\" 不做变换。 \"point\" 应用缩放、旋转和变换。 \"hpoint\" 对该 vector4 应用缩放、旋转和变换。 \"vector\" 应用缩放和旋转，但不应用变换。 \"normal\" 应用旋转，并用逆转置（inverse-transpose）应用缩放。 \"color\" 不做变换。 \"matrix\" 对该 matrix 应用缩放、旋转和变换。 \"quaternion\" 应用旋转。 \"indexpair\" 不做变换。 \"integer\" 在 point 平均时不混合该值。 \"integer-blend\" 在 point 平均时会混合的整数值。 \"texturecoord\" 不做变换，并在插值时尽量保持接缝。该类型的 attribute 会出现在 UV 视口菜单中。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "查询 attribute 的变换元数据",
+          "code": "// Context: Attribute Wrangle（Run Over: Detail）\n// P 通常是 \"point\" 元数据，会跟随变换\nstring ti = attribtypeinfo(0, \"point\", \"P\");\n\n// N 通常是 \"normal\" 元数据，只应用旋转\nstring ni = attribtypeinfo(0, \"point\", \"N\");\n\nprintf(\"P: %s, N: %s\\n\", ti, ni);",
+          "note_zh": "typeinfo 决定 attribute 在变换节点、插值和混合时如何处理。P 的元数据一般是 \"point\"，N 一般是 \"normal\"，后者不会应用平移。"
+        }
+      ]
+    }
+  ]
+}

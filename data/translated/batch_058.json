@@ -1,0 +1,171 @@
+{
+  "batch_id": "batch_058",
+  "functions": [
+    {
+      "id": "usd_primvarsize",
+      "summary_zh": "返回直接定义在 USD primitive 上的 primvar 的元组大小。",
+      "description_zh": [
+        "此函数返回直接定义在给定 primitive 上的 primvar 的元组大小。如果该 primvar 是数组，则返回数组元素的元组大小。例如对于向量类型，就是分量个数。"
+      ],
+      "arguments_zh": [
+        "在节点（例如 Wrangle LOP）上下文中运行时，该参数可以是一个整数，表示要读取 stage 的输入编号（从 0 开始）。这个整数等价于引用特定输入的字符串形式，例如 “opinput:0”。\n\n你也可以用该参数引用一个 USD 文件（例如 “/path/to/file.usd”），或用 op: 前缀引用另一个 LOP 节点 cook 出来的 stage（例如 “op:/stage/lop_node”）。",
+        "primitive 的路径。",
+        "primvar 名称（不含命名空间）。"
+      ],
+      "returns_zh": "primvar 的元组大小。\n\n• 对于向量类型，为分量个数。\n• 对于整数、浮点数或字符串，返回 1。\n• 对于数组 primvar，返回各元素的元组大小。\n\n如果 primvar 不存在，返回 0。\n\n如果想获取数组 primvar 的长度，请改用 usd_primvarlen。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "查询 primvar 的元组大小",
+          "code": "// Detail Wrangle（Run Over: Detail，LOP 中）\n// 0 表示读取第 0 个输入所对应的 stage\nstring primpath = \"/geo/box1\";\nstring pname = \"Cd\";\n// 元组大小：vector3f 的 Cd 为 3，标量 primvar 则为 1\nint tsize = usd_primvarsize(0, primpath, pname);\nprintf(\"Cd primvar tuple size: %d\\n\", tsize);\n// 返回 0 说明该 primvar 不存在，可据此决定是否创建它\nif (tsize == 0)\n    printf(\"%s 上没有 %s primvar\\n\", primpath, pname);\n",
+          "note_zh": "在 LOP 的 Detail Wrangle 中查询 /geo/box1 上 Cd primvar 的元组大小，并演示用返回值 0 判断 primvar 是否存在。"
+        }
+      ]
+    },
+    {
+      "id": "usd_primvartimesamples",
+      "summary_zh": "返回直接定义在给定 primitive 上的 primvar 值所记录的时间码。",
+      "description_zh": [
+        "此函数返回一个时间码数组，这些时间码是直接定义在给定 primitive 上的 primvar 的值被写入的时间。"
+      ],
+      "arguments_zh": [
+        "在节点（例如 Wrangle LOP）上下文中运行时，该参数可以是一个整数，表示要读取 stage 的输入编号（从 0 开始）。这个整数等价于引用特定输入的字符串形式，例如 “opinput:0”。\n\n你也可以用该参数引用一个 USD 文件（例如 “/path/to/file.usd”），或用 op: 前缀引用另一个 LOP 节点 cook 出来的 stage（例如 “op:/stage/lop_node”）。",
+        "primitive 的路径。",
+        "primvar 名称。"
+      ],
+      "returns_zh": "primvar 值被写入的时间码数组；如果 primvar 不存在或没有时间采样，则返回空数组。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "列出 primvar 的时间采样",
+          "code": "// Detail Wrangle（Run Over: Detail，LOP 中）\nstring primpath = \"/geo/box1\";\n// 取回 primvar 被写入的所有时间码，单位与场景时间一致\nfloat times[] = usd_primvartimesamples(0, primpath, \"Cd\");\nprintf(\"%d time samples\\n\", len(times));\n// 逐个输出时间码，可用于自定义烘焙或缓存检查\nforeach (float t; times) {\n    printf(\"sample at time %g\\n\", t);\n}\nif (len(times) == 0)\n    printf(\"该 primvar 没有时间采样\\n\");\n",
+          "note_zh": "读取 /geo/box1 上 Cd primvar 的时间码数组，用 foreach 逐个打印，并用空数组判断没有时间采样的情况。"
+        }
+      ]
+    },
+    {
+      "id": "usd_primvartypename",
+      "summary_zh": "返回在给定 primitive 上找到的 primvar 类型名。",
+      "description_zh": [
+        "此函数返回直接定义在给定 primitive 上的 primvar 的类型名。类型名取自 USD 的值类型注册表，例如 “float”、“vector3d”、“double3” 等。"
+      ],
+      "arguments_zh": [
+        "在节点（例如 Wrangle LOP）上下文中运行时，该参数可以是一个整数，表示要读取 stage 的输入编号（从 0 开始）。这个整数等价于引用特定输入的字符串形式，例如 “opinput:0”。\n\n你也可以用该参数引用一个 USD 文件（例如 “/path/to/file.usd”），或用 op: 前缀引用另一个 LOP 节点 cook 出来的 stage（例如 “op:/stage/lop_node”）。",
+        "primitive 的路径。",
+        "primvar 名称（不含命名空间）。"
+      ],
+      "returns_zh": "值类型注册表中使用的 primvar 类型名。例如 “float”、“vector3d”、“double3” 等。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "查询 primvar 的 USD 类型名",
+          "code": "// Detail Wrangle（Run Over: Detail，LOP 中）\nstring primpath = \"/geo/box1\";\n// 类型名来自 USD 值类型注册表，例如 \"float\"、\"vector3d\"\nstring tname = usd_primvartypename(0, primpath, \"Cd\");\nprintf(\"Cd primvar type: %s\\n\", tname);\n// 按类型名分支，避免把标量 primvar 当成向量读取\nif (tname == \"vector3d\" || tname == \"float3\")\n    printf(\"这是三分量的向量 primvar\\n\");\nelse if (tname == \"float\")\n    printf(\"这是浮点标量 primvar\\n\");\n",
+          "note_zh": "查询 /geo/box1 上 Cd primvar 的类型名，并演示按返回的类型名分支处理不同数据布局。"
+        }
+      ]
+    },
+    {
+      "id": "usd_purpose",
+      "summary_zh": "返回该 primitive 的 purpose。",
+      "description_zh": [
+        "此函数返回给定 primitive 的 purpose，例如 “default”、“render”、“proxy”、“guide” 等。"
+      ],
+      "arguments_zh": [
+        "在节点（例如 Wrangle LOP）上下文中运行时，该参数可以是一个整数，表示要读取 stage 的输入编号（从 0 开始）。这个整数等价于引用特定输入的字符串形式，例如 “opinput:0”。\n\n你也可以用该参数引用一个 USD 文件（例如 “/path/to/file.usd”），或用 op: 前缀引用另一个 LOP 节点 cook 出来的 stage（例如 “op:/stage/lop_node”）。",
+        "primitive 的路径。"
+      ],
+      "returns_zh": "给定 primitive 的 purpose。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "统计 render purpose 的 prim",
+          "code": "// Detail Wrangle（Run Over: Detail，LOP 中）\nstring paths[] = {\"/geo/box1\", \"/geo/proxy_box\"};\nint render_count = 0;\n// 逐个查询 purpose：\"default\"、\"render\"、\"proxy\"、\"guide\" 等\nforeach (string p; paths) {\n    string purpose = usd_purpose(0, p);\n    printf(\"%s purpose: %s\\n\", p, purpose);\n    if (purpose == \"render\")\n        render_count++;\n}\nprintf(\"render purpose 的 prim 数量: %d\\n\", render_count);\n",
+          "note_zh": "遍历两个 prim 路径查询各自的 purpose，并统计其中 purpose 为 render 的数量。"
+        }
+      ]
+    },
+    {
+      "id": "usd_relationshipforwardedtargets",
+      "summary_zh": "获取 relationship 的转发目标（forwarded targets）。",
+      "description_zh": [
+        "此函数返回给定 relationship 的转发目标列表。因为 relationship 中的目标本身也可以是另一个 relationship，所以这是一个展开所有嵌套 relationship 的便捷函数。"
+      ],
+      "arguments_zh": [
+        "在节点（例如 Wrangle LOP）上下文中运行时，该参数可以是一个整数，表示要读取 stage 的输入编号（从 0 开始）。这个整数等价于引用特定输入的字符串形式，例如 “opinput:0”。\n\n你也可以用该参数引用一个 USD 文件（例如 “/path/to/file.usd”），或用 op: 前缀引用另一个 LOP 节点 cook 出来的 stage（例如 “op:/stage/lop_node”）。",
+        "primitive 的路径。",
+        "relationship 名称。"
+      ],
+      "returns_zh": "relationship 中的转发目标列表。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "展开 relationship 的转发目标",
+          "code": "// Detail Wrangle（Run Over: Detail，LOP 中）\nstring primpath = \"/geo/box1\";\n// 目标可能又是一个 relationship，此函数会一直展开到最终目标\nstring targets[] = usd_relationshipforwardedtargets(0, primpath, \"material:binding\");\nprintf(\"%d forwarded targets\\n\", len(targets));\nforeach (string t; targets) {\n    printf(\"  -> %s\\n\", t);\n}\n",
+          "note_zh": "读取 /geo/box1 上 material:binding relationship 的转发目标，并逐个打印展开后的最终路径。"
+        }
+      ]
+    },
+    {
+      "id": "usd_relationshipnames",
+      "summary_zh": "返回 primitive 上可用的 relationship 名称。",
+      "description_zh": [
+        "此函数返回给定 primitive 上可用的 relationship 名称。"
+      ],
+      "arguments_zh": [
+        "在节点（例如 Wrangle LOP）上下文中运行时，该参数可以是一个整数，表示要读取 stage 的输入编号（从 0 开始）。这个整数等价于引用特定输入的字符串形式，例如 “opinput:0”。\n\n你也可以用该参数引用一个 USD 文件（例如 “/path/to/file.usd”），或用 op: 前缀引用另一个 LOP 节点 cook 出来的 stage（例如 “op:/stage/lop_node”）。",
+        "primitive 的路径。"
+      ],
+      "returns_zh": "包含 primitive 各 relationship 名称的字符串数组。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "列出 primitive 的 relationship",
+          "code": "// Detail Wrangle（Run Over: Detail，LOP 中）\nstring primpath = \"/geo/box1\";\n// 列出该 prim 上所有 relationship 的名称\nstring names[] = usd_relationshipnames(0, primpath);\nprintf(\"%s 上有 %d 个 relationship\\n\", primpath, len(names));\nforeach (string n; names) {\n    printf(\"  %s\\n\", n);\n}\n",
+          "note_zh": "获取 /geo/box1 上的全部 relationship 名称并打印，便于检查材质绑定等关系是否存在。"
+        }
+      ]
+    },
+    {
+      "id": "usd_relationshiptargets",
+      "summary_zh": "获取 relationship 的目标（targets）。",
+      "description_zh": [
+        "此函数返回给定 relationship 的目标列表。"
+      ],
+      "arguments_zh": [
+        "在节点（例如 Wrangle LOP）上下文中运行时，该参数可以是一个整数，表示要读取 stage 的输入编号（从 0 开始）。这个整数等价于引用特定输入的字符串形式，例如 “opinput:0”。\n\n你也可以用该参数引用一个 USD 文件（例如 “/path/to/file.usd”），或用 op: 前缀引用另一个 LOP 节点 cook 出来的 stage（例如 “op:/stage/lop_node”）。",
+        "primitive 的路径。",
+        "relationship 名称。"
+      ],
+      "returns_zh": "relationship 中的目标列表。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "读取 relationship 的直接目标",
+          "code": "// Detail Wrangle（Run Over: Detail，LOP 中）\nstring primpath = \"/geo/box1\";\nstring relname = \"material:binding\";\n// 只返回直接目标，不会展开嵌套的 relationship\nstring targets[] = usd_relationshiptargets(0, primpath, relname);\nprintf(\"%s 的直接目标数量: %d\\n\", relname, len(targets));\nforeach (string t; targets) {\n    printf(\"  target: %s\\n\", t);\n}\n",
+          "note_zh": "读取 /geo/box1 上 material:binding relationship 的直接目标路径，并与转发目标区分开。"
+        }
+      ]
+    },
+    {
+      "id": "usd_relbbox",
+      "summary_zh": "返回给定点相对于 geometry 包围盒的相对位置。",
+      "description_zh": [
+        "返回给定点相对于该 primitive 包围盒的相对位置。"
+      ],
+      "arguments_zh": [
+        "在节点（例如 Wrangle LOP）上下文中运行时，该参数可以是一个整数，表示要读取 stage 的输入编号（从 0 开始）。这个整数等价于引用特定输入的字符串形式，例如 “opinput:0”。\n\n你也可以用该参数引用一个 USD 文件（例如 “/path/to/file.usd”），或用 op: 前缀引用另一个 LOP 节点 cook 出来的 stage（例如 “op:/stage/lop_node”）。",
+        "primitive 的路径。",
+        "计算包围盒时使用的 primitive purpose（例如 “render”）。"
+      ],
+      "returns_zh": "给定点相对于该 primitive 包围盒的相对位置。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "计算点相对包围盒的位置",
+          "code": "// Detail Wrangle（Run Over: Detail，LOP 中）\nstring primpath = \"/geo/box1\";\n// 待查询的点，例如从 world space 换算得到的位置\nvector pos = set(1.5, 2.0, 3.5);\n// 用 render purpose 的包围盒计算：盒内约为 0-1，盒外会超出该范围\nvector rel = usd_relbbox(0, primpath, \"render\", pos);\nprintf(\"relative position: %g %g %g\\n\", rel.x, rel.y, rel.z);\n",
+          "note_zh": "用 render purpose 的包围盒把点 (1.5, 2.0, 3.5) 换算成相对位置，输出各分量以便后续做归一化判断。"
+        }
+      ]
+    }
+  ]
+}

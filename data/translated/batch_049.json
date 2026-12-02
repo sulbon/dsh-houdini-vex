@@ -1,0 +1,157 @@
+{
+  "batch_id": "batch_049",
+  "functions": [
+    {
+      "id": "usd_getbbox_size",
+      "summary_zh": "返回 primitive 包围盒的尺寸。",
+      "description_zh": [
+        "计算几何体包围盒的尺寸。"
+      ],
+      "arguments_zh": [
+        "在节点上下文（例如 wrangle LOP）中运行时，该参数可以是一个整数，表示从哪个输入读取 stage（从 0 开始编号）。该整数等价于引用某个输入的字符串写法，例如 “opinput:0”。\n\n也可以用这个参数指向一个 USD 文件（例如 “/path/to/file.usd”），或者用 op: 前缀指向另一个 LOP 节点 cook 出来的 stage（例如 “op:/stage/lop_node”）。",
+        "primitive 的路径。",
+        "要返回包围盒尺寸的 primitive purpose（例如 “render”）。"
+      ],
+      "returns_zh": "该 primitive 包围盒的尺寸。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "获取 primitive 包围盒的尺寸",
+          "code": "// LOP 节点里的 Detail Wrangle（Run Over: Detail）\n// 0 表示从当前节点的第 0 个输入读取 stage\nstring primpath = \"/World/geo\";\n// purpose 传 \"render\"，返回渲染几何体包围盒的尺寸\nvector size = usd_getbbox_size(0, primpath, \"render\");\n// 返回的是各轴 (max - min)，可直接参与后续计算\nprintf(\"bbox size: %g %g %g\\n\", size.x, size.y, size.z);\nif (size.y > 0)\n{\n    // 例如用高度的倒数做归一化\n    printf(\"1/height = %g\\n\", 1.0 / size.y);\n}",
+          "note_zh": "在 LOP 的 Detail Wrangle 中读取 /World/geo 在 render purpose 下的包围盒尺寸，尺寸按各轴 (max - min) 返回，可直接用于缩放或归一化计算。"
+        }
+      ]
+    },
+    {
+      "id": "usd_getbounds",
+      "summary_zh": "获取 primitive 的包围盒。",
+      "description_zh": [
+        "该函数返回 primitive 的轴对齐包围盒。包围盒最小角对应的点通过 min 返回，最大角通过 max 返回。始终返回 1。"
+      ],
+      "arguments_zh": [
+        "在节点上下文（例如 wrangle LOP）中运行时，该参数可以是一个整数，表示从哪个输入读取 stage（从 0 开始编号）。该整数等价于引用某个输入的字符串写法，例如 “opinput:0”。\n\n也可以用这个参数指向一个 USD 文件（例如 “/path/to/file.usd”），或者用 op: 前缀指向另一个 LOP 节点 cook 出来的 stage（例如 “op:/stage/lop_node”）。",
+        "primitive 的路径。",
+        "要返回包围盒的 primitive purpose（例如 “render”）。",
+        "用于求值该 attribute 的 USD time code。USD time code 大致对应 Houdini 中的一帧。如果未提供，则使用当前帧对应的 time code。"
+      ],
+      "returns_zh": "始终返回 1。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "用引用参数取得 primitive 包围盒",
+          "code": "// LOP 节点里的 Detail Wrangle（Run Over: Detail）\nstring primpath = \"/World/geo\";\n// 用引用参数接收包围盒的最小角与最大角\nvector min, max;\n// purpose 为 \"default\"；省略 timecode 表示按当前帧求值\nint ok = usd_getbounds(0, primpath, \"default\", min, max);\n// 由 min/max 可以直接算出中心点\nvector center = (min + max) * 0.5;\nprintf(\"min %g %g %g\\n\", min.x, min.y, min.z);\nprintf(\"max %g %g %g\\n\", max.x, max.y, max.z);\nprintf(\"center %g %g %g (ok=%d)\\n\", center.x, center.y, center.z, ok);",
+          "note_zh": "usd_getbounds 通过引用参数 min、max 返回包围盒的两个角，因此需要先声明这两个 vector 变量；示例再用它们算出包围盒中心。"
+        }
+      ]
+    },
+    {
+      "id": "usd_getpointinstancebounds",
+      "summary_zh": "获取 point instancer 中指定实例的包围盒。",
+      "description_zh": [
+        "该函数返回 point instancer primitive 中某个实例的轴对齐包围盒。包围盒最小角对应的点通过 min 返回，最大角通过 max 返回。始终返回 1。"
+      ],
+      "arguments_zh": [
+        "在节点上下文（例如 wrangle LOP）中运行时，该参数可以是一个整数，表示从哪个输入读取 stage（从 0 开始编号）。该整数等价于引用某个输入的字符串写法，例如 “opinput:0”。\n\n也可以用这个参数指向一个 USD 文件（例如 “/path/to/file.usd”），或者用 op: 前缀指向另一个 LOP 节点 cook 出来的 stage（例如 “op:/stage/lop_node”）。",
+        "primitive 的路径。",
+        "要返回包围盒的实例索引。",
+        "要返回包围盒的 primitive purpose（例如 “default”、“render”）。",
+        "用于求值该 attribute 的 USD time code。USD time code 大致对应 Houdini 中的一帧。如果未提供，则使用当前帧对应的 time code。"
+      ],
+      "returns_zh": "始终返回 1。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "获取 point instancer 单个实例的包围盒",
+          "code": "// LOP 节点里的 Detail Wrangle（Run Over: Detail）\n// primpath 指向一个 point instancer primitive\nstring primpath = \"/World/instancer\";\nvector min, max;\n// 取索引为 0 的实例，purpose 用 \"default\"\nint ok = usd_getpointinstancebounds(0, primpath, 0, \"default\", min, max);\n// 实例包围盒可以用来算该实例在世界空间中的中心\nvector center = (min + max) * 0.5;\nprintf(\"instance 0 center: %g %g %g\\n\", center.x, center.y, center.z);\nprintf(\"return value = %d\\n\", ok);",
+          "note_zh": "针对 point instancer 单独取第 0 个实例的包围盒，实例索引对应 instancer 里的实例序号；返回的 min/max 是该实例的世界空间边界。"
+        }
+      ]
+    },
+    {
+      "id": "usd_hasapi",
+      "summary_zh": "检查 primitive 是否应用了指定的 API schema。",
+      "description_zh": [
+        "该函数检查给定 primitive 是否遵循指定的 API，也就是该 API 是否已应用到这个 primitive 上。"
+      ],
+      "arguments_zh": [
+        "在节点上下文（例如 wrangle LOP）中运行时，该参数可以是一个整数，表示从哪个输入读取 stage（从 0 开始编号）。该整数等价于引用某个输入的字符串写法，例如 “opinput:0”。\n\n也可以用这个参数指向一个 USD 文件（例如 “/path/to/file.usd”），或者用 op: 前缀指向另一个 LOP 节点 cook 出来的 stage（例如 “op:/stage/lop_node”）。",
+        "primitive 的路径。",
+        "要检查的 API schema 名称或其别名。"
+      ],
+      "returns_zh": "如果 primitive 具有指定的 API 则返回 1，否则返回 0。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "检查 prim 是否应用了 MaterialBindingAPI",
+          "code": "// LOP 节点里的 Detail Wrangle（Run Over: Detail）\nstring primpath = \"/World/geo\";\n// MaterialBindingAPI 是给 prim 绑定 material 时使用的 API schema\nif (usd_hasapi(0, primpath, \"MaterialBindingAPI\"))\n{\n    // 返回 1 表示该 API 已应用到此 prim，可以继续查询绑定关系\n    string matpath = usd_boundmaterialpath(0, primpath);\n    printf(\"%s is bound to %s\\n\", primpath, matpath);\n}\nelse\n{\n    printf(\"%s has no MaterialBindingAPI\\n\", primpath);\n}",
+          "note_zh": "先用 usd_hasapi 确认 prim 是否带 MaterialBindingAPI，再决定是否读取材质绑定路径，避免对没有该 API 的 prim 做无意义的查询。"
+        }
+      ]
+    },
+    {
+      "id": "usd_haspayload",
+      "summary_zh": "判断 primitive 是否带有 payload。",
+      "description_zh": [
+        "如果 primitive 带有 payload 则返回 true。"
+      ],
+      "arguments_zh": [
+        "在节点上下文（例如 wrangle LOP）中运行时，该参数可以是一个整数，表示从哪个输入读取 stage（从 0 开始编号）。该整数等价于引用某个输入的字符串写法，例如 “opinput:0”。\n\n也可以用这个参数指向一个 USD 文件（例如 “/path/to/file.usd”），或者用 op: 前缀指向另一个 LOP 节点 cook 出来的 stage（例如 “op:/stage/lop_node”）。",
+        "primitive 的路径。"
+      ],
+      "returns_zh": "如果 primitive 带有 payload 则返回 1，否则返回 0。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "判断 prim 是否带有 payload",
+          "code": "// LOP 节点里的 Detail Wrangle（Run Over: Detail）\nstring primpath = \"/World/asset\";\n// payload 通常来自 Reference/Payload 引入的外部资产\nif (usd_haspayload(0, primpath))\n{\n    printf(\"%s carries a payload\\n\", primpath);\n}\nelse\n{\n    printf(\"%s has no payload\\n\", primpath);\n}",
+          "note_zh": "usd_haspayload 只判断 prim 上是否存在 payload，不加载资产本身；返回值可以直接当作布尔条件使用。"
+        }
+      ]
+    },
+    {
+      "id": "usd_iprimvar",
+      "summary_zh": "读取 primitive 上（或从其祖先继承）的 primvar 值。",
+      "description_zh": [
+        "该函数返回给定 primitive 上某个 primvar 的值，该 primvar 也可以是从 primitive 的祖先继承来的。"
+      ],
+      "arguments_zh": [
+        "在节点上下文（例如 wrangle LOP）中运行时，该参数可以是一个整数，表示从哪个输入读取 stage（从 0 开始编号）。该整数等价于引用某个输入的字符串写法，例如 “opinput:0”。\n\n也可以用这个参数指向一个 USD 文件（例如 “/path/to/file.usd”），或者用 op: 前缀指向另一个 LOP 节点 cook 出来的 stage（例如 “op:/stage/lop_node”）。",
+        "primitive 的路径。",
+        "Primvar 名称（不带 namespace）。",
+        "用于求值该 attribute 的 USD time code。USD time code 大致对应 Houdini 中的一帧。如果未提供，则使用当前帧对应的 time code。"
+      ],
+      "returns_zh": "已存在 primvar 的值；如果该 primvar 不存在，则返回零值或空值。如需判断 primvar 是否存在，请使用 usd_isiprimvar。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "读取继承自祖先的 displayColor primvar",
+          "code": "// LOP 节点里的 Detail Wrangle（Run Over: Detail）\nstring primpath = \"/World/geo\";\n// displayColor 若定义在祖先 prim 上，也能通过 iprimvar 读到\nvector c = usd_iprimvar(0, primpath, \"displayColor\");\n// 返回值本身无法区分“不存在”，需要先用 usd_isiprimvar 判断\nif (usd_isiprimvar(0, primpath, \"displayColor\"))\n{\n    printf(\"displayColor = %g %g %g\\n\", c.x, c.y, c.z);\n}\nelse\n{\n    printf(\"displayColor is not defined on %s\\n\", primpath);\n}",
+          "note_zh": "iprimvar 的“i”表示会沿祖先查找同名 primvar，所以 /World/geo 没有本地 displayColor 时也能读到父级定义的值；判断是否存在要用 usd_isiprimvar。"
+        }
+      ]
+    },
+    {
+      "id": "usd_iprimvarelement",
+      "summary_zh": "读取 primitive 上数组 primvar 中某个元素的值。",
+      "description_zh": [
+        "该函数返回给定 primitive 上某个数组 primvar 中一个元素的值，该 primvar 也可以是从 primitive 的祖先继承来的。"
+      ],
+      "arguments_zh": [
+        "在节点上下文（例如 wrangle LOP）中运行时，该参数可以是一个整数，表示从哪个输入读取 stage（从 0 开始编号）。该整数等价于引用某个输入的字符串写法，例如 “opinput:0”。\n\n也可以用这个参数指向一个 USD 文件（例如 “/path/to/file.usd”），或者用 op: 前缀指向另一个 LOP 节点 cook 出来的 stage（例如 “op:/stage/lop_node”）。",
+        "primitive 的路径。",
+        "Primvar 名称（不带 namespace）。",
+        "数组中的索引。",
+        "用于求值该 attribute 的 USD time code。USD time code 大致对应 Houdini 中的一帧。如果未提供，则使用当前帧对应的 time code。"
+      ],
+      "returns_zh": "已存在数组 primvar 中某个元素的值；如果该 primvar 不存在，则返回零值或空值。如需判断 primvar 是否存在，请使用 usd_isiprimvar。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "读取数组 primvar 的单个元素",
+          "code": "// LOP 节点里的 Detail Wrangle（Run Over: Detail）\nstring primpath = \"/World/geo\";\n// displayColor 是数组 primvar，每个元素对应一个 point/face vertex 的值\nif (usd_isiprimvar(0, primpath, \"displayColor\"))\n{\n    int n = usd_iprimvarlen(0, primpath, \"displayColor\");\n    // 按索引取第 0 个元素（vector3f）\n    vector c0 = usd_iprimvarelement(0, primpath, \"displayColor\", 0);\n    printf(\"displayColor[0] = %g %g %g (len=%d)\\n\", c0.x, c0.y, c0.z, n);\n}",
+          "note_zh": "先用 usd_iprimvarlen 拿到数组长度，确认索引有效后，再用 usd_iprimvarelement 按索引取出单个元素；越界索引不会报错，只会得到无效值。"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,160 @@
+{
+  "batch_id": "batch_048",
+  "functions": [
+    {
+      "id": "usd_flattenediprimvarelement",
+      "summary_zh": "从 USD primitive 或其祖先继承的展开后数组 primvar 中读取单个元素值。",
+      "description_zh": [
+        "该函数返回给定 primitive 上（或从其祖先继承而来）的展开后数组 primvar 某个元素的值。",
+        "部分 primvar 可以被索引：这类 primvar 是存放唯一值的紧凑数组，另有一个索引数组负责把实体映射到具体的值元素。该函数利用索引数组展开这个紧凑数组，并返回展开后数组中指定索引处的元素值。"
+      ],
+      "arguments_zh": [
+        "在节点（例如 wrangle LOP）上下文中运行时，该参数可以是一个整数，表示要读取的输入 stage 编号（从 0 开始）。该整数等价于引用某个具体输入的字符串形式，例如 “opinput:0”。\n\n也可以用它引用一个 USD 文件（例如 “/path/to/file.usd”），或用 op: 作为路径前缀引用另一个 LOP 节点已 cook 的 stage（例如 “op:/stage/lop_node”）。",
+        "primitive 的路径。",
+        "primvar 名称（不含命名空间）。",
+        "展开后数组中的索引。",
+        "计算该属性所用的 USD time code。USD time code 大致对应 Houdini 中的一帧。若未给出，则使用当前帧对应的 time code。"
+      ],
+      "returns_zh": "已存在 primvar 的展开值数组中该索引处的元素；若该 primvar 不存在，则返回零值或空值。如需判断 primvar 是否存在，请使用 usd_isiprimvar。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "从祖先继承的展开后 primvar 中读取元素",
+          "code": "// Primitive Wrangle（Run Over: Primitives），在 LOP 上下文中运行\n// /World/geo/box1 自身没有 Cd 时，会沿层级从祖先 prim 继承该 primvar\nstring primpath = \"/World/geo/box1\";\n// 索引作用在展开后的数组上，而不是原始紧凑数组上\nvector c = usd_flattenediprimvarelement(0, primpath, \"Cd\", 2);\n// 把读到的颜色写回当前 prim 的 Cd，便于观察结果\nv@Cd = c;\n",
+          "note_zh": "在 LOP 的 Primitive Wrangle 中读取展开后 Cd 数组的第 2 个元素；若该 prim 自身没有 Cd，则会从祖先继承。"
+        }
+      ]
+    },
+    {
+      "id": "usd_flattenedprimvar",
+      "summary_zh": "直接从 USD primitive 读取展开后的 primvar 值。",
+      "description_zh": [
+        "该函数返回给定 primitive 上某个展开后 primvar 的值。",
+        "部分 primvar 可以被索引：这类 primvar 是存放唯一值的紧凑数组，另有一个索引数组负责把实体映射到具体的值元素。该函数利用索引数组展开这个紧凑数组，并返回展开后的值数组。"
+      ],
+      "arguments_zh": [
+        "在节点（例如 wrangle LOP）上下文中运行时，该参数可以是一个整数，表示要读取的输入 stage 编号（从 0 开始）。该整数等价于引用某个具体输入的字符串形式，例如 “opinput:0”。\n\n也可以用它引用一个 USD 文件（例如 “/path/to/file.usd”），或用 op: 作为路径前缀引用另一个 LOP 节点已 cook 的 stage（例如 “op:/stage/lop_node”）。",
+        "primitive 的路径。",
+        "primvar 名称（不含命名空间）。",
+        "计算该属性所用的 USD time code。USD time code 大致对应 Houdini 中的一帧。若未给出，则使用当前帧对应的 time code。"
+      ],
+      "returns_zh": "已存在 primvar 的展开值；若该 primvar 不存在，则返回零值或空值。如需判断 primvar 是否存在，请使用 usd_isprimvar。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "读取整个展开后的 primvar 数组",
+          "code": "// Primitive Wrangle（Run Over: Primitives），在 LOP 上下文中运行\n// 一次取回整个展开后的 Cd primvar 数组\nvector cds[] = usd_flattenedprimvar(0, \"/World/geo/box1\", \"Cd\");\n// 索引数组已被展开，元素个数等于展开后的长度\nint n = len(cds);\n// 取第一个元素作为该 prim 的代表色，数组为空时退回灰色\nv@Cd = n > 0 ? cds[0] : set(0.5, 0.5, 0.5);\n",
+          "note_zh": "usd_flattenedprimvar 返回展开后的完整数组，索引数组已被展开，因此元素个数通常多于原始紧凑数组；示例取第一个元素作为 prim 颜色。"
+        }
+      ]
+    },
+    {
+      "id": "usd_flattenedprimvarelement",
+      "summary_zh": "直接从 USD primitive 读取展开后数组 primvar 的单个元素值。",
+      "description_zh": [
+        "该函数返回给定 primitive 上展开后数组 primvar 某个元素的值。",
+        "部分 primvar 可以被索引：这类 primvar 是存放唯一值的紧凑数组，另有一个索引数组负责把实体映射到具体的值元素。该函数利用索引数组展开这个紧凑数组，并返回展开后数组中指定索引处的元素值。"
+      ],
+      "arguments_zh": [
+        "在节点（例如 wrangle LOP）上下文中运行时，该参数可以是一个整数，表示要读取的输入 stage 编号（从 0 开始）。该整数等价于引用某个具体输入的字符串形式，例如 “opinput:0”。\n\n也可以用它引用一个 USD 文件（例如 “/path/to/file.usd”），或用 op: 作为路径前缀引用另一个 LOP 节点已 cook 的 stage（例如 “op:/stage/lop_node”）。",
+        "primitive 的路径。",
+        "primvar 名称（不含命名空间）。",
+        "展开后数组中的索引。",
+        "计算该属性所用的 USD time code。USD time code 大致对应 Houdini 中的一帧。若未给出，则使用当前帧对应的 time code。"
+      ],
+      "returns_zh": "已存在 primvar 的展开值数组中该索引处的元素；若该 primvar 不存在，则返回零值或空值。如需判断 primvar 是否存在，请使用 usd_isprimvar。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "按索引读取展开 primvar 的元素（含 timecode）",
+          "code": "// Primitive Wrangle（Run Over: Primitives），在 LOP 上下文中运行\nstring primpath = \"/World/geo/box1\";\n// 不带 timecode 的重载读取当前帧展开后 Cd 数组的第 0 个元素\nvector c = usd_flattenedprimvarelement(0, primpath, \"Cd\", 0);\n// 带 timecode 的重载读取第 12 帧的同一个元素\nvector c12 = usd_flattenedprimvarelement(0, primpath, \"Cd\", 0, 12.0);\n// 两个时间点的颜色取平均后写回当前 prim\nv@Cd = (c + c12) * 0.5;\n",
+          "note_zh": "两个重载分别用当前帧和指定 timecode（第 12 帧）读取同一个展开后元素，再取平均写回 Cd。"
+        }
+      ]
+    },
+    {
+      "id": "usd_getbbox",
+      "summary_zh": "将 primitive 包围盒的最小角与最大角写入两个 vector。",
+      "description_zh": [
+        "该函数返回 primitive 的轴对齐包围盒（axis-aligned bounding box）。包围盒最小角对应的点通过 min 返回，最大角对应的点通过 max 返回。始终返回 1。"
+      ],
+      "arguments_zh": [
+        "在节点（例如 wrangle LOP）上下文中运行时，该参数可以是一个整数，表示要读取的输入 stage 编号（从 0 开始）。该整数等价于引用某个具体输入的字符串形式，例如 “opinput:0”。\n\n也可以用它引用一个 USD 文件（例如 “/path/to/file.usd”），或用 op: 作为路径前缀引用另一个 LOP 节点已 cook 的 stage（例如 “op:/stage/lop_node”）。",
+        "primitive 的路径。",
+        "要返回其包围盒的 primitive purpose（例如 “render”）。"
+      ],
+      "returns_zh": "始终返回 1。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "读取 primitive 包围盒的两个角点",
+          "code": "// Detail Wrangle（Run Over: Detail），在 LOP 上下文中运行\nstring primpath = \"/World/geo/box1\";\nvector bmin, bmax;\n// 读取 \"render\" purpose 下的轴对齐包围盒，两个角点按引用写回\nusd_getbbox(0, primpath, \"render\", bmin, bmax);\n// 用包围盒尺寸写一个 detail 属性，便于在 Geometry Spreadsheet 中查看\nvector size = bmax - bmin;\nf@bboxsize = max(size.x, max(size.y, size.z));\n",
+          "note_zh": "usd_getbbox 通过引用参数返回最小角与最大角，始终返回 1；purpose 常用 “render”。"
+        }
+      ]
+    },
+    {
+      "id": "usd_getbbox_center",
+      "summary_zh": "返回 primitive 包围盒的中心。",
+      "description_zh": [
+        "计算几何体包围盒的中心。"
+      ],
+      "arguments_zh": [
+        "在节点（例如 wrangle LOP）上下文中运行时，该参数可以是一个整数，表示要读取的输入 stage 编号（从 0 开始）。该整数等价于引用某个具体输入的字符串形式，例如 “opinput:0”。\n\n也可以用它引用一个 USD 文件（例如 “/path/to/file.usd”），或用 op: 作为路径前缀引用另一个 LOP 节点已 cook 的 stage（例如 “op:/stage/lop_node”）。",
+        "primitive 的路径。",
+        "要返回其包围盒中心的 primitive purpose（例如 “render”）。"
+      ],
+      "returns_zh": "primitive 包围盒的中心。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "读取包围盒中心",
+          "code": "// Detail Wrangle（Run Over: Detail），在 LOP 上下文中运行\nstring primpath = \"/World/geo/box1\";\n// 计算 \"render\" purpose 下包围盒的中心\nvector center = usd_getbbox_center(0, primpath, \"render\");\n// 转成字符串写进 detail 属性，方便核对数值\ns@bboxcenter = sprintf(\"%g, %g, %g\", center.x, center.y, center.z);\n",
+          "note_zh": "返回 “render” purpose 下包围盒的中心点；示例把三个分量格式化成 detail 字符串属性，方便在 Geometry Spreadsheet 里核对。"
+        }
+      ]
+    },
+    {
+      "id": "usd_getbbox_max",
+      "summary_zh": "返回 primitive 包围盒的最大角。",
+      "description_zh": [
+        "计算几何体包围盒的最大角。"
+      ],
+      "arguments_zh": [
+        "在节点（例如 wrangle LOP）上下文中运行时，该参数可以是一个整数，表示要读取的输入 stage 编号（从 0 开始）。该整数等价于引用某个具体输入的字符串形式，例如 “opinput:0”。\n\n也可以用它引用一个 USD 文件（例如 “/path/to/file.usd”），或用 op: 作为路径前缀引用另一个 LOP 节点已 cook 的 stage（例如 “op:/stage/lop_node”）。",
+        "primitive 的路径。",
+        "要返回其包围盒最大角的 primitive purpose（例如 “render”）。"
+      ],
+      "returns_zh": "primitive 包围盒的最大点。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "读取包围盒最大角",
+          "code": "// Detail Wrangle（Run Over: Detail），在 LOP 上下文中运行\nstring primpath = \"/World/geo/box1\";\n// 最大角是包围盒在 X/Y/Z 三个轴上的上界\nvector bmax = usd_getbbox_max(0, primpath, \"render\");\n// 把角点位置与它的一半分别写成 detail 向量属性\nv@bboxcorner = bmax;\nv@bboxhalf = bmax * 0.5;\n",
+          "note_zh": "最大角是包围盒在三个轴上的上界，可直接用于计算整体范围或对齐位置；示例把角点及其一半写入 detail 属性。"
+        }
+      ]
+    },
+    {
+      "id": "usd_getbbox_min",
+      "summary_zh": "返回 primitive 包围盒的最小角。",
+      "description_zh": [
+        "计算几何体包围盒的最小角。"
+      ],
+      "arguments_zh": [
+        "在节点（例如 wrangle LOP）上下文中运行时，该参数可以是一个整数，表示要读取的输入 stage 编号（从 0 开始）。该整数等价于引用某个具体输入的字符串形式，例如 “opinput:0”。\n\n也可以用它引用一个 USD 文件（例如 “/path/to/file.usd”），或用 op: 作为路径前缀引用另一个 LOP 节点已 cook 的 stage（例如 “op:/stage/lop_node”）。",
+        "primitive 的路径。",
+        "要返回其包围盒最小角的 primitive purpose（例如 “render”）。"
+      ],
+      "returns_zh": "primitive 包围盒的最小点。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "读取包围盒最小角",
+          "code": "// Detail Wrangle（Run Over: Detail），在 LOP 上下文中运行\nstring primpath = \"/World/geo/box1\";\n// 最小角是包围盒在 X/Y/Z 三个轴上的下界\nvector bmin = usd_getbbox_min(0, primpath, \"render\");\n// 同时记录最小角与它的相反方向，便于后续比较\nv@bboxmin = bmin;\nv@bboxminneg = -bmin;\n",
+          "note_zh": "最小角是包围盒在三个轴上的下界，与最大角配合可得到完整的轴对齐范围；示例把它和取反结果分别写入 detail 属性。"
+        }
+      ]
+    }
+  ]
+}

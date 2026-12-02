@@ -1,0 +1,235 @@
+{
+  "batch_id": "batch_033",
+  "count": 2,
+  "functions": [
+    {
+      "id": "colormap",
+      "name": "colormap",
+      "category": "Texturing",
+      "summary_en": "Looks up a (filtered) color from a texture file.",
+      "signatures": [
+        "vector|vector4 colormap(string filename, vector uvw, ...)",
+        "vector|vector4 colormap(string filename, float u, float v, ...)",
+        "vector|vector4 colormap(string filename, vector uv, vector du, vector dv, int samples, ...)",
+        "vector|vector4 colormap(string filename, vector uv0, vector uv1, vector uv2, vector uv3, ...)",
+        "vector|vector4 colormap(string filename, vector uv0, vector uv1, vector uv2, vector uv3, int samples, ...)",
+        "vector|vector4 colormap(string filename, float u0, float v0, float u1, float v1, float u2, float v2, float u3, float v3, int samples, ...)"
+      ],
+      "description_en": [
+        "This function does bilinear interpolation of the pixel values. To get unfiltered pixel values, use rawcolormap.",
+        "Image filtering options",
+        "Examples of specifying filter parameters:\n\ncolormap(map, u, v, \"smode\", \"decal\", \"tmode\", \"repeat\", \"border\", {.1,1,1});\ncolormap(map, u, v, \"mode\", \"clamp\", \"width\", 1.3);\ncolormap(map, u, v, \"filter\", \"gauss\", \"width\", 1.3, \"mode\", \"repeat\");\n\nIf the texture is a deep .rat file, you can use the \"channel\" keyword argument to specify a channel in the file:\n\nstring channelname = \"N\";\ncf = colormap(map, u, v, \"channel\", channelname);\n\n• When you read a texture in a format other than Houdini’s native .pic or .rat, Houdini uses OpenImageIO to read the image data from the file. In that case, some of the variadic arguments below may not have any effect.\n• When the texture function evaluates non-houdini format textures, Houdini switches to use OpenImageIO for texture evaluation. While there are corresponding values to many of the variadic keywords, some keywords don’t have an equivalent function in OpenImageIO. OIIO will not create MIP maps for images that don’t have multi-resolution images by default. You can turn this on by adding automip=1 to the content of the OPENIMAGEIO_IMAGECACHE_OPTIONS environment variable. Without MIP maps, blurring and filtering may not work as expected. You can also use OPENIMAGEIO_IMAGECACHE_OPTIONS to override the amount of memory OIIO uses for caching. By default, Houdini will set the cache memory to 1/8th of the physical computer memory. If you set the OPENIMAGEIO_IMAGECACHE_OPTIONS variable it overrides that computed cache size.\n\n\"wrap\", string =\"repeat\"\n\nrepeat or periodic\n\nThe image map will repeat outside the range 0 to 1. Basically, the integer component of the texture coordinate is ignored. This is the default.\n\nclamp or edge or streak\n\nThe texture coordinates will be clamped to the range 0 to 1. This causes evaluations outside the range to evaluate to the color at the closest edge of the image (the border pixels are streaked outside the range).\n\nblack or decal or color\n\nCoordinates outside the range 0 to 1 will evaluate to the border color (rather than a color in the image). The border color is black (i.e. 0) by default.\n\n\"uwrap\", string\n\n(AKA swrap) Specifies the behavior when the u coordinate is outside the range 0 to 1. The values are the same as with wrap.\n\n\"vwrap\", string\n\n(AKA twrap) Specifies the behavior when the v coordinate is outside the range 0 to 1. The values are the same as with wrap.\n\n\"border\", float|vector|vector4 =0\n\nSpecifies the border color when Black/Decal/Color wrapping is used. Has no effect for OpenImageIO formats.\n\n\"default_color\", float|vector|vector4\n\nSpecifies the color to use when the texture map cannot be found. If this argument is not given, the color is set by the HOUDINI_DEFAULT_TEXTURE_COLOR variable.\n\n\"channel\",\n\nSpecifies the color channel for textures that have multiple color planes (for example, diffuse_indirect or N). For ptex images, this specifies the index of the first channel (for example, 0 or 4).\n\n\"blur\", float\n\nBlurs in x and y directions. Blur is measured as a percentage of the image size - so a blur of 0.1 will blur 10% of the image width. Use xblur and yblur if you need different blur amounts in either dimension.\n\n\"xblur\",\n\n(AKA ublur, sblur) Blur amount in the x image direction.\n\n\"yblur\",\n\n(AKA vblur, tblur) Blur amount in the y image direction.\n\n\"pixelblur\", float\n\nBlurs the texture by a floating point number of pixels. Has no effect for OpenImageIO formats.\n\nCf = texture(\"map.rat\", ss, tt, \"pixelblur\", 2.0);\n\n\"xpixelblur\", float\n\nBlurs the texture by a floating point number of pixels in the X direction.\n\n\"ypixelblur\", float\n\nBlurs the texture by a floating point number of pixels in the Y direction.\n\n\"filter\", string =\"box\"\n\nSpecifies the type of anti-aliasing filter to be used for evaluation.\n\nFor Houdini native formats, the following value should be a string specifying one of:\n\n\"point\"\n\nPoint sampling (i.e. no filtering)\n\n\"box\"\n\nBox filter (default)\n\n\"gauss\"\n\nGaussian filter\n\n\"bartlett\"\n\nBartlett/Triangular filter\n\n\"sinc\"\n\nSinc sharpening filter\n\n\"hanning\"\n\nHanning filter\n\n\"blackman\"\n\nBlackman filter\n\n\"catrom\"\n\nCatmull-Rom filter\n\nFor all other formats (loaded by OpenImageIO), specifying the \"point\" filter sets the OIIO interpolation mode to \"closest\" and disables MIP mapping. Any other value uses OIIO smart-bicubic interpolation. You can get finer control using the \"filtermode\" variadic argument (see below).\n\n\"xfilter\", string\n\n(AKA ufilter, sfilter) Specifies the filter for the X direction. The filters are the same as with filter.\n\n\"yfilter\", string\n\n(AKA vfilter, tfilter) Specifies the filter for the Y direction. The filters are the same as with filter.\n\n\"filtermode\", string\n\nFor Houdini native formats, VEX also supports simpler filtering. The filtermode can be set to one of:\n\nfilter\n\nUse the filter specified by the filter keyword argument.\n\nbilinear\n\nUse simple bilinear filtering. This is the fastest specialized filtering mode, but provides the lowest quality filtering.\n\nbiquadratic\n\nUse simple quadratic filtering (order 3 filtering).\n\nbicubic\n\nUse simple bicubic filtering.\n\nWhen the filtermode is set to bilinear, biquadratic or bicubic, several arguments (like filter and width) are ignored and a fixed interpolation filter is used instead. Other arguments (notably the lerp and blur keywords) are still valid.\n\nFor all other formats (loaded by OpenImageIO) you can set the filtermode to \"filter\" (see \"filter\" above), \"bilinear\", \"biquadratic\", or \"bicubic\".\n\n\"width\", float =1.0\n\nFor Houdini native formats, this sets the filter width in both X and Y directions.\n\nFor all other formats (loaded by OpenImageIO), this sets the OIIO swidth and twidth options.\n\n\"xwidth\", float\n\n(AKA uwidth, swidth) Filter width in the X direction.\n\n\"ywidth\", float\n\n(AKA vwidth, twidth) Filter width in the Y direction.\n\n\"zwidth\", float\n\nFilter width in the Z direction (for shadow maps). This is measured in world space units, unlike the other width arguments.\n\n\"extrapolate\", int\n\nwhether to use derivative extrapolation when computing anti-aliasing information. Extrapolation of derivatives is on by default. The argument should be either 0 or 1.\n\n\"lerp\", int\n\nFor Houdini native formats, this specifies whether RAT files should interpolate between different MIP levels. By default, this is turned off. Turning interpolation on will help remove discontinuities when different MIP levels of a .rat file are accessed. However, the results of texture evaluation will be slightly softer (i.e. blurrier) and will take more time.\n\nThere are four possible values for this argument.\n\n0\n\nDisable MIP map interpolation (fastest).\n\n1\n\nApproximate MIP map interpolation (fast).\n\n2\n\nHigh Quality MIP map interpolation (slower but higher quality).\n\n3\n\nAnisotropic MIP map interpolation (slowest but highest quality). Currently unsupported by .rat format (falls back to 2).\n\nFor all other formats (loaded by OpenImageIO), a value of 0 specifies a single MIP level, 1 and 2 specifies trilinear interpolation, and 3 specifies anisotropic interpolation.\n\n\"depthinterp\", string\n\nSpecifies the depth interpolation mode for deep shadow maps, to control the opacity value that will be returned when the map is sampled between two z-records.\n\nThe argument must be a string.\n\ndiscrete\n\n(default) Return the first z-record before the sample point.\n\nlinear\n\nLinearly interpolate the opacities of the z-records before and after the sample point.\n\nSee deep shadow maps for more on the difference between the two modes.\n\n\"beerlambert\", int\n\nWhen evaluating volumetric deep shadow maps, this will enable Beer-Lambert interpolation of opacity. Beer-Lambert is more a accurate but more expensive form of interpolation.\n\nThe argument should be either 0 or 1.\n\n\"srccolorspace\", string\n\nSpecifies the color space in which the texture is stored. When texture values are accessed, they will be translated from this space into linear space for rendering if needed.\n\nauto\n\n(default) Determine the source color space based on the file. Currently, this will assume sRGB color space for 8-bit textures and linear for all other textures.\n\nlinear\n\nTransform to linear space. This currently only affects 8-bit textures, since all others are assumed to be already in linear space. Use this option to force linear interpretation of textures used for bump or displacement maps.\n\nsRGB\n\nForcibly translate from sRGB color space to linear space regardless of the bit-depth or number of channels in the texture.\n\nrec709\n\nConvert from Rec709 color space to linear space.\n\ngamma22\n\nConvert from Gamma 2.2 color space to linear space.\n\nraw\n\nUse map colors untransformed\n\nThe srccolorspace argument can also be any color space known to OpenColorIO.\n\n\"face\",\n\nWhen using a Ptex texture map, the face argument is used to specify the face for ptexture lookup. Has no effect for OpenImageIO formats.\n\n\"ptexorient\", int\n\nWhen using Ptex textures, the implicit texture coordinates on polygons are used as the interpolants for texture lookup (combined with the face). However, different software may have different beliefs about winding and orientation. This keyword argument allows you to control the interpretation of orientation for Houdini polygons. The ptexorient expects an integer argument which is composed of a bit-field\n\n• bit 0×01: Complement the s coordinate\n• bit 0×02: Complement the t coordinate\n• bit 0×04: Swap the s and t coordinates\n\nFor example, a value of 6 (0×4|0×2) is equivalent to calling texture(map, 1-t, s) instead of texture(map, s, t).\n\nThe default ptexorient is 0, which works correctly with the examples found at http://ptex.us.\n\nHas no effect for OpenImageIO formats.\n\n\"iesnormalization\", string =\"maxvalue\"\n\nSelect different methods of normalizing IES map’s output values when querying via environment() function.\n\nnone\n\nUse raw values scaled by the candela multiplier in the header.\n\nmaxvalue\n\n(default) Normalized by the maximum value. This is legacy behavior used by mantra’s default light shader.\n\npreserveenergy\n\nNormalized by values integrated over coverage angles, so that IES profile affects shaping of the light while preserving its overall energy output."
+      ],
+      "arguments": [
+        {
+          "name": "\"wrap\", string =\"repeat\"",
+          "description_en": "repeat or periodic\n\nThe image map will repeat outside the range 0 to 1. Basically, the integer component of the texture coordinate is ignored. This is the default.\n\nclamp or edge or streak\n\nThe texture coordinates will be clamped to the range 0 to 1. This causes evaluations outside the range to evaluate to the color at the closest edge of the image (the border pixels are streaked outside the range).\n\nblack or decal or color\n\nCoordinates outside the range 0 to 1 will evaluate to the border color (rather than a color in the image). The border color is black (i.e. 0) by default."
+        },
+        {
+          "name": "\"uwrap\", string",
+          "description_en": "(AKA swrap) Specifies the behavior when the u coordinate is outside the range 0 to 1. The values are the same as with wrap."
+        },
+        {
+          "name": "\"vwrap\", string",
+          "description_en": "(AKA twrap) Specifies the behavior when the v coordinate is outside the range 0 to 1. The values are the same as with wrap."
+        },
+        {
+          "name": "\"border\", float|vector|vector4 =0",
+          "description_en": "Specifies the border color when Black/Decal/Color wrapping is used. Has no effect for OpenImageIO formats."
+        },
+        {
+          "name": "\"default_color\", float|vector|vector4",
+          "description_en": "Specifies the color to use when the texture map cannot be found. If this argument is not given, the color is set by the HOUDINI_DEFAULT_TEXTURE_COLOR variable."
+        },
+        {
+          "name": "\"channel\",",
+          "description_en": "Specifies the color channel for textures that have multiple color planes (for example, diffuse_indirect or N). For ptex images, this specifies the index of the first channel (for example, 0 or 4)."
+        },
+        {
+          "name": "\"blur\", float",
+          "description_en": "Blurs in x and y directions. Blur is measured as a percentage of the image size - so a blur of 0.1 will blur 10% of the image width. Use xblur and yblur if you need different blur amounts in either dimension."
+        },
+        {
+          "name": "\"xblur\",",
+          "description_en": "(AKA ublur, sblur) Blur amount in the x image direction."
+        },
+        {
+          "name": "\"yblur\",",
+          "description_en": "(AKA vblur, tblur) Blur amount in the y image direction."
+        },
+        {
+          "name": "\"pixelblur\", float",
+          "description_en": "Blurs the texture by a floating point number of pixels. Has no effect for OpenImageIO formats.\n\nCf = texture(\"map.rat\", ss, tt, \"pixelblur\", 2.0);"
+        },
+        {
+          "name": "\"xpixelblur\", float",
+          "description_en": "Blurs the texture by a floating point number of pixels in the X direction."
+        },
+        {
+          "name": "\"ypixelblur\", float",
+          "description_en": "Blurs the texture by a floating point number of pixels in the Y direction."
+        },
+        {
+          "name": "\"filter\", string =\"box\"",
+          "description_en": "Specifies the type of anti-aliasing filter to be used for evaluation.\n\nFor Houdini native formats, the following value should be a string specifying one of:\n\n\"point\"\n\nPoint sampling (i.e. no filtering)\n\n\"box\"\n\nBox filter (default)\n\n\"gauss\"\n\nGaussian filter\n\n\"bartlett\"\n\nBartlett/Triangular filter\n\n\"sinc\"\n\nSinc sharpening filter\n\n\"hanning\"\n\nHanning filter\n\n\"blackman\"\n\nBlackman filter\n\n\"catrom\"\n\nCatmull-Rom filter\n\nFor all other formats (loaded by OpenImageIO), specifying the \"point\" filter sets the OIIO interpolation mode to \"closest\" and disables MIP mapping. Any other value uses OIIO smart-bicubic interpolation. You can get finer control using the \"filtermode\" variadic argument (see below)."
+        },
+        {
+          "name": "\"xfilter\", string",
+          "description_en": "(AKA ufilter, sfilter) Specifies the filter for the X direction. The filters are the same as with filter."
+        },
+        {
+          "name": "\"yfilter\", string",
+          "description_en": "(AKA vfilter, tfilter) Specifies the filter for the Y direction. The filters are the same as with filter."
+        },
+        {
+          "name": "\"filtermode\", string",
+          "description_en": "For Houdini native formats, VEX also supports simpler filtering. The filtermode can be set to one of:\n\nfilter\n\nUse the filter specified by the filter keyword argument.\n\nbilinear\n\nUse simple bilinear filtering. This is the fastest specialized filtering mode, but provides the lowest quality filtering.\n\nbiquadratic\n\nUse simple quadratic filtering (order 3 filtering).\n\nbicubic\n\nUse simple bicubic filtering.\n\nWhen the filtermode is set to bilinear, biquadratic or bicubic, several arguments (like filter and width) are ignored and a fixed interpolation filter is used instead. Other arguments (notably the lerp and blur keywords) are still valid.\n\nFor all other formats (loaded by OpenImageIO) you can set the filtermode to \"filter\" (see \"filter\" above), \"bilinear\", \"biquadratic\", or \"bicubic\"."
+        },
+        {
+          "name": "\"width\", float =1.0",
+          "description_en": "For Houdini native formats, this sets the filter width in both X and Y directions.\n\nFor all other formats (loaded by OpenImageIO), this sets the OIIO swidth and twidth options."
+        },
+        {
+          "name": "\"xwidth\", float",
+          "description_en": "(AKA uwidth, swidth) Filter width in the X direction."
+        },
+        {
+          "name": "\"ywidth\", float",
+          "description_en": "(AKA vwidth, twidth) Filter width in the Y direction."
+        },
+        {
+          "name": "\"zwidth\", float",
+          "description_en": "Filter width in the Z direction (for shadow maps). This is measured in world space units, unlike the other width arguments."
+        },
+        {
+          "name": "\"extrapolate\", int",
+          "description_en": "whether to use derivative extrapolation when computing anti-aliasing information. Extrapolation of derivatives is on by default. The argument should be either 0 or 1."
+        },
+        {
+          "name": "\"lerp\", int",
+          "description_en": "For Houdini native formats, this specifies whether RAT files should interpolate between different MIP levels. By default, this is turned off. Turning interpolation on will help remove discontinuities when different MIP levels of a .rat file are accessed. However, the results of texture evaluation will be slightly softer (i.e. blurrier) and will take more time.\n\nThere are four possible values for this argument.\n\n0\n\nDisable MIP map interpolation (fastest).\n\n1\n\nApproximate MIP map interpolation (fast).\n\n2\n\nHigh Quality MIP map interpolation (slower but higher quality).\n\n3\n\nAnisotropic MIP map interpolation (slowest but highest quality). Currently unsupported by .rat format (falls back to 2).\n\nFor all other formats (loaded by OpenImageIO), a value of 0 specifies a single MIP level, 1 and 2 specifies trilinear interpolation, and 3 specifies anisotropic interpolation."
+        },
+        {
+          "name": "\"depthinterp\", string",
+          "description_en": "Specifies the depth interpolation mode for deep shadow maps, to control the opacity value that will be returned when the map is sampled between two z-records.\n\nThe argument must be a string.\n\ndiscrete\n\n(default) Return the first z-record before the sample point.\n\nlinear\n\nLinearly interpolate the opacities of the z-records before and after the sample point.\n\nSee deep shadow maps for more on the difference between the two modes."
+        },
+        {
+          "name": "\"beerlambert\", int",
+          "description_en": "When evaluating volumetric deep shadow maps, this will enable Beer-Lambert interpolation of opacity. Beer-Lambert is more a accurate but more expensive form of interpolation.\n\nThe argument should be either 0 or 1."
+        },
+        {
+          "name": "\"srccolorspace\", string",
+          "description_en": "Specifies the color space in which the texture is stored. When texture values are accessed, they will be translated from this space into linear space for rendering if needed.\n\nauto\n\n(default) Determine the source color space based on the file. Currently, this will assume sRGB color space for 8-bit textures and linear for all other textures.\n\nlinear\n\nTransform to linear space. This currently only affects 8-bit textures, since all others are assumed to be already in linear space. Use this option to force linear interpretation of textures used for bump or displacement maps.\n\nsRGB\n\nForcibly translate from sRGB color space to linear space regardless of the bit-depth or number of channels in the texture.\n\nrec709\n\nConvert from Rec709 color space to linear space.\n\ngamma22\n\nConvert from Gamma 2.2 color space to linear space.\n\nraw\n\nUse map colors untransformed\n\nThe srccolorspace argument can also be any color space known to OpenColorIO."
+        },
+        {
+          "name": "\"face\",",
+          "description_en": "When using a Ptex texture map, the face argument is used to specify the face for ptexture lookup. Has no effect for OpenImageIO formats."
+        },
+        {
+          "name": "\"ptexorient\", int",
+          "description_en": "When using Ptex textures, the implicit texture coordinates on polygons are used as the interpolants for texture lookup (combined with the face). However, different software may have different beliefs about winding and orientation. This keyword argument allows you to control the interpretation of orientation for Houdini polygons. The ptexorient expects an integer argument which is composed of a bit-field\n\n• bit 0×01: Complement the s coordinate\n• bit 0×02: Complement the t coordinate\n• bit 0×04: Swap the s and t coordinates\n\nFor example, a value of 6 (0×4|0×2) is equivalent to calling texture(map, 1-t, s) instead of texture(map, s, t).\n\nThe default ptexorient is 0, which works correctly with the examples found at http://ptex.us.\n\nHas no effect for OpenImageIO formats."
+        },
+        {
+          "name": "\"iesnormalization\", string =\"maxvalue\"",
+          "description_en": "Select different methods of normalizing IES map’s output values when querying via environment() function.\n\nnone\n\nUse raw values scaled by the candela multiplier in the header.\n\nmaxvalue\n\n(default) Normalized by the maximum value. This is legacy behavior used by mantra’s default light shader.\n\npreserveenergy\n\nNormalized by values integrated over coverage angles, so that IES profile affects shaping of the light while preserving its overall energy output."
+        }
+      ],
+      "returns_en": "If you call the function with a vector4 return type, the fourth component is the alpha channel of the texture. If the image does not have alpha, the fourth component is always 1.",
+      "related": [
+        "rawcolormap",
+        "texture",
+        "blackbody",
+        "ctransform",
+        "environment",
+        "hsvtorgb",
+        "integratehoseksky",
+        "luminance",
+        "ocio_activedisplays",
+        "ocio_activeviews",
+        "ocio_aliases",
+        "ocio_bestname",
+        "ocio_import",
+        "ocio_nanocolorname",
+        "ocio_openusdname",
+        "ocio_parsecolorspace",
+        "ocio_roles",
+        "ocio_spaces",
+        "ocio_transform",
+        "ocio_transformview",
+        "ocio_transformviewreverse",
+        "rgbtohsv",
+        "rgbtoxyz",
+        "xyztorgb",
+        "depthmap",
+        "dsmpixel",
+        "filter_remap",
+        "importance_remap",
+        "pcclose",
+        "pcexport",
+        "pcopen",
+        "pcopenlod",
+        "pcsampleleaf",
+        "pcwrite",
+        "ptexture",
+        "shadowmap",
+        "teximport",
+        "texture3d",
+        "writepixel",
+        "tw_nspace",
+        "tw_space",
+        "tw_vspace",
+        "wt_nspace",
+        "wt_space",
+        "wt_vspace",
+        "expand_udim",
+        "has_udim",
+        "photonmap",
+        "texprintf",
+        "uvdist"
+      ],
+      "official_examples": []
+    },
+    {
+      "id": "depthmap",
+      "name": "depthmap",
+      "category": "Texturing",
+      "summary_en": "The depthmap functions work on an image which was rendered as a z-depth image from mantra.",
+      "signatures": [
+        "float depthmap(string filename, vector uvw)",
+        "float depthmap(string filename, float u, float v)"
+      ],
+      "description_en": [
+        "The depthmap functions work on an image which was rendered as a z-depth image from mantra. They return the floating point distance from the camera to the pixel in question. There is no area sampling done when sampling depth values. As well, if the u/v values are not in the range 0 to 1, a value of 1E6 will be returned (indicating a “far” value)."
+      ],
+      "arguments": [],
+      "returns_en": "",
+      "related": [
+        "shadowmap",
+        "colormap",
+        "dsmpixel",
+        "environment",
+        "filter_remap",
+        "importance_remap",
+        "pcclose",
+        "pcexport",
+        "pcopen",
+        "pcopenlod",
+        "pcsampleleaf",
+        "pcwrite",
+        "ptexture",
+        "rawcolormap",
+        "teximport",
+        "texture",
+        "texture3d",
+        "writepixel",
+        "tw_nspace",
+        "tw_space",
+        "tw_vspace",
+        "wt_nspace",
+        "wt_space",
+        "wt_vspace"
+      ],
+      "official_examples": []
+    }
+  ]
+}

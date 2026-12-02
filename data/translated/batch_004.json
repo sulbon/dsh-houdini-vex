@@ -1,0 +1,314 @@
+{
+  "batch_id": "batch_004",
+  "functions": [
+    {
+      "id": "hasprimattrib",
+      "summary_zh": "检查几何体上是否存在指定的 prim 属性。",
+      "description_zh": [
+        "如果该属性存在则返回 1，否则返回 0。"
+      ],
+      "arguments_zh": [
+        "在节点上下文（例如 wrangle SOP）中运行时，此参数可以是一个整数，表示要读取几何体的输入编号（从 0 开始）。\n\n或者，该参数也可以是一个字符串，用于指定要读取的几何体文件（例如 .bgeo）。在 Houdini 内部运行时，还可以是 op:/path/to/sop 形式的引用。"
+      ],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "检查 prim 属性是否存在",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 检查输入 0 的几何体上是否存在名为 \"foo\" 的 prim 属性\nint exists = hasprimattrib(0, \"foo\");\nif (exists) {\n    printf(\"prim attribute foo exists\\n\");\n} else {\n    // 属性不存在时走默认分支，避免后续 primattrib 读取到 0\n    printf(\"prim attribute foo missing, using defaults\\n\");\n}\n",
+          "note_zh": "在 Detail Wrangle 中先用 hasprimattrib 判断输入几何体的 prim 属性是否存在，再决定是否继续读取；把 0 换成其它输入编号即可检查其他输入的 geometry。"
+        }
+      ]
+    },
+    {
+      "id": "hasvertexattrib",
+      "summary_zh": "检查几何体上是否存在指定的 vertex 属性。",
+      "description_zh": [
+        "如果该属性存在则返回 1，否则返回 0。"
+      ],
+      "arguments_zh": [
+        "在节点上下文（例如 wrangle SOP）中运行时，此参数可以是一个整数，表示要读取几何体的输入编号（从 0 开始）。\n\n或者，该参数也可以是一个字符串，用于指定要读取的几何体文件（例如 .bgeo）。在 Houdini 内部运行时，还可以是 op:/path/to/sop 形式的引用。"
+      ],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "检查 vertex 属性是否存在",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 判断输入几何体的 vertex 属性 \"uv\" 是否存在\nint has_uv = hasvertexattrib(0, \"uv\");\nif (has_uv) {\n    printf(\"vertex attribute uv exists\\n\");\n}\n// 返回值也可以直接用在条件表达式里\nif (!hasvertexattrib(0, \"Cd\")) {\n    printf(\"vertex attribute Cd missing\\n\");\n}\n",
+          "note_zh": "hasvertexattrib 只做存在性判断，不读取数据；示例演示了先存到变量再用、以及直接取反两种常见写法。"
+        }
+      ]
+    },
+    {
+      "id": "idtopoint",
+      "summary_zh": "通过 id 属性值查找对应的 point。",
+      "description_zh": [
+        "返回 id 属性中取值为给定值的 point 编号。如果没有 point 具有该 ID，则返回 -1。",
+        "如果几何体没有 id 属性，则 point 编号会被当作 id 使用。此时函数会直接返回传入的 id 值，除非该值大于源几何体的 point 数量，这种情况下函数返回 -1。",
+        "如果要按 name 属性值查找 point，请使用 nametopoint；如果要按任意字符串或整数属性值查找 point，请使用 findattribval。"
+      ],
+      "arguments_zh": [
+        "在节点上下文（例如 wrangle SOP）中运行时，此参数可以是一个整数，表示要读取几何体的输入编号（从 0 开始）。\n\n或者，该参数也可以是一个字符串，用于指定要读取的几何体文件（例如 .bgeo）。在 Houdini 内部运行时，还可以是 op:/path/to/sop 形式的引用。"
+      ],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "用 id 属性查找 point",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 通过 id 属性值 3 查找对应的 point 编号\nint pid = idtopoint(0, 3);\nif (pid >= 0) {\n    // 找到后用 point() 读取该 point 的位置\n    vector pos = point(0, \"P\", pid);\n    printf(\"id 3 -> point %d\\n\", pid);\n    printf(\"position: %g %g %g\\n\", pos.x, pos.y, pos.z);\n} else {\n    printf(\"no point with id 3\\n\");\n}\n",
+          "note_zh": "id 属性常用于在模拟或缓存之间稳定追踪 point；注意函数返回 -1 表示查无此 id，读取前务必判断。"
+        }
+      ]
+    },
+    {
+      "id": "idtoprim",
+      "summary_zh": "通过 id 属性值查找对应的图元。",
+      "description_zh": [
+        "返回 id 属性中取值为给定值的图元编号。如果没有图元具有该 ID，则返回 -1。",
+        "如果几何体没有 id 属性，则图元编号会被当作 id 使用。此时函数会直接返回传入的 id 值，除非该值大于源几何体的 point 数量，这种情况下函数返回 -1。",
+        "如果要按 name 属性值查找图元，请使用 nametoprim；如果要按任意字符串或整数属性值查找图元，请使用 findattribval。"
+      ],
+      "arguments_zh": [
+        "在节点上下文（例如 wrangle SOP）中运行时，此参数可以是一个整数，表示要读取几何体的输入编号（从 0 开始）。\n\n或者，该参数也可以是一个字符串，用于指定要读取的几何体文件（例如 .bgeo）。在 Houdini 内部运行时，还可以是 op:/path/to/sop 形式的引用。"
+      ],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "用 id 属性查找图元",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 按 id 属性值 2 查找对应的 prim 编号\nint prim_id = idtoprim(0, 2);\nif (prim_id >= 0) {\n    // 查询该图元的顶点数，确认拿到的是真实图元\n    int nvtx = primvertexcount(0, prim_id);\n    printf(\"id 2 -> prim %d with %d vertices\\n\", prim_id, nvtx);\n} else {\n    printf(\"no primitive with id 2\\n\");\n}\n",
+          "note_zh": "返回值小于 0 表示没有匹配的图元；示例用 primvertexcount 验证查到的图元，实际使用中通常接着调用 prim() 或 primuv() 读取数据。"
+        }
+      ]
+    },
+    {
+      "id": "nametopoint",
+      "summary_zh": "通过 name 属性值查找对应的 point。",
+      "description_zh": [
+        "如果要按 id 属性值查找图元，请使用 idtoprim；如果要按任意字符串或整数属性值查找 point，请使用 findattribval。"
+      ],
+      "arguments_zh": [
+        "在节点上下文（例如 wrangle SOP）中运行时，此参数可以是一个整数，表示要读取几何体的输入编号（从 0 开始）。\n\n或者，该参数也可以是一个字符串，用于指定要读取的几何体文件（例如 .bgeo）。在 Houdini 内部运行时，还可以是 op:/path/to/sop 形式的引用。"
+      ],
+      "returns_zh": "name 属性中取值为给定值的 point 编号。如果没有 point 使用该名称，或者几何体没有 name 属性，则返回 -1。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "按 name 查找 point",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 按 name 属性查找名为 \"tip\" 的 point\nint pid = nametopoint(0, \"tip\");\nif (pid >= 0) {\n    vector pos = point(0, \"P\", pid);\n    printf(\"name tip -> point %d\\n\", pid);\n}\n",
+          "note_zh": "适合在导入的模型上按命名定位特定 point（例如标记点）；查不到或缺少 name 属性时会返回 -1。"
+        }
+      ]
+    },
+    {
+      "id": "nametoprim",
+      "summary_zh": "通过 name 属性值查找对应的图元。",
+      "description_zh": [
+        "如果要按 id 属性值查找 point，请使用 idtopoint；如果要按任意字符串或整数属性值查找图元，请使用 findattribval。"
+      ],
+      "arguments_zh": [
+        "在节点上下文（例如 wrangle SOP）中运行时，此参数可以是一个整数，表示要读取几何体的输入编号（从 0 开始）。\n\n或者，该参数也可以是一个字符串，用于指定要读取的几何体文件（例如 .bgeo）。在 Houdini 内部运行时，还可以是 op:/path/to/sop 形式的引用。"
+      ],
+      "returns_zh": "name 属性中取值为给定值的图元编号。如果没有图元使用该名称，或者几何体没有 name 属性，则返回 -1。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "按 name 查找图元",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 按 name 属性查找名为 \"piece0\" 的 prim\nint prim_id = nametoprim(0, \"piece0\");\nif (prim_id >= 0) {\n    int nvtx = primvertexcount(0, prim_id);\n    printf(\"name piece0 -> prim %d, %d vertices\\n\", prim_id, nvtx);\n}\n",
+          "note_zh": "碎片化或打包的几何体常带 name 属性，可用该函数定位指定碎块的图元；返回 -1 表示名称不存在或几何体没有 name 属性。"
+        }
+      ]
+    },
+    {
+      "id": "nuniqueval",
+      "summary_zh": "返回某个属性的所有取值中不同值的数量。",
+      "description_zh": [
+        "返回某个属性的所有取值中不同值的数量。可以使用 uniqueval 遍历这组唯一值。"
+      ],
+      "arguments_zh": [
+        "在节点上下文（例如 wrangle SOP）中运行时，此参数可以是一个整数，表示要读取几何体的输入编号（从 0 开始）。\n\n或者，该参数也可以是一个字符串，用于指定要读取的几何体文件（例如 .bgeo）。在 Houdini 内部运行时，还可以是 op:/path/to/sop 形式的引用。",
+        "取值为 \"detail\"（或 \"global\"）、\"point\"、\"prim\"（或 \"primitive\"）或 \"vertex\" 之一。"
+      ],
+      "returns_zh": "",
+      "example_notes_zh": [
+        ""
+      ],
+      "generated_examples": []
+    },
+    {
+      "id": "point",
+      "summary_zh": "从几何体中读取 point 属性值。",
+      "description_zh": [],
+      "arguments_zh": [
+        "在节点上下文（例如 wrangle SOP）中运行时，此参数可以是一个整数，表示要读取几何体的输入编号（从 0 开始）。\n\n或者，该参数也可以是一个字符串，用于指定要读取的几何体文件（例如 .bgeo）。在 Houdini 内部运行时，还可以是 op:/path/to/sop 形式的引用。",
+        "要读取的属性（或 intrinsic）名称。",
+        "要读取该属性的 point 编号。"
+      ],
+      "returns_zh": "给定 point 编号上指定属性的值；如果该属性或 point 不存在，则返回 0。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "遍历 point 读取属性",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 遍历所有 point，读取位置 P 与自定义属性 mass\nint n = npoints(0);\nfor (int i = 0; i < n; i++) {\n    vector pos = point(0, \"P\", i);\n    float mass = point(0, \"mass\", i);\n    printf(\"point %d pos %g %g %g mass %g\\n\",\n        i, pos.x, pos.y, pos.z, mass);\n}\n",
+          "note_zh": "point() 在 detail/prim 上下文中也能安全读取任意 point 的属性；属性不存在时返回 0，因此循环前可用 haspointattrib 先做检查。"
+        }
+      ]
+    },
+    {
+      "id": "pointattrib",
+      "summary_zh": "从几何体中读取 point 属性值，并输出读取成功标志。",
+      "description_zh": [],
+      "arguments_zh": [
+        "在节点上下文（例如 wrangle SOP）中运行时，此参数可以是一个整数，表示要读取几何体的输入编号（从 0 开始）。\n\n或者，该参数也可以是一个字符串，用于指定要读取的几何体文件（例如 .bgeo）。在 Houdini 内部运行时，还可以是 op:/path/to/sop 形式的引用。",
+        "如果属性存在且读取成功，函数会把该变量覆盖为 1，否则为 0。"
+      ],
+      "returns_zh": "给定 point 编号上指定属性的值；如果该属性或 point 不存在，则返回 0。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "读取 Cd 并判断是否成功",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 读取 point 0 的 Cd，并通过 success 标志判断结果是否有效\nint success = 0;\nvector cd = pointattrib(0, \"Cd\", 0, success);\nif (success) {\n    printf(\"Cd: %g %g %g\\n\", cd.x, cd.y, cd.z);\n} else {\n    printf(\"Cd not found on point 0\\n\");\n}\n",
+          "note_zh": "与 point() 不同，pointattrib() 通过引用参数 success 区分“读到的值是 0”和“属性不存在”，适合需要可靠判定的场合。"
+        }
+      ]
+    },
+    {
+      "id": "pointattribsize",
+      "summary_zh": "返回几何体 point 属性的分量数量。",
+      "description_zh": [
+        "更多信息请参见 attribsize。",
+        "如果找不到该属性，则返回 0。"
+      ],
+      "arguments_zh": [
+        "在节点上下文（例如 wrangle SOP）中运行时，此参数可以是一个整数，表示要读取几何体的输入编号（从 0 开始）。\n\n或者，该参数也可以是一个字符串，用于指定要读取的几何体文件（例如 .bgeo）。在 Houdini 内部运行时，还可以是 op:/path/to/sop 形式的引用。"
+      ],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "查询 point 属性的 size",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 查询 point 属性 P 与 Cd 的分量数量\nint psize = pointattribsize(0, \"P\");\nint cdsize = pointattribsize(0, \"Cd\");\nprintf(\"P size: %d\\n\", psize);\nprintf(\"Cd size: %d\\n\", cdsize);\n// 返回 0 说明属性不存在\nif (psize == 0) {\n    printf(\"P attribute missing\\n\");\n}\n",
+          "note_zh": "size 表示属性每个元素占用的浮点分量数，例如 vector 为 3；常与 pointattribtype 配合，在读取前确认属性布局。"
+        }
+      ]
+    },
+    {
+      "id": "pointattribtype",
+      "summary_zh": "返回几何体 point 属性的类型。",
+      "description_zh": [
+        "更多信息请参见 attribtype。"
+      ],
+      "arguments_zh": [
+        "在节点上下文（例如 wrangle SOP）中运行时，此参数可以是一个整数，表示要读取几何体的输入编号（从 0 开始）。\n\n或者，该参数也可以是一个字符串，用于指定要读取的几何体文件（例如 .bgeo）。在 Houdini 内部运行时，还可以是 op:/path/to/sop 形式的引用。"
+      ],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "查询 point 属性的类型代码",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 查询 point 属性 P 的类型代码\nint t = pointattribtype(0, \"P\");\nprintf(\"P type code: %d\\n\", t);\n// 代码非 0 说明属性存在，可据此选择读取方式\nif (t != 0) {\n    printf(\"P attribute exists\\n\");\n}\n",
+          "note_zh": "类型代码与 attribtype 一致（float、int、vector 等各有编号）；需要可读的类型名时改用 pointattribtypeinfo。"
+        }
+      ]
+    },
+    {
+      "id": "pointattribtypeinfo",
+      "summary_zh": "返回几何体 point 属性的类型信息。",
+      "description_zh": [
+        "更多信息请参见 attribtypeinfo。"
+      ],
+      "arguments_zh": [
+        "在节点上下文（例如 wrangle SOP）中运行时，此参数可以是一个整数，表示要读取几何体的输入编号（从 0 开始）。\n\n或者，该参数也可以是一个字符串，用于指定要读取的几何体文件（例如 .bgeo）。在 Houdini 内部运行时，还可以是 op:/path/to/sop 形式的引用。"
+      ],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "查询 point 属性的类型信息",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 查询 point 属性 P 的类型信息字符串\nstring info = pointattribtypeinfo(0, \"P\");\nprintf(\"P typeinfo: %s\\n\", info);\n// 类型信息可用于区分 normal、texture 等用途\nif (info == \"normal\") {\n    printf(\"P is tagged as a normal\\n\");\n}\n",
+          "note_zh": "typeinfo 是 Houdini 用于标记属性语义的字符串（如 \"normal\"、\"texture\"、\"color\"），在需要按语义处理属性时很有用。"
+        }
+      ]
+    },
+    {
+      "id": "pointlocaltransforms",
+      "summary_zh": "根据 point 索引数组返回对应的局部变换数组。",
+      "description_zh": [
+        "返回与给定 point 索引数组关联的局部变换数组。该函数查询的是 4@localtransform 属性。"
+      ],
+      "arguments_zh": [
+        "在节点上下文（例如 wrangle SOP）中运行时，此参数可以是一个整数，表示要读取几何体的输入编号（从 0 开始）。\n\n或者，该参数也可以是一个字符串，用于指定要读取的几何体文件（例如 .bgeo）。在 Houdini 内部运行时，还可以是 op:/path/to/sop 形式的引用。",
+        "要查询的 point 索引数组。"
+      ],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "批量读取 localtransform",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 批量读取 point 0-2 的 localtransform（来自 4@localtransform）\nint pts[] = {0, 1, 2};\nmatrix xforms[] = pointlocaltransforms(0, pts);\nprintf(\"read %d local transforms\\n\", len(xforms));\n// 结果数组与索引数组一一对应\nfor (int i = 0; i < len(xforms); i++) {\n    matrix m = xforms[i];\n    printf(\"point %d transform ready\\n\", pts[i]);\n}\n",
+          "note_zh": "localtransform 用于记录 point 的局部坐标系（常用于 KineFX 或实例化）；返回数组长度与传入的索引数组一致。"
+        }
+      ]
+    },
+    {
+      "id": "pointtransform",
+      "summary_zh": "根据 point 索引返回该 point 的变换矩阵。",
+      "description_zh": [
+        "使用标准的实例化 point 属性计算该 point 的变换。"
+      ],
+      "arguments_zh": [
+        "在节点上下文（例如 wrangle SOP）中运行时，此参数可以是一个整数，表示要读取几何体的输入编号（从 0 开始）。\n\n或者，该参数也可以是一个字符串，用于指定要读取的几何体文件（例如 .bgeo）。在 Houdini 内部运行时，还可以是 op:/path/to/sop 形式的引用。",
+        "要查询的 point 索引。"
+      ],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "构建实例化变换",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 用标准实例化属性（P、orient、scale 等）构建 point 0 的变换\nmatrix xform = pointtransform(0, 0);\n// 把本地空间的原点变换到世界空间\nvector local_pos = {0, 0, 0};\nvector world_pos = local_pos * xform;\nprintf(\"origin -> %g %g %g\\n\",\n    world_pos.x, world_pos.y, world_pos.z);\n",
+          "note_zh": "pointtransform 组合了 P、orient、scale、pscale 等实例化属性；VEX 中按行向量约定写成 vector * matrix。"
+        }
+      ]
+    },
+    {
+      "id": "pointtransformrigid",
+      "summary_zh": "根据 point 索引返回该 point 的刚体变换矩阵。",
+      "description_zh": [
+        "返回与给定 point 索引关联的刚体变换。该函数使用标准的实例化 point 属性来构建矩阵，并通过极分解（polar decomposition）使其成为刚体变换。"
+      ],
+      "arguments_zh": [
+        "在节点上下文（例如 wrangle SOP）中运行时，此参数可以是一个整数，表示要读取几何体的输入编号（从 0 开始）。\n\n或者，该参数也可以是一个字符串，用于指定要读取的几何体文件（例如 .bgeo）。在 Houdini 内部运行时，还可以是 op:/path/to/sop 形式的引用。",
+        "要查询的 point 索引。"
+      ],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "构建刚体变换",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 构建 point 1 的刚体变换，去掉缩放等非刚体部分\nmatrix rigid = pointtransformrigid(0, 1);\n// 用单位 X 轴验证旋转结果\nvector axis = set(1, 0, 0);\nvector rotated = axis * rigid;\nprintf(\"X axis -> %g %g %g\\n\",\n    rotated.x, rotated.y, rotated.z);\n",
+          "note_zh": "与 pointtransform 不同，本函数会对矩阵做极分解，只保留旋转和平移，适合需要严格刚体（无缩放/剪切）的场合。"
+        }
+      ]
+    },
+    {
+      "id": "pointtransforms",
+      "summary_zh": "根据 point 索引数组返回变换矩阵数组（省略索引时返回全部）。",
+      "description_zh": [
+        "使用标准的实例化 point 属性，返回与给定 point 索引数组关联的变换数组。如果省略 point 索引参数，则返回所有 point 的变换。"
+      ],
+      "arguments_zh": [
+        "在节点上下文（例如 wrangle SOP）中运行时，此参数可以是一个整数，表示要读取几何体的输入编号（从 0 开始）。\n\n或者，该参数也可以是一个字符串，用于指定要读取的几何体文件（例如 .bgeo）。在 Houdini 内部运行时，还可以是 op:/path/to/sop 形式的引用。",
+        "要查询的 point 索引数组。"
+      ],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "批量获取实例化变换",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 批量获取 point 0-2 的实例化变换\nint pts[] = {0, 1, 2};\nmatrix xforms[] = pointtransforms(0, pts);\nprintf(\"transform count: %d\\n\", len(xforms));\n// 省略索引参数则返回所有 point 的变换\nmatrix all_xforms[] = pointtransforms(0);\nprintf(\"all point transforms: %d\\n\", len(all_xforms));\n",
+          "note_zh": "返回数组与索引数组顺序一致；不传索引时长度等于 npoints(0)，适合一次性把整批实例的变换取出来复用。"
+        }
+      ]
+    }
+  ]
+}

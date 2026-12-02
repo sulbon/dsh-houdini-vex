@@ -1,0 +1,171 @@
+{
+  "batch_id": "batch_051",
+  "functions": [
+    {
+      "id": "usd_iprimvartypename",
+      "summary_zh": "返回在指定 primitive 或其祖先上找到的 primvar 类型名。",
+      "description_zh": [
+        "此函数返回直接定义在给定 primitive 上的 primvar 的类型名，或是从该 primitive 的祖先继承来的 primvar 的类型名。类型名取自 USD 的值类型注册表，例如 “float”、“vector3d”、“double3” 等。"
+      ],
+      "arguments_zh": [
+        "在节点（例如 Wrangle LOP）上下文中运行时，该参数可以是一个整数，表示要读取 stage 的输入编号（从 0 开始）。这个整数等价于引用特定输入的字符串形式，例如 “opinput:0”。\n\n你也可以用该参数引用一个 USD 文件（例如 “/path/to/file.usd”），或用 op: 前缀引用另一个 LOP 节点 cook 出来的 stage（例如 “op:/stage/lop_node”）。",
+        "primitive 的路径。",
+        "primvar 名称（不含命名空间）。"
+      ],
+      "returns_zh": "值类型注册表中使用的 primvar 类型名。例如 “float”、“vector3d”、“double3” 等。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "查询 primvar 的 USD 类型名",
+          "code": "// Detail Wrangle（Run Over: Detail，LOP 中）\n// 0 表示读取第 0 个输入所对应的 stage\nstring primpath = \"/geo/box1\";\n// 返回 USD 值类型注册表中的名字，例如 \"float\" 或 \"vector3d\"\nstring ptype = usd_iprimvartypename(0, primpath, \"Cd\");\nprintf(\"Cd primvar type: %s\\n\", ptype);\n// 按类型分支处理，避免把标量当成向量使用\nif (ptype == \"vector3d\")\n    printf(\"这是一个三维向量 primvar\\n\");\n",
+          "note_zh": "在 LOP 的 Detail Wrangle 中查询 /geo/box1 上 Cd primvar 的类型名，并演示按类型名分支；若 primvar 定义在祖先 prim 上，同样能取到继承来的类型。"
+        }
+      ]
+    },
+    {
+      "id": "usd_isabstract",
+      "summary_zh": "检查该 primitive 是否为 abstract。",
+      "description_zh": [
+        "此函数检查给定的 primitive 是 abstract 还是已定义的（defined）。"
+      ],
+      "arguments_zh": [
+        "在节点（例如 Wrangle LOP）上下文中运行时，该参数可以是一个整数，表示要读取 stage 的输入编号（从 0 开始）。这个整数等价于引用特定输入的字符串形式，例如 “opinput:0”。\n\n你也可以用该参数引用一个 USD 文件（例如 “/path/to/file.usd”），或用 op: 前缀引用另一个 LOP 节点 cook 出来的 stage（例如 “op:/stage/lop_node”）。",
+        "primitive 的路径。"
+      ],
+      "returns_zh": "primitive 为 abstract 时返回 1，否则返回 0。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "判断 prim 是否为 abstract",
+          "code": "// Detail Wrangle（Run Over: Detail，LOP 中）\nstring primpath = \"/geo/box1\";\n// abstract prim 只是类型声明，不会真正出现在 stage 的层级里\nint isabs = usd_isabstract(0, primpath);\nif (isabs)\n    printf(\"%s 是 abstract prim\\n\", primpath);\nelse\n    printf(\"%s 是已定义的 prim\\n\", primpath);\n",
+          "note_zh": "对 /geo/box1 调用 usd_isabstract，用返回值区分 abstract 与已定义的 prim，结果通过 printf 输出到控制台。"
+        }
+      ]
+    },
+    {
+      "id": "usd_isactive",
+      "summary_zh": "检查该 primitive 是否处于 active 状态。",
+      "description_zh": [
+        "此函数检查给定的 primitive 是否处于 active 状态。"
+      ],
+      "arguments_zh": [
+        "在节点（例如 Wrangle LOP）上下文中运行时，该参数可以是一个整数，表示要读取 stage 的输入编号（从 0 开始）。这个整数等价于引用特定输入的字符串形式，例如 “opinput:0”。\n\n你也可以用该参数引用一个 USD 文件（例如 “/path/to/file.usd”），或用 op: 前缀引用另一个 LOP 节点 cook 出来的 stage（例如 “op:/stage/lop_node”）。",
+        "primitive 的路径。"
+      ],
+      "returns_zh": "primitive 处于 active 状态时返回 1，否则返回 0。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "统计处于 active 状态的 prim",
+          "code": "// Detail Wrangle（Run Over: Detail，LOP 中）\n// 待检查的一组 prim 路径\nstring paths[] = {\"/geo/box1\", \"/geo/box2\", \"/geo/box3\"};\nint active = 0;\nforeach (string primpath; paths)\n{\n    // 非 active 的 prim 在 stage 中会被跳过，不参与求值\n    if (usd_isactive(0, primpath))\n        active++;\n}\nprintf(\"%d of %d prims are active\\n\", active, len(paths));\n",
+          "note_zh": "遍历一组 prim 路径，用 usd_isactive 统计其中处于 active 状态的数量；非 active 的 prim 在 stage 中会被跳过而不参与求值。"
+        }
+      ]
+    },
+    {
+      "id": "usd_isarray",
+      "summary_zh": "检查该 attribute 是否为数组。",
+      "description_zh": [
+        "此函数检查给定的 attribute 是否为数组。"
+      ],
+      "arguments_zh": [
+        "在节点（例如 Wrangle LOP）上下文中运行时，该参数可以是一个整数，表示要读取 stage 的输入编号（从 0 开始）。这个整数等价于引用特定输入的字符串形式，例如 “opinput:0”。\n\n你也可以用该参数引用一个 USD 文件（例如 “/path/to/file.usd”），或用 op: 前缀引用另一个 LOP 节点 cook 出来的 stage（例如 “op:/stage/lop_node”）。",
+        "primitive 的路径。",
+        "attribute 名称。"
+      ],
+      "returns_zh": "attribute 存在且为数组时返回 1，否则返回 0。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "确认 attribute 是数组后读取元素个数",
+          "code": "// Detail Wrangle（Run Over: Detail，LOP 中）\nstring primpath = \"/geo/box1\";\nstring aname = \"colors\";\n// 先确认 attribute 存在且是数组，再安全地读取长度\nif (usd_isattrib(0, primpath, aname) && usd_isarray(0, primpath, aname))\n{\n    int n = usd_attriblen(0, primpath, aname);\n    printf(\"%s is an array with %d elements\\n\", aname, n);\n}\nelse\n{\n    printf(\"%s 不存在或不是数组\\n\", aname);\n}\n",
+          "note_zh": "用 usd_isarray 区分数组型 attribute 与标量型 attribute，只有判定为数组时才调用 usd_attriblen 取长度。"
+        }
+      ]
+    },
+    {
+      "id": "usd_isarrayiprimvar",
+      "summary_zh": "检查 USD primitive 本身或其祖先上是否存在数组 primvar。",
+      "description_zh": [
+        "此函数检查 primvar 是否为数组，前提是该 primvar 直接定义在给定 primitive 上，或是从该 primitive 的祖先继承来的。"
+      ],
+      "arguments_zh": [
+        "在节点（例如 Wrangle LOP）上下文中运行时，该参数可以是一个整数，表示要读取 stage 的输入编号（从 0 开始）。这个整数等价于引用特定输入的字符串形式，例如 “opinput:0”。\n\n你也可以用该参数引用一个 USD 文件（例如 “/path/to/file.usd”），或用 op: 前缀引用另一个 LOP 节点 cook 出来的 stage（例如 “op:/stage/lop_node”）。",
+        "primitive 的路径。",
+        "primvar 名称（不含命名空间）。"
+      ],
+      "returns_zh": "primvar 存在且为数组时返回 1，否则返回 0。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "沿父级链查找继承来的数组 primvar",
+          "code": "// Detail Wrangle（Run Over: Detail，LOP 中）\n// 子 prim 会继承父 prim 上定义的 primvar\nstring primpath = \"/geo/box1\";\nstring pname = \"Cd\";\n// 带 i 前缀的版本会沿父级链查找，父级定义的 primvar 也能命中\nif (usd_isarrayiprimvar(0, primpath, pname))\n    printf(\"%s 是数组 primvar（可能继承自祖先）\\n\", pname);\nelse\n    printf(\"%s 上找不到数组形式的 %s primvar\\n\", primpath, pname);\n",
+          "note_zh": "在 /geo/box1 上检查 Cd 是否为数组 primvar；与 usd_isarrayprimvar 不同，此函数会把祖先 prim 上定义的 primvar 也算进来。"
+        }
+      ]
+    },
+    {
+      "id": "usd_isarraymetadata",
+      "summary_zh": "检查给定的 metadata 是否为数组。",
+      "description_zh": [
+        "此函数检查给定的 metadata 是否为数组。"
+      ],
+      "arguments_zh": [
+        "在节点（例如 Wrangle LOP）上下文中运行时，该参数可以是一个整数，表示要读取 stage 的输入编号（从 0 开始）。这个整数等价于引用特定输入的字符串形式，例如 “opinput:0”。\n\n你也可以用该参数引用一个 USD 文件（例如 “/path/to/file.usd”），或用 op: 前缀引用另一个 LOP 节点 cook 出来的 stage（例如 “op:/stage/lop_node”）。",
+        "对象的路径，即 primitive、attribute 或 relationship。",
+        "metadata 名称。\n\n名称可以用命名空间访问（可能嵌套的）VtDictionary 中的值，例如 custom data dictionary，如 “customData:name” 或 “customData:name:subname”。对于不带命名空间的名称，对象 schema 需要声明相应的 metadata 才能访问，例如 “active” 或 “documentation”。"
+      ],
+      "returns_zh": "metadata 存在且为数组时返回 1，否则返回 0。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "检查 prim 上的数组型 metadata",
+          "code": "// Detail Wrangle（Run Over: Detail，LOP 中）\nstring primpath = \"/geo/box1\";\n// apiSchemas 是 prim 上常见的 token 数组型 metadata\nif (usd_isarraymetadata(0, primpath, \"apiSchemas\"))\n    printf(\"apiSchemas is an array metadata\\n\");\n// 带命名空间的名字可深入 custom data dictionary 取值\nif (usd_isarraymetadata(0, primpath, \"customData:tags\"))\n    printf(\"customData:tags is an array\\n\");\n",
+          "note_zh": "分别用无命名空间的 apiSchemas 和带命名空间的 customData:tags 调用 usd_isarraymetadata，演示 metadata 名称的两种写法。"
+        }
+      ]
+    },
+    {
+      "id": "usd_isarrayprimvar",
+      "summary_zh": "检查 USD primitive 本身是否存在数组 primvar。",
+      "description_zh": [
+        "此函数检查 primvar 是否为数组，前提是该 primvar 直接定义在给定 primitive 上。"
+      ],
+      "arguments_zh": [
+        "在节点（例如 Wrangle LOP）上下文中运行时，该参数可以是一个整数，表示要读取 stage 的输入编号（从 0 开始）。这个整数等价于引用特定输入的字符串形式，例如 “opinput:0”。\n\n你也可以用该参数引用一个 USD 文件（例如 “/path/to/file.usd”），或用 op: 前缀引用另一个 LOP 节点 cook 出来的 stage（例如 “op:/stage/lop_node”）。",
+        "primitive 的路径。",
+        "primvar 名称（不含命名空间）。"
+      ],
+      "returns_zh": "primvar 存在且为数组时返回 1，否则返回 0。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "只查 prim 自身的数组 primvar",
+          "code": "// Detail Wrangle（Run Over: Detail，LOP 中）\nstring primpath = \"/geo/box1\";\nstring pname = \"Cd\";\n// 只看 prim 自身，不会去父级链上找继承的 primvar\nif (usd_isarrayprimvar(0, primpath, pname))\n{\n    int n = usd_iprimvarlen(0, primpath, pname);\n    printf(\"%s 是数组 primvar，共 %d 个元素\\n\", pname, n);\n}\nelse\n{\n    printf(\"%s 不是本 prim 上的数组 primvar\\n\", pname);\n}\n",
+          "note_zh": "用 usd_isarrayprimvar 判断 Cd 是否为本 prim 自身定义的数组 primvar，判定通过后再用 usd_iprimvarlen 取元素个数。"
+        }
+      ]
+    },
+    {
+      "id": "usd_isattrib",
+      "summary_zh": "检查该 primitive 是否具有指定名称的 attribute。",
+      "description_zh": [
+        "此函数检查给定的 primitive 是否具有指定名称的 attribute。"
+      ],
+      "arguments_zh": [
+        "在节点（例如 Wrangle LOP）上下文中运行时，该参数可以是一个整数，表示要读取 stage 的输入编号（从 0 开始）。这个整数等价于引用特定输入的字符串形式，例如 “opinput:0”。\n\n你也可以用该参数引用一个 USD 文件（例如 “/path/to/file.usd”），或用 op: 前缀引用另一个 LOP 节点 cook 出来的 stage（例如 “op:/stage/lop_node”）。",
+        "primitive 的路径。",
+        "attribute 名称。"
+      ],
+      "returns_zh": "primitive 具有该 attribute 时返回 1，否则返回 0。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "过滤并列出 prim 上确实存在的 attribute",
+          "code": "// Detail Wrangle（Run Over: Detail，LOP 中）\nstring primpath = \"/geo/box1\";\nstring names[] = usd_attribnames(0, primpath);\nforeach (string n; names)\n{\n    // 名字来自 usd_attribnames，这里再确认一次 attribute 确实存在\n    if (usd_isattrib(0, primpath, n))\n        printf(\"attrib: %s\\n\", n);\n}\n",
+          "note_zh": "先取 /geo/box1 上的 attribute 名称数组，再对每个名字调用 usd_isattrib 确认存在后输出，这是读取 attribute 前常见的存在性检查。"
+        }
+      ]
+    }
+  ]
+}

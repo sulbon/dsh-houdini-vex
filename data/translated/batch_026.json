@@ -1,0 +1,355 @@
+{
+ "batch_id": "batch_026",
+ "functions": [
+  {
+   "id": "pcgenerate",
+   "summary_zh": "生成一个点云。",
+   "description_zh": [
+    "该函数返回指定名称点云的句柄；如果该点云尚不存在，则按指定的名称和点数新建一个点云。新建的点云最初没有任何通道，可以在 pcunshaded 循环中用 pcexport 添加通道。需要注意的是，如果 pcgenerate() 使用的是一个已存在的点云名称，该点云不会被调整为指定的点数。",
+    "建立位置通道之后，就可以调用 pcopen 查询这个生成的点云。注意调用 pcopen 会锁定指定的位置通道。点云一旦被打开，就被视为已生成（generated）。对一个已生成的点云调用 pcgenerate()，效果类似于调用 pcopen() 并请求 0 个点：在 pcunshaded 或 pciterate 循环中不会得到任何点。",
+    "该函数只把点云保存在内存中。要把点写到磁盘，请使用 pcwrite()。",
+    "注意\n\n为了与 pcopen() 保持一致，这里把该参数称为 filename。两个函数共享同一个命名空间：也就是说，如果你调用了 pcgenerate(\"myfile.pc\", ...)，之后就可以通过 pcopen(\"myfile.pc\", ...) 或 pcopenlod(\"myfile.pc\", ...) 查询 \"myfile.pc\"。\n\n反过来也成立：如果你先调用了 pcopen(\"myfile.pc\", ...)，再调用 pcgenerate(\"myfile.pc\", ...)，那么 pcgenerate() 会直接使用 pcopen() 调用时已经载入内存的点云，而不会新建一个点云。"
+   ],
+   "arguments_zh": [],
+   "returns_zh": "",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "在内存中创建点云并写入位置通道",
+     "note_zh": "pcgenerate 只在内存中建立点云，通道要靠 pcexport 写入：因为此时 \"P\" 通道还不存在，pcunshaded 循环会把全部点都遍历一遍。生成的点云之后可以直接按名字用 pcopen 查询。",
+     "code": "// Detail Wrangle（Run Over: Detail）\n// 在内存中新建一个 4 点的点云，并逐点写入位置通道 P\nstring cname = \"scratch.pc\";\nint handle = pcgenerate(cname, 4);\nint i = 0;\nwhile (pcunshaded(handle, \"P\"))\n{\n    pcexport(handle, \"P\", set(float(i), 0, 0));   // 写入第 i 个点的位置\n    i++;\n}\n// 点云仍驻留在内存中，可以直接按名字查询\nint q = pcopen(cname, \"P\", set(1, 0, 0), 2.0, 10);\ni@found = pcnumfound(q);\npcclose(q);"
+    }
+   ]
+  },
+  {
+   "id": "pcimport",
+   "summary_zh": "在 pciterate 或 pcunshaded 循环内从点云导入通道数据。",
+   "description_zh": [
+    "该函数只能在 pciterate 或 pcunshaded 循环中使用。"
+   ],
+   "arguments_zh": [
+    "有两个特殊的通道名可供导入：\n\npoint.number\n\n当前处理点的编号。\n\npoint.distance\n\n当前处理的点与查询点之间的距离。只有在遍历 unshaded 点时该通道才可用。",
+    "如果导入成功，函数会用通道值覆盖这个变量。"
+   ],
+   "returns_zh": "导入成功时返回 1，失败时返回 0（通常是因为指定的通道名不存在）。",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "在 pciterate 循环中导入位置与距离",
+     "note_zh": "pcimport 必须配合 pciterate 或 pcunshaded 使用。除了点云里真实存在的通道，还可以导入 point.distance 这类特殊通道，这里用它统计邻居的平均距离。",
+     "code": "// Point Wrangle（Run Over: Points）\nint handle = pcopen(0, \"P\", @P, 1.0, 10);\nfloat dsum = 0;\nint n = 0;\nwhile (pciterate(handle))\n{\n    vector pos;\n    float dist;\n    pcimport(handle, \"P\", pos);                // 导入位置通道\n    pcimport(handle, \"point.distance\", dist);  // 特殊通道：到查询点的距离\n    dsum += dist;\n    n++;\n}\nf@avg_dist = dsum / max(n, 1);\npcclose(handle);"
+    }
+   ]
+  },
+  {
+   "id": "pcimportbyidx3",
+   "summary_zh": "在 pciterate 或 pcunshaded 循环之外从点云导入通道数据。",
+   "description_zh": [
+    "在 pcopen 与 pcnumfound 之后，可以用它在找到的点里提取指定的搜索结果。",
+    "如果通道不存在，则返回 0。"
+   ],
+   "arguments_zh": [],
+   "returns_zh": "",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "按索引读取 matrix3 通道",
+     "note_zh": "pcimportbyidx3 按索引返回 matrix3 通道值，适合读取 3x3 的旋转或缩放数据；先 pcopen 再用 pcnumfound 取回命中数，索引范围就是 0 到命中数减一。",
+     "code": "// Detail Wrangle（Run Over: Detail）\n// 按索引从命中点里读取 matrix3 通道\nint handle = pcopen(0, \"P\", @P, 1.0, 32);\nint n = pcnumfound(handle);\nmatrix3 first;\nif (n > 0)\n{\n    first = pcimportbyidx3(handle, \"xform\", 0);   // 通道不存在时返回 0\n}\n3@xform_first = first;\npcclose(handle);"
+    }
+   ]
+  },
+  {
+   "id": "pcimportbyidx4",
+   "summary_zh": "在 pciterate 或 pcunshaded 循环之外从点云导入通道数据。",
+   "description_zh": [
+    "在 pcopen 与 pcnumfound 之后，可以用它在找到的点里提取指定的搜索结果。",
+    "如果通道不存在，则返回 0。"
+   ],
+   "arguments_zh": [],
+   "returns_zh": "",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "按索引读取 matrix 通道",
+     "note_zh": "pcimportbyidx4 返回 4x4 的 matrix 通道，常用于变换矩阵；用 pcnumfound 的结果作为索引上限，避免越界。",
+     "code": "// Detail Wrangle（Run Over: Detail）\n// 读取最近命中点的 4x4 变换矩阵\nint handle = pcopen(0, \"P\", @P, 1.0, 32);\nint n = pcnumfound(handle);\nmatrix xf;\nif (n > 0)\n{\n    xf = pcimportbyidx4(handle, \"transform\", 0);   // 通道不存在时返回 0\n}\n4@xform = xf;\npcclose(handle);"
+    }
+   ]
+  },
+  {
+   "id": "pcimportbyidxf",
+   "summary_zh": "在 pciterate 或 pcunshaded 循环之外从点云导入通道数据。",
+   "description_zh": [
+    "在 pcopen 与 pcnumfound 之后，可以用它在找到的点里提取指定的搜索结果。",
+    "如果通道不存在，则返回 0。"
+   ],
+   "arguments_zh": [],
+   "returns_zh": "",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "按索引累加 float 通道",
+     "note_zh": "pcimportbyidxf 用于读取 float 通道。这里把命中的所有点的面积值累加，得到查询半径内的总面积；通道不存在时函数返回 0，不会污染求和结果。",
+     "code": "// Detail Wrangle（Run Over: Detail）\n// 累加半径内所有命中点的 float 通道（这里当作面积）\nint handle = pcopen(0, \"P\", @P, 0.5, 16);\nint n = pcnumfound(handle);\nfloat total = 0;\nfor (int i = 0; i < n; i++)\n{\n    total += pcimportbyidxf(handle, \"area\", i);   // 通道不存在时返回 0\n}\nf@area_total = total;\npcclose(handle);"
+    }
+   ]
+  },
+  {
+   "id": "pcimportbyidxi",
+   "summary_zh": "在 pciterate 或 pcunshaded 循环之外从点云导入通道数据。",
+   "description_zh": [
+    "在 pcopen 与 pcnumfound 之后，可以用它在找到的点里提取指定的搜索结果。",
+    "如果通道不存在，则返回 0。"
+   ],
+   "arguments_zh": [],
+   "returns_zh": "",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "按索引读取 int 通道",
+     "note_zh": "pcimportbyidxi 读取整数通道。点云按距离由近到远排队，所以索引 0 对应最近的点，可用来取最近的 id 之类的整型属性。",
+     "code": "// Detail Wrangle（Run Over: Detail）\n// 取最近命中点的整型 id 通道\nint handle = pcopen(0, \"P\", @P, 0.5, 16);\nint n = pcnumfound(handle);\nint nearest_id = -1;\nif (n > 0)\n{\n    nearest_id = pcimportbyidxi(handle, \"id\", 0);   // 索引 0 为最近的点\n}\ni@nearest_id = nearest_id;\npcclose(handle);"
+    }
+   ]
+  },
+  {
+   "id": "pcimportbyidxp",
+   "summary_zh": "在 pciterate 或 pcunshaded 循环之外从点云导入通道数据。",
+   "description_zh": [
+    "在 pcopen 与 pcnumfound 之后，可以用它在找到的点里提取指定的搜索结果。",
+    "如果通道不存在，则返回 0。"
+   ],
+   "arguments_zh": [],
+   "returns_zh": "",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "按索引读取 vector4 通道",
+     "note_zh": "pcimportbyidxp 返回 vector4，常用于读取 orient（四元数）一类四分量数据；这里取出最近点的 orient 并写成 p 属性。",
+     "code": "// Detail Wrangle（Run Over: Detail）\n// 读取最近命中点的 vector4 通道（这里当作 orient 四元数）\nint handle = pcopen(0, \"P\", @P, 0.5, 16);\nint n = pcnumfound(handle);\nvector4 q = set(0, 0, 0, 1);\nif (n > 0)\n{\n    q = pcimportbyidxp(handle, \"orient\", 0);   // 通道不存在时返回 0\n}\np@orient_out = q;\npcclose(handle);"
+    }
+   ]
+  },
+  {
+   "id": "pcimportbyidxs",
+   "summary_zh": "在 pciterate 或 pcunshaded 循环之外从点云导入通道数据。",
+   "description_zh": [
+    "在 pcopen 与 pcnumfound 之后，可以用它在找到的点里提取指定的搜索结果。",
+    "如果通道不存在，则返回 0。"
+   ],
+   "arguments_zh": [],
+   "returns_zh": "",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "按索引读取 string 通道",
+     "note_zh": "pcimportbyidxs 读取字符串通道，比如点云里记录的名字。用 pcnumfound 判断是否真的有命中，再决定是否去取。",
+     "code": "// Detail Wrangle（Run Over: Detail）\n// 读取最近命中点的 string 通道\nint handle = pcopen(0, \"P\", @P, 0.5, 16);\nint n = pcnumfound(handle);\nstring nearest = \"\";\nif (n > 0)\n{\n    nearest = pcimportbyidxs(handle, \"name\", 0);   // 通道不存在时返回空串\n}\ns@nearest_name = nearest;\npcclose(handle);"
+    }
+   ]
+  },
+  {
+   "id": "pcimportbyidxv",
+   "summary_zh": "在 pciterate 或 pcunshaded 循环之外从点云导入通道数据。",
+   "description_zh": [
+    "在 pcopen 与 pcnumfound 之后，可以用它在找到的点里提取指定的搜索结果。",
+    "如果通道不存在，则返回 0。"
+   ],
+   "arguments_zh": [],
+   "returns_zh": "",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "按索引读取 vector 通道",
+     "note_zh": "pcimportbyidxv 返回 vector。这里把命中点的位置全部累加后求平均，得到邻居的质心，再写入 v 属性。",
+     "code": "// Detail Wrangle（Run Over: Detail）\n// 对命中点的 vector 通道求平均\nint handle = pcopen(0, \"P\", @P, 0.5, 16);\nint n = pcnumfound(handle);\nvector c = set(0, 0, 0);\nfor (int i = 0; i < n; i++)\n{\n    c += pcimportbyidxv(handle, \"P\", i);   // 取出第 i 个命中点的位置\n}\nif (n > 0) c /= float(n);\nv@centroid = c;\npcclose(handle);"
+    }
+   ]
+  },
+  {
+   "id": "pciterate",
+   "summary_zh": "遍历 pcopen 查询找到的所有点。",
+   "description_zh": [
+    "该函数可用于遍历 pcopen 查询找到的所有点。第一个参数是 pcopen 返回的 ‹handle›。只要迭代循环中还有点剩余，函数就返回 1；没有更多点时返回 0。因此可以把它用作 while 循环的条件。",
+    "警告：",
+    "• 同一个 handle 不能嵌套 pcunshaded 或 pciterate 循环。也就是说，对单次 pcopen 调用，只能进入一个 pcunshaded 或 pciterate 循环。\n• 在 pcunshaded 循环内部涉及导数的计算，结果可能略有不同。如果需要对不是由 pcimport 设置的变量求导，最好在进入 pcunshaded 循环之前先算好导数。"
+   ],
+   "arguments_zh": [],
+   "returns_zh": "",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "用 pciterate 求邻居质心",
+     "note_zh": "pciterate 的返回值直接当作 while 条件：1 表示还有点，0 表示迭代结束。循环体内用 pcimport 取出每个点的位置，累加后求平均。",
+     "code": "// Point Wrangle（Run Over: Points）\n// 查询当前点半径 0.6 内的邻居，遍历并求平均位置\nint handle = pcopen(0, \"P\", @P, 0.6, 24);\nvector c = set(0, 0, 0);\nint n = 0;\nwhile (pciterate(handle))   // 还有点返回 1，迭代结束返回 0\n{\n    vector pos;\n    pcimport(handle, \"P\", pos);   // 取出当前迭代点的位置\n    c += pos;\n    n++;\n}\nif (n > 0) c /= float(n);\nv@neighbor_centroid = c;\npcclose(handle);"
+    }
+   ]
+  },
+  {
+   "id": "pcline",
+   "summary_zh": "返回指定文件中距离一条无限直线最近的点列表。",
+   "description_zh": [
+    "这些函数会打开一个几何体文件，返回位于经过 ‹P›、方向为 ‹dir› 的直线 ‹max_distance› 范围内的点列表。",
+    "ptgroup 是一个限制搜索范围的点组。它使用 SOP 风格的点组模式，例如 0-10 或 @Cd.x>0.5。空字符串视为匹配所有点。"
+   ],
+   "arguments_zh": [
+    "当在节点上下文（例如 wrangle SOP）中运行时，该参数可以是整数，表示要读取的输入编号（从 0 开始）。\n\n也可以是用字符串指定的几何体文件（例如 .bgeo）。在 Houdini 内部运行时，还可以使用 op:/path/to/sop 引用。"
+   ],
+   "returns_zh": "",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "查询直线附近的点并建组",
+     "note_zh": "pcline 返回点号数组，可以配合 setpointgroup 建组。这里查询经过原点、沿 +Y 方向的直线 0.5 范围内最近的 8 个点。",
+     "code": "// Detail Wrangle（Run Over: Detail）\n// 查询经过原点、沿 +Y 方向的直线附近的点\nvector origin = set(0, 0, 0);\nvector dir = set(0, 1, 0);\nint hits[] = pcline(0, \"P\", origin, dir, 0.5, 8);\n\n// 命中点逐个加入点组，方便后续处理\nfor (int i = 0; i < len(hits); i++)\n{\n    setpointgroup(0, \"on_line\", hits[i], 1);\n}\ni@line_count = len(hits);"
+    }
+   ]
+  },
+  {
+   "id": "pcline_radius",
+   "summary_zh": "返回指定文件中距离一条无限直线最近的点列表（点按球体处理）。",
+   "description_zh": [
+    "这些函数会打开一个几何体文件，返回位于经过 ‹P›、方向为 ‹dir› 的直线 ‹max_distance› 范围内的点列表（点按球体处理）。每个点的球体半径等于它的 ‹RadChannel› 属性值，",
+    "ptgroup 是一个限制搜索范围的点组。它使用 SOP 风格的点组模式，例如 0-10 或 @Cd.x>0.5。空字符串视为匹配所有点。"
+   ],
+   "arguments_zh": [
+    "当在节点上下文（例如 wrangle SOP）中运行时，该参数可以是整数，表示要读取的输入编号（从 0 开始）。\n\n也可以是用字符串指定的几何体文件（例如 .bgeo）。在 Houdini 内部运行时，还可以使用 op:/path/to/sop 引用。"
+   ],
+   "returns_zh": "",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "带半径的直线范围查询",
+     "note_zh": "pcline_radius 在判断距离时会把每个点视为球体，球半径来自 RadChannel 指定的属性；radscale 是对该半径的整体缩放。",
+     "code": "// Detail Wrangle（Run Over: Detail）\n// 点按球体处理：半径取自 pscale 属性，再乘 radscale\nvector origin = set(0, 0, 0);\nvector dir = set(0, 1, 0);\nint hits[] = pcline_radius(0, \"P\", \"pscale\", 1.0, origin, dir, 1.0, 8);\n\nfor (int i = 0; i < len(hits); i++)\n{\n    setpointgroup(0, \"near_line\", hits[i], 1);\n}\ni@near_count = len(hits);"
+    }
+   ]
+  },
+  {
+   "id": "pcnumfound",
+   "summary_zh": "返回 pcopen 查询找到的点数。",
+   "description_zh": [
+    "该节点返回 pcopen 查询找到的点数。",
+    "例如，如果有 10 个点参与过滤，其中 6 个位于搜索半径内，pcnumfound 将返回 6。",
+    "返回 pcopen 执行的搜索所找到的点数。"
+   ],
+   "arguments_zh": [],
+   "returns_zh": "",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "统计半径内的命中点数",
+     "note_zh": "pcnumfound 要在 pcopen 之后调用，返回的是真正落入搜索半径的点数，可能小于请求的 maxpoints。这里把它归一化成简单的点密度。",
+     "code": "// Point Wrangle（Run Over: Points）\n// 查询半径 0.5 内、最多 50 个点，统计实际命中数\nint handle = pcopen(0, \"P\", @P, 0.5, 50);\nint found = pcnumfound(handle);   // 半径内实际找到的点数\nf@hit_density = found / 50.0;     // 归一化成 0..1 的密度\npcclose(handle);"
+    }
+   ]
+  },
+  {
+   "id": "pcopen",
+   "summary_zh": "返回点云文件的句柄。",
+   "description_zh": [
+    "该函数打开一个点云文件（.pc），并把对其中的点的访问排入队列。之后可以用 pcunshaded 或 pciterate 遍历这些点。",
+    "该函数的前两个版本会依据 ‹Pchannel› 中保存的点位置，把 ‹radius› 范围内、围绕位置 ‹P› 的点排入队列。只有给定半径内最接近的 ‹maxpoints› 个点会被排队。与 pciterate() 配合使用时，点会按从近到远排序。文件名可以使用 op: 语法来引用 OP 上下文中的 SOP 几何体。‹Pchannel› 参数指定点云中包含待搜索位置的通道。如果 ‹Pchannel› 还不是只读，它会被设为只读。此后任何试图通过 pcexport 或 pcunshaded 使用该通道的操作都会失败。可选地，‹Nchannel› 指定一个方向通道，‹N› 向量指定搜索方向，只有朝向相同（即 dot(N, Npoint) > 0）的点才会被排队。",
+    "有时你可能需要给点云添加额外的通道，这可以通过 pcexport 和 pcunshaded 完成。通常并不需要为点云中的每个点都添加额外通道数据，例如当点云只有一部分位于摄像机的视锥体内时。这种情况下，最好只为邻近查询返回的点添加通道数据。但有时在能进行有意义的查询之前，点云中的所有点都必须先获得额外的通道数据，例如添加位置通道时。此时可以使用该函数的第三个版本，把某个通道 ‹channel› 的全部 shaded（‹shaded› != 0）或 unshaded（‹shaded› == 0）点排入队列。如果 ‹channel› 不存在，则所有点都会被排队。与前两个版本不同，这个版本不会锁定 ‹channel›。",
+    "你可以再指定一个字符串参数 \"prefix\"，它后面的参数是一个通道前缀字符串，用于引用分块（tiled block）文件。",
+    "注意\n\npreload 选项会把整个点云载入内存。禁用该选项后，将改用 tile cache。"
+   ],
+   "arguments_zh": [],
+   "returns_zh": "",
+   "example_notes_zh": [
+    "",
+    "",
+    ""
+   ],
+   "generated_examples": []
+  },
+  {
+   "id": "pcopenlod",
+   "summary_zh": "返回点云文件的句柄，查询时可以使用细节层次聚合。",
+   "description_zh": [
+    "该函数打开一个点云文件（.pc），并把对其中的点的访问排入队列。之后可以用 pcunshaded 或 pciterate 遍历这些点，并用 pcexport 向点云添加新数据。",
+    "该函数与 pcopen 类似，主要区别在于它排队的点可能是整组点的聚合结果。换句话说，一个点可以代表许多个点。这样就能以任意所需的细节层次执行查询，而不会忽略点云中的点。例如，在查询时，靠近查询原点的点照常逐个排队，而远离原点的点则取平均值。因为整组点可以当作一个点来处理，这能带来显著的性能提升。",
+    "与 pcopen 一样，‹P› 指定查询原点，‹Pchannel› 指定位置通道。构建时，树结构从一个包含点云中所有点的包围盒开始，递归细分，直到某个节点中的点数少于 ‹min_pts›；此时停止细分并创建叶节点。‹min_pts› 的一个合适默认值是 8。",
+    "查询时从根节点开始沿树结构向下，直到满足某个条件为止。概念上，先做粗略查询，再不断细化，直到细节足够。用度量（measure）来决定查询何时达到所需的细节层次，目前支持两种度量值：distance 和 solidangle。",
+    "距离查询",
+    "distance 模式是为了兼容 pcopen 而提供的，不会排队聚合点。距离查询接受一个阈值参数，表示接受点的半径范围。\n\nthreshold 参数指定接受点的半径，与传给 pcopen 的 radius 含义相同。例如调用 pcopenlod(…, \"measure\", \"distance\", \"threshold\", radius, …) 会把位于查询原点指定半径内的点排入队列。",
+    "立体角查询",
+    "立体角查询按点到查询点的距离以及点的面积来排优先级：距离越近、面积越大的点权重越高。查询过程倾向于对那些贡献较大的点继续拆分、把它们的子节点排入队列。\n\n计算点贡献值所用的公式为：\n\nAi / ||Pi - P||^2，\n\n其中 Ai 是聚合面积值，Pi 是聚合盒中离 P 最近的点，P 是查询原点。调用 pcopenlod(…, \"measure\", \"solidangle\", \"area\", \"A\", …) 会执行立体角查询，其中假定 A 通道保存面积值。\n\n立体角查询有两种用法：一种是无限制的（threshold）查询，返回的点数取决于有多少点满足给定阈值；另一种是有限制的（samples）查询，总是返回相同数量的点。如果提供了 samples 参数，就使用有限制查询。\n\n有限制查询通过对样本排优先级而不是设阈值来工作：无论被考虑点的总权重是多少，都返回相同数量的点。算法会反复挑出贡献最大的点并拆分它，直到拆分出的点数量达到所需的样本数。当你需要固定的性能或最低质量水平时，有限制查询很有用。\n\n阈值查询则把点的贡献值与固定阈值比较，并据此接受或拒绝该点。由于不同查询点会产生不同的点贡献值，阈值查询排队的点数会变化。当查询位置远离点云、可以接受使用较少的点时，阈值查询很有用。"
+   ],
+   "arguments_zh": [],
+   "returns_zh": "",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "用立体角做等量采样查询",
+     "note_zh": "pcopenlod 的“measure”参数决定 LOD 策略；samples 表示有限制查询，总是返回固定数量的点，因此开销可预测。这里把采样到的面积累加输出。",
+     "code": "// Detail Wrangle（Run Over: Detail）\nint handle = pcopenlod(\"points.pc\", \"P\", @P, 8,\n                       \"measure\", \"solidangle\",\n                       \"area\", \"A\",\n                       \"samples\", 16,\n                       \"aggregate:A\", \"sum\");\nfloat total = 0;\nwhile (pciterate(handle))\n{\n    float a;\n    pcimport(handle, \"A\", a);   // 取聚合后的面积\n    total += a;\n}\nf@sampled_area = total;\npcclose(handle);"
+    }
+   ]
+  },
+  {
+   "id": "pcsampleleaf",
+   "summary_zh": "把当前迭代点替换为它的一个叶子后代点。",
+   "description_zh": [
+    "该函数只能与 pcopenlod() 搭配使用，并且只能在 pciterate() 循环中调用。它会把当前迭代点替换为该点的一个按重要性采样得到的叶子后代。选择叶子点时使用的权重，是传给 pcopenlod() 的 \"measure\" 参数所对应的 \"area\" 通道；如果打开点云时没有指定 area 通道，则使用均匀权重。sample 参数应当是一个 0 到 1 之间的均匀随机值。",
+    "如果当前迭代点已经是叶子点，或者点云不是用 pcopenlod() 打开的，pcsampleleaf() 不会有任何效果。",
+    "当聚合点信息无法被有意义地使用时，该函数很有用：它提供了一种访问点树中子节点所含信息的手段。例如，从平均后的点位置发射阴影光线没有意义，但先选中某个子节点、再向该点发射阴影光线则是有用的。",
+    "示例：阴影光线",
+    "// Open a point cloud and retrieve a single aggregate point representing the\n// entire cloud\nstring texturename = \"points.pc\";\nint handle = pcopenlod(texturename, \"P\", P, 8,\n\"measure\", \"solidangle\",\n\"area\", \"A\",\n\"samples\", 1,\n\"aggregate:A\", \"sum\",\n\"aggregate:P\", \"mean\");\n\nCf = 0;\n\n// This loop will iterate only once\nwhile (pciterate(handle))\n{\n    // Query A from the averaged point\n    float        ptarea;\n    pcimport(handle, \"A\", ptarea);\n\n    pcsampleleaf(handle, nrandom());\n\n    // Query P from a sampled leaf point\n    vector        pos;\n    pcimport(handle, \"P\", pos);\n\n    if (trace(pos, P-pos, Time))\n        Cf += ptarea / length2(P-pos);\n}"
+   ],
+   "arguments_zh": [],
+   "returns_zh": "",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "从聚合点采样到叶子点",
+     "note_zh": "先只取 1 个聚合点，再用 pcsampleleaf 按面积重要性把它替换成一个叶子点。同一个句柄在循环里先读聚合数据、再采样叶子点，是处理阴影光线等场景的常见做法。",
+     "code": "// Detail Wrangle（Run Over: Detail）\n// 只取 1 个聚合点，然后按面积重要性采样到一个叶子点\nint handle = pcopenlod(\"points.pc\", \"P\", @P, 8,\n                       \"measure\", \"solidangle\",\n                       \"area\", \"A\",\n                       \"samples\", 1,\n                       \"aggregate:P\", \"mean\");\nwhile (pciterate(handle))\n{\n    pcsampleleaf(handle, rand(@ptnum + 1));   // 0..1 的均匀随机值\n    vector pos;\n    pcimport(handle, \"P\", pos);               // 叶子点的位置\n    v@leaf_P = pos;\n}\npcclose(handle);"
+    }
+   ]
+  },
+  {
+   "id": "pcsegment",
+   "summary_zh": "返回指定文件中距离一条线段最近的点列表。",
+   "description_zh": [
+    "这些函数会打开一个几何体文件，返回位于从 ‹P0› 到 ‹P1› 的线段 ‹max_distance› 范围内的点列表。",
+    "ptgroup 是一个限制搜索范围的点组。它使用 SOP 风格的点组模式，例如 0-10 或 @Cd.x>0.5。空字符串视为匹配所有点。",
+    "该函数还可以选择接收一个 float 数组 distances，并把每个点到线段的距离写入其中。"
+   ],
+   "arguments_zh": [
+    "当在节点上下文（例如 wrangle SOP）中运行时，该参数可以是整数，表示要读取的输入编号（从 0 开始）。\n\n也可以是用字符串指定的几何体文件（例如 .bgeo）。在 Houdini 内部运行时，还可以使用 op:/path/to/sop 引用。"
+   ],
+   "returns_zh": "",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "线段范围查询并取回距离",
+     "note_zh": "pcsegment 的带 distances 数组的重载会同时返回每个命中点到线段的距离，数组与返回的点号数组一一对应，可以直接用来做距离衰减。",
+     "code": "// Detail Wrangle（Run Over: Detail）\n// 查询线段 P0->P1 附近的点，同时取回每个点到线段的距离\nvector p0 = set(0, 0, 0);\nvector p1 = set(0, 1, 0);\nfloat dists[];\nint hits[] = pcsegment(0, \"P\", p0, p1, 0.25, 8, dists);\n// 命中点逐个加入点组，并统计最近距离\nfloat dmin = 1e6;\nfor (int i = 0; i < len(hits); i++)\n{\n    setpointgroup(0, \"near_seg\", hits[i], 1);\n    dmin = min(dmin, dists[i]);\n}\nf@min_seg_dist = dmin;\ni@seg_count = len(hits);"
+    }
+   ]
+  },
+  {
+   "id": "pcsegment_radius",
+   "summary_zh": "返回指定文件中距离一条线段最近的点列表（点按球体处理）。",
+   "description_zh": [
+    "这些函数会打开一个几何体文件，返回位于从 ‹P0› 到 ‹P1› 的线段 ‹max_distance› 范围内的点列表（点按球体处理）。每个点的球体半径等于它的 ‹RadChannel› 属性值，",
+    "ptgroup 是一个限制搜索范围的点组。它使用 SOP 风格的点组模式，例如 0-10 或 @Cd.x>0.5。空字符串视为匹配所有点。",
+    "该函数还可以选择接收一个 float 数组 distances，并把每个点到线段的距离写入其中。"
+   ],
+   "arguments_zh": [
+    "当在节点上下文（例如 wrangle SOP）中运行时，该参数可以是整数，表示要读取的输入编号（从 0 开始）。\n\n也可以是用字符串指定的几何体文件（例如 .bgeo）。在 Houdini 内部运行时，还可以使用 op:/path/to/sop 引用。"
+   ],
+   "returns_zh": "",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "带半径的线段范围查询",
+     "note_zh": "pcsegment_radius 把每个点当作球体来算到线段的距离，球半径来自 RadChannel 属性，radscale 用于整体缩放这个半径，所以同一份几何可以按不同尺度复用。",
+     "code": "// Detail Wrangle（Run Over: Detail）\n// 点按球体处理：半径取自 pscale 属性，再乘 radscale\nvector p0 = set(0, 0, 0);\nvector p1 = set(0, 1, 0);\nfloat dists[];\nint hits[] = pcsegment_radius(0, \"P\", \"pscale\", 1.0, p0, p1, 1.0, 8, dists);\n\nfloat dmin = 1e6;\nfor (int i = 0; i < len(hits); i++)\n{\n    setpointgroup(0, \"near_segsphere\", hits[i], 1);\n    dmin = min(dmin, dists[i]);\n}\nf@min_sphere_dist = dmin;\ni@near_sphere_count = len(hits);"
+    }
+   ]
+  }
+ ]
+}

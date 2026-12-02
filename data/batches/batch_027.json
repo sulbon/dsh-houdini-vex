@@ -1,0 +1,1122 @@
+{
+  "batch_id": "batch_027",
+  "count": 18,
+  "functions": [
+    {
+      "id": "pcsize",
+      "name": "pcsize",
+      "category": "Point Clouds and 3D Images",
+      "summary_en": "",
+      "signatures": [
+        "int pcsize(int handle)"
+      ],
+      "description_en": [
+        "Returns the total number of points in the point cloud specified by handle, where handle was returned by a prior call to pcopen."
+      ],
+      "arguments": [],
+      "returns_en": "",
+      "related": [
+        "pcopen",
+        "npoints",
+        "npointsgroup",
+        "nprimitives",
+        "nprimitivesgroup",
+        "nvertices",
+        "nverticesgroup",
+        "osd_facecount",
+        "osd_patchcount",
+        "primvertexcount",
+        "mattrib",
+        "mdensity",
+        "mspace",
+        "pcclose",
+        "pccone",
+        "pccone_radius",
+        "pcconvex",
+        "pcexport",
+        "pcfarthest",
+        "pcfilter",
+        "pcfind",
+        "pcfind_radius",
+        "pcgenerate",
+        "pcimport",
+        "pcimportbyidx3",
+        "pcimportbyidx4",
+        "pcimportbyidxf",
+        "pcimportbyidxi",
+        "pcimportbyidxp",
+        "pcimportbyidxs",
+        "pcimportbyidxv",
+        "pciterate",
+        "pcline",
+        "pcline_radius",
+        "pcnumfound",
+        "pcopenlod",
+        "pcsampleleaf",
+        "pcsegment",
+        "pcsegment_radius",
+        "pcunshaded",
+        "pcwrite",
+        "pgfind",
+        "photonmap",
+        "texture3d",
+        "texture3dBox"
+      ],
+      "official_examples": []
+    },
+    {
+      "id": "pcunshaded",
+      "name": "pcunshaded",
+      "category": "Point Clouds and 3D Images",
+      "summary_en": "Iterate over all of the points of a read-write channel which haven’t had any data written to the channel yet.",
+      "signatures": [
+        "int pcunshaded(int handle, string channel_name)"
+      ],
+      "description_en": [
+        "Like pciterate, this function can be used to iterate over points which were found in a pcopen query. The first argument is the ‹handle› returned by pcopen.",
+        "However, where pciterate iterates over all the points, this function only iterates over points where the channel in ‹channel_name› has not yet been written to.",
+        "The function returns 1 while there are points left in the iteration loop, or 0 when there are no further points. This lets you use the function as the condition in a while loop.",
+        "Warnings:",
+        "• This function will not work correctly when used in multi-threaded OPs. It is not possible to nest pcunshaded or pciterate loops for the same handle. That is, for a single pcopen call, only one pcunshaded or pciterate loop may be entered.\n• Computations involving derivatives inside pcunshaded loops may have slightly different results. If derivatives are required for variables which aren’t set by pcimport it may be better to pre-compute the derivatives before the pcunshaded loop is entered."
+      ],
+      "arguments": [],
+      "returns_en": "",
+      "related": [
+        "pcopen",
+        "pciterate",
+        "pcimport",
+        "pcexport",
+        "mattrib",
+        "mdensity",
+        "mspace",
+        "pcclose",
+        "pccone",
+        "pccone_radius",
+        "pcconvex",
+        "pcfarthest",
+        "pcfilter",
+        "pcfind",
+        "pcfind_radius",
+        "pcgenerate",
+        "pcimportbyidx3",
+        "pcimportbyidx4",
+        "pcimportbyidxf",
+        "pcimportbyidxi",
+        "pcimportbyidxp",
+        "pcimportbyidxs",
+        "pcimportbyidxv",
+        "pcline",
+        "pcline_radius",
+        "pcnumfound",
+        "pcopenlod",
+        "pcsampleleaf",
+        "pcsegment",
+        "pcsegment_radius",
+        "pcsize",
+        "pcwrite",
+        "pgfind",
+        "photonmap",
+        "texture3d",
+        "texture3dBox"
+      ],
+      "official_examples": []
+    },
+    {
+      "id": "pcwrite",
+      "name": "pcwrite",
+      "category": "Point Clouds and 3D Images",
+      "summary_en": "Writes data to a point cloud file.",
+      "signatures": [
+        "int pcwrite(string filename, ...)"
+      ],
+      "description_en": [],
+      "arguments": [
+        {
+          "name": "filename",
+          "description_en": "The name of the file to write to. You can read the resulting file into a geometry network with the File surface node. This file should have a .pc extension (Houdini will use the extension to determine how to import the file)."
+        },
+        {
+          "name": "…",
+          "description_en": "Subsequent arguments specify one or more pairs of a channel name (a string naming the attribute you're saving, such as \"P\", \"N\", \"v\", \"area\", \"u\", etc.) and value (the value you wish to store).\n\npcwrite(\"out.pc\", \"P\", P, \"N\", N)\n\nTo write a variable as a vector type instead of a triple, append :vector to the channel name.\n\npcwrite(\"out.pc\", \"P\", P, \"N:vector\", N)\n\nIn micropolygon rendering, points are interpolated with neighbor points so that duplicate vertices on corners and edges are eliminated in the point cloud. If you want to disable this behavior, use the \"interpolate\" argument described below."
+        },
+        {
+          "name": "\"interpolate\", int =1",
+          "description_en": "When you pass this argument a value of 1 (the default), one interpolated point is written representing the four corners of a micropolygon. This prevents writing out overlapping values.\n\npcwrite(\"out.pc\", \"P\", P, \"interpolate\", 1)\n\nUsing a value of 0 will disable interpolation, which can be useful when writing points that are not based on P. Interpolation will have no effect in ray tracing mode.\n\n(Note that this means you can’t use interpolate as the name of a data channel.)"
+        },
+        {
+          "name": "\"countphotons\", int",
+          "description_en": "For photon generation modes, add the number of points stored to the total number of photons, for the purposes of progress reporting and termination of photon map generation."
+        },
+        {
+          "name": "\"mkdir\", int =0",
+          "description_en": "When you pass an argument of 1, the function will automatically create missing sub-directories/paths."
+        }
+      ],
+      "returns_en": "",
+      "related": [
+        "pcopen",
+        "pcexport",
+        "File node",
+        "colormap",
+        "depthmap",
+        "dsmpixel",
+        "environment",
+        "filter_remap",
+        "importance_remap",
+        "pcclose",
+        "pcopenlod",
+        "pcsampleleaf",
+        "ptexture",
+        "rawcolormap",
+        "shadowmap",
+        "teximport",
+        "texture",
+        "texture3d",
+        "writepixel",
+        "mattrib",
+        "mdensity",
+        "mspace",
+        "pccone",
+        "pccone_radius",
+        "pcconvex",
+        "pcfarthest",
+        "pcfilter",
+        "pcfind",
+        "pcfind_radius",
+        "pcgenerate",
+        "pcimport",
+        "pcimportbyidx3",
+        "pcimportbyidx4",
+        "pcimportbyidxf",
+        "pcimportbyidxi",
+        "pcimportbyidxp",
+        "pcimportbyidxs",
+        "pcimportbyidxv",
+        "pciterate",
+        "pcline",
+        "pcline_radius",
+        "pcnumfound",
+        "pcsegment",
+        "pcsegment_radius",
+        "pcsize",
+        "pcunshaded",
+        "pgfind",
+        "photonmap",
+        "texture3dBox"
+      ],
+      "official_examples": []
+    },
+    {
+      "id": "pgfind",
+      "name": "pgfind",
+      "category": "Point Clouds and 3D Images",
+      "summary_en": "Returns a list of closest points from a file.",
+      "signatures": [
+        "int [] pgfind(<geometry>geometry, vector P, float radius, int maxpoints, float divsize)",
+        "int [] pgfind(<geometry>geometry, string ptgroup, vector P, float radius, int maxpoints, float divsize)"
+      ],
+      "description_en": [
+        "These functions are very similar to the pcfind functions. The difference is that they use a grid-based acceleration structure. This can provide faster initialization and lookups, provided the right grid size tuning parameter is used.",
+        "If you are searching a point cloud using an near-constant search radius, that radius can be used as the division size.",
+        "Note\n\nThe division size must be not vary per point.\n\nNote\n\nThe division size is clamped above 3.0×105.",
+        "The ptgroup is a point group that limits the points to search. This is a SOP-style group pattern, so can be something like 0-10 or @Cd.x>0.5. A blank string is treated as matching all points."
+      ],
+      "arguments": [
+        {
+          "name": "<geometry>",
+          "description_en": "When running in the context of a node (such as a wrangle SOP), this argument can be an integer representing the input number (starting at 0) to read the geometry from.\n\nAlternatively, the argument can be a string specifying a geometry file (for example, a .bgeo) to read from. When running inside Houdini, this can be an op:/path/to/sop reference."
+        }
+      ],
+      "returns_en": "",
+      "related": [
+        "pcfind",
+        "pcfind_radius",
+        "distance_pointline",
+        "distance_pointray",
+        "distance_pointsegment",
+        "hex_adjacent",
+        "minpos",
+        "nearpoint",
+        "nearpoints",
+        "neighbour",
+        "neighbourcount",
+        "neighbours",
+        "pccone",
+        "pccone_radius",
+        "pcfarthest",
+        "pcline",
+        "pcline_radius",
+        "pcsegment",
+        "pcsegment_radius",
+        "polyneighbours",
+        "ptlined",
+        "surfacedist",
+        "tet_adjacent",
+        "xyzdist",
+        "mattrib",
+        "mdensity",
+        "mspace",
+        "pcclose",
+        "pcconvex",
+        "pcexport",
+        "pcfilter",
+        "pcgenerate",
+        "pcimport",
+        "pcimportbyidx3",
+        "pcimportbyidx4",
+        "pcimportbyidxf",
+        "pcimportbyidxi",
+        "pcimportbyidxp",
+        "pcimportbyidxs",
+        "pcimportbyidxv",
+        "pciterate",
+        "pcnumfound",
+        "pcopen",
+        "pcopenlod",
+        "pcsampleleaf",
+        "pcsize",
+        "pcunshaded",
+        "pcwrite",
+        "photonmap",
+        "texture3d",
+        "texture3dBox"
+      ],
+      "official_examples": []
+    },
+    {
+      "id": "photonmap",
+      "name": "photonmap",
+      "category": "Point Clouds and 3D Images",
+      "summary_en": "Samples a color from a photon map.",
+      "signatures": [
+        "vector photonmap(string mapname, vector position, vector normal, ...)",
+        "void photonmap(string mapname, vector position, vector normal, vector &color, float &area, ...)"
+      ],
+      "description_en": [
+        "Variadic arguments",
+        "You can specify additional keyword,value argument pairs to set the behavior of the evaluation. These arguments must be defined at load time (literals or parameters).\n\nTo specify one of the additional arguments, pass the keyword as a string, with the next argument being the value for the keyword. For example ..., \"wrap\", \"clamp\", \"border\", {.1,1,1}).\n\nKeyword Type Value \"nphotons\" int Maximum number of photons to filter to produce the final color. Default is 50. \"type\" string How to interpret the photons. \"diffuse\" (the default) Scale each photon by the Lambertian cosine law. \"irradiance\" Use the raw energy of each photon without filtering. \"error\" float The amount of error allowed in the evaluation. Larger numbers give less accurate evaluations (i.e. smaller areas of the map will be scanned), while smaller number will result in larger areas of the map being scanned. Render time goes up as the error tolerance goes down. Default 0.001. \"filter\" string Specifies the “filter” for computing the irradiance from photons. When evaluating photon contributions, the incoming radiance is divided by the area that the photons cover (to determine the flux). The area can be computed in three different fashions: sphere (default) The minimum bounding sphere of all photons will be used to estimate the area. This estimator will result in soft blobby looking photon evaluation. It can be inaccurate near edges of primitives. volume Like sphere, but uses the volume of the minimum bounding sphere rather than area to normalize photon tracing results. When using volume filtering it is usually necessary to divide the photon lookup result by the volume density to correct for the density-weighted photon distribution that occurs in volumes. When using volume filtering, the normal passed to the photonmap function is ignored. convex Use the convex hull of all photons is to estimate the area. This estimator will result in slightly “sharper” edges in the photon evaluation, and can be more accurate near edges of primitives. However, since there are sharper edges, this estimator can produce very noisy evaluations. direct This filter should be used for photon maps that have been pre-filtered (for example, for maps that have already been filtered by the pcfilter utility). It will cause the photon energies to be averaged without area estimation."
+      ],
+      "arguments": [],
+      "returns_en": "",
+      "related": [
+        "mattrib",
+        "mdensity",
+        "mspace",
+        "pcclose",
+        "pccone",
+        "pccone_radius",
+        "pcconvex",
+        "pcexport",
+        "pcfarthest",
+        "pcfilter",
+        "pcfind",
+        "pcfind_radius",
+        "pcgenerate",
+        "pcimport",
+        "pcimportbyidx3",
+        "pcimportbyidx4",
+        "pcimportbyidxf",
+        "pcimportbyidxi",
+        "pcimportbyidxp",
+        "pcimportbyidxs",
+        "pcimportbyidxv",
+        "pciterate",
+        "pcline",
+        "pcline_radius",
+        "pcnumfound",
+        "pcopen",
+        "pcopenlod",
+        "pcsampleleaf",
+        "pcsegment",
+        "pcsegment_radius",
+        "pcsize",
+        "pcunshaded",
+        "pcwrite",
+        "pgfind",
+        "texture3d",
+        "texture3dBox",
+        "colormap",
+        "environment",
+        "expand_udim",
+        "has_udim",
+        "rawcolormap",
+        "texprintf",
+        "uvdist"
+      ],
+      "official_examples": []
+    },
+    {
+      "id": "texture3d",
+      "name": "texture3d",
+      "category": "Point Clouds and 3D Images",
+      "summary_en": "Returns the value of the 3d image at the position specified by P.",
+      "signatures": [
+        "<type> texture3d(string filename, string channel, vector P, ...)"
+      ],
+      "description_en": [
+        "Returns the value of the 3d image at the position specified by P. If P is outside of the bounding box of the image, the value returned will be 0. If the channel specified contains more values than the return type (i.e. a vector channel when a float return type is desired), the first component of the vector will be returned. If the channel specified contains fewer values than the return type, the missing components will be filled with the last valid channel.",
+        "Texture files will be searched for in the path specified by the HOUDINI_TEXTURE_PATH environment variable.",
+        "You can pass additional arguments to control the evaluation (see colormap):",
+        "\"filter\" Specifies the filter for evaluation. \"width\" Specifies the filter width for evaluation."
+      ],
+      "arguments": [],
+      "returns_en": "",
+      "related": [
+        "colormap",
+        "depthmap",
+        "dsmpixel",
+        "environment",
+        "filter_remap",
+        "importance_remap",
+        "pcclose",
+        "pcexport",
+        "pcopen",
+        "pcopenlod",
+        "pcsampleleaf",
+        "pcwrite",
+        "ptexture",
+        "rawcolormap",
+        "shadowmap",
+        "teximport",
+        "texture",
+        "writepixel",
+        "mattrib",
+        "mdensity",
+        "mspace",
+        "pccone",
+        "pccone_radius",
+        "pcconvex",
+        "pcfarthest",
+        "pcfilter",
+        "pcfind",
+        "pcfind_radius",
+        "pcgenerate",
+        "pcimport",
+        "pcimportbyidx3",
+        "pcimportbyidx4",
+        "pcimportbyidxf",
+        "pcimportbyidxi",
+        "pcimportbyidxp",
+        "pcimportbyidxs",
+        "pcimportbyidxv",
+        "pciterate",
+        "pcline",
+        "pcline_radius",
+        "pcnumfound",
+        "pcsegment",
+        "pcsegment_radius",
+        "pcsize",
+        "pcunshaded",
+        "pgfind",
+        "photonmap",
+        "texture3dBox"
+      ],
+      "official_examples": []
+    },
+    {
+      "id": "texture3dBox",
+      "name": "texture3dBox",
+      "category": "Point Clouds and 3D Images",
+      "summary_en": "This function queries the 3D texture map specified and returns the bounding box information of the file.",
+      "signatures": [
+        "void texture3dBox(string filename, string channel, vector &min, vector &max, ...)"
+      ],
+      "description_en": [],
+      "arguments": [],
+      "returns_en": "",
+      "related": [
+        "getbbox",
+        "getbbox_center",
+        "getbbox_max",
+        "getbbox_min",
+        "getbbox_size",
+        "getbounds",
+        "getpointbbox",
+        "getpointbbox_center",
+        "getpointbbox_max",
+        "getpointbbox_min",
+        "getpointbbox_size",
+        "relbbox",
+        "relpointbbox",
+        "mattrib",
+        "mdensity",
+        "mspace",
+        "pcclose",
+        "pccone",
+        "pccone_radius",
+        "pcconvex",
+        "pcexport",
+        "pcfarthest",
+        "pcfilter",
+        "pcfind",
+        "pcfind_radius",
+        "pcgenerate",
+        "pcimport",
+        "pcimportbyidx3",
+        "pcimportbyidx4",
+        "pcimportbyidxf",
+        "pcimportbyidxi",
+        "pcimportbyidxp",
+        "pcimportbyidxs",
+        "pcimportbyidxv",
+        "pciterate",
+        "pcline",
+        "pcline_radius",
+        "pcnumfound",
+        "pcopen",
+        "pcopenlod",
+        "pcsampleleaf",
+        "pcsegment",
+        "pcsegment_radius",
+        "pcsize",
+        "pcunshaded",
+        "pcwrite",
+        "pgfind",
+        "photonmap",
+        "texture3d"
+      ],
+      "official_examples": []
+    },
+    {
+      "id": "create_cdf",
+      "name": "create_cdf",
+      "category": "Sampling",
+      "summary_en": "Creates a cumulative distribution function (CDF) from an array of probability density function (PDF) values.",
+      "signatures": [],
+      "description_en": [
+        "Overview",
+        "CDFs are useful when sampling from distributions. For example, you could create a CDF of light source power. This would allow sampling of lights with a probability based on power. This is an example of a discrete CDF, where sampling selects among a fixed set of probabilities. (See the example below.)\n\nUse the sample_cdf function to sample values from the returned CDF array.",
+        "Usage",
+        "float [] create_cdf(float pdf[])\n\nReturns a CDF for the input PDF as an array of floats.\n\npdf\n\nArray of PDF values to create the CDF for."
+      ],
+      "arguments": [
+        {
+          "name": "pdf",
+          "description_en": "Array of PDF values to create the CDF for."
+        }
+      ],
+      "returns_en": "",
+      "related": [
+        "create_pdf",
+        "sample_cdf",
+        "albedo",
+        "ashikhmin",
+        "blinn",
+        "bouncelabel",
+        "bouncemask",
+        "chiang",
+        "chiang_fur",
+        "cone",
+        "cvex_bsdf",
+        "diffuse",
+        "eval_bsdf",
+        "getbounces",
+        "getcomponents",
+        "ggx",
+        "hair",
+        "henyeygreenstein",
+        "isotropic",
+        "mask_bsdf",
+        "medulla_diffuse",
+        "medulla_henyeygreenstein",
+        "nbouncetypes",
+        "normal_bsdf",
+        "phong",
+        "phonglobe",
+        "sample_bsdf",
+        "sheen",
+        "solid_angle",
+        "specular",
+        "split_bsdf",
+        "sssapprox",
+        "translucent",
+        "getlight",
+        "getlights",
+        "getlightscope",
+        "getmaterial",
+        "getphotonlight",
+        "getscope",
+        "haslight",
+        "interpolate",
+        "intersect_lights",
+        "matchvex_blinn",
+        "matchvex_specular",
+        "newsampler",
+        "nextsample",
+        "sample_geometry",
+        "sample_light",
+        "sample_photon",
+        "shadow_light",
+        "storelightexport",
+        "wireblinn",
+        "wirediffuse",
+        "spline_cdf"
+      ],
+      "official_examples": []
+    },
+    {
+      "id": "create_pdf",
+      "name": "create_pdf",
+      "category": "Sampling",
+      "summary_en": "Creates a probability density function from an array of input values.",
+      "signatures": [
+        "float [] create_pdf(float values[])"
+      ],
+      "description_en": [
+        "Create a PDF for the input values array and return it as a float array."
+      ],
+      "arguments": [
+        {
+          "name": "values",
+          "description_en": "Array of values to create the PDF for."
+        }
+      ],
+      "returns_en": "",
+      "related": [
+        "spline_cdf",
+        "sample_cdf",
+        "albedo",
+        "ashikhmin",
+        "blinn",
+        "bouncelabel",
+        "bouncemask",
+        "chiang",
+        "chiang_fur",
+        "cone",
+        "create_cdf",
+        "cvex_bsdf",
+        "diffuse",
+        "eval_bsdf",
+        "getbounces",
+        "getcomponents",
+        "ggx",
+        "hair",
+        "henyeygreenstein",
+        "isotropic",
+        "mask_bsdf",
+        "medulla_diffuse",
+        "medulla_henyeygreenstein",
+        "nbouncetypes",
+        "normal_bsdf",
+        "phong",
+        "phonglobe",
+        "sample_bsdf",
+        "sheen",
+        "solid_angle",
+        "specular",
+        "split_bsdf",
+        "sssapprox",
+        "translucent",
+        "getlight",
+        "getlights",
+        "getlightscope",
+        "getmaterial",
+        "getphotonlight",
+        "getscope",
+        "haslight",
+        "interpolate",
+        "intersect_lights",
+        "matchvex_blinn",
+        "matchvex_specular",
+        "newsampler",
+        "nextsample",
+        "sample_geometry",
+        "sample_light",
+        "sample_photon",
+        "shadow_light",
+        "storelightexport",
+        "wireblinn",
+        "wirediffuse"
+      ],
+      "official_examples": []
+    },
+    {
+      "id": "limit_sample_space",
+      "name": "limit_sample_space",
+      "category": "Sampling",
+      "summary_en": "Limits a unit value in a way that maintains uniformity and in-range consistency.",
+      "signatures": [
+        "float limit_sample_space(float minu, float maxu, float u)",
+        "float limit_sample_space(float maxu, float u)"
+      ],
+      "description_en": [
+        "If u is outside of [minu,maxu], u is wrapped in the space in such a way that uniform random u in [0,1) will yield uniform random samples in [minu,maxu] and returned. This avoids the extra samples at the bounds of the range that clamping to the range would introduce. It also avoids the changing of samples inside the range that fitting to the range would introduce, i.e. if u is already in the range, the return value is exactly u.",
+        "However, this is much slower than fitting or clamping, so only use it when both uniformity and consistency are needed. For example, it can be useful in avoiding outliers in probability distributions without affecting samples that are not outliers. It also introduces the issue that results will no longer be monotone increasing with respect to u. Fitting will often suffice for avoiding outliers too, at the expense of slightly affecting samples that are not outliers.",
+        "To find minu and maxu given a minvalue and maxvalue of some probability distribution, minu = CDF(minvalue) and maxu = CDF(maxvalue), where CDF is the cumulative distribution function (not inverse) of the probability distribution. The versions of sample_exponential, sample_cauchy, sample_normal, sample_lognormal, and sample_lognormal_by_median that take a minvalue or maxvalue use fitting instead of this limiting, because it maintains monotonicity, but this function can be applied to u before sampling, in order to have better consistency for samples in the range."
+      ],
+      "arguments": [
+        {
+          "name": "minu",
+          "description_en": "Minimum desired value of u. minu will be clamped to between 0 and 1. If not specified, minu is 0."
+        },
+        {
+          "name": "maxu",
+          "description_en": "Maximum desired value of u. maxu will be clamped to between 0 and 1."
+        },
+        {
+          "name": "u",
+          "description_en": "Number between 0 and 1."
+        }
+      ],
+      "returns_en": "",
+      "related": [
+        "sample_exponential",
+        "sample_cauchy",
+        "sample_normal",
+        "sample_lognormal",
+        "sample_lognormal_by_median"
+      ],
+      "official_examples": []
+    },
+    {
+      "id": "newsampler",
+      "name": "newsampler",
+      "category": "Sampling",
+      "summary_en": "Initializes a sampling sequence for the nextsample function.",
+      "signatures": [
+        "int newsampler(...)",
+        "int newsampler(int seed, ...)"
+      ],
+      "description_en": [],
+      "arguments": [
+        {
+          "name": "seed",
+          "description_en": "You can specify a seed value for the sequence. Using the same seed will generate the same sequence. This can be useful when random sampling into a point cloud, for consistent results."
+        }
+      ],
+      "returns_en": "",
+      "related": [
+        "nextsample",
+        "albedo",
+        "ashikhmin",
+        "blinn",
+        "bouncelabel",
+        "bouncemask",
+        "chiang",
+        "chiang_fur",
+        "cone",
+        "create_cdf",
+        "create_pdf",
+        "diffuse",
+        "eval_bsdf",
+        "getbounces",
+        "getcomponents",
+        "getlight",
+        "getlights",
+        "getlightscope",
+        "getmaterial",
+        "getphotonlight",
+        "getscope",
+        "ggx",
+        "hair",
+        "haslight",
+        "interpolate",
+        "intersect_lights",
+        "mask_bsdf",
+        "matchvex_blinn",
+        "matchvex_specular",
+        "medulla_diffuse",
+        "nbouncetypes",
+        "normal_bsdf",
+        "phong",
+        "phonglobe",
+        "sample_bsdf",
+        "sample_cdf",
+        "sample_geometry",
+        "sample_light",
+        "sample_photon",
+        "shadow_light",
+        "sheen",
+        "solid_angle",
+        "specular",
+        "split_bsdf",
+        "sssapprox",
+        "storelightexport",
+        "translucent",
+        "wireblinn",
+        "wirediffuse",
+        "spline_cdf"
+      ],
+      "official_examples": []
+    },
+    {
+      "id": "nextsample",
+      "name": "nextsample",
+      "category": "Sampling",
+      "summary_en": "",
+      "signatures": [
+        "void nextsample(int &sid, float &sx, float &sy, ...)",
+        "void nextsample(int &sid, vector &svec, ...)"
+      ],
+      "description_en": [
+        "newsampler and this function expose the high-quality deterministic sampling patterns used by mantra for pixel anti-aliasing. When rendering in raytracing mode, it’s possible to generate deterministic 2D samples with nextsample routine by initializing the sampling sequence with the SID global variable.",
+        "This method can generate either 2D or 3D sampling patterns. To generate 2D samples, use the signature with 2 float write-only arguments. To generate 3D samples, use the signature with a vector write-only argument.",
+        "You can add an extra argument, \"mode\", followed by one of the following:",
+        "int nsamples = 10;\nint sid = israytrace ? SID : newsampler();\n\nfor (i = 0; i < nsamples; i++)\n{\nif (israytrace)\nnextsample(sid, sx, sy, \"mode\", \"nextpixel\");\nelse\nnextsample(sid, sx, sy, \"mode\", \"qstrat\");\n// Sample something using sx/sy...\n}"
+      ],
+      "arguments": [
+        {
+          "name": "“qstrat”",
+          "description_en": "Advances to the next sample in the pattern. You should use this mode when using newsampler."
+        },
+        {
+          "name": "“nextpixel”",
+          "description_en": "Advances to a new pixel sampling pattern. You should use this mode when using SID with raytracing to generate good-quality sampling patterns within a pixel. This mode takes into account other samples within the current pixel and will appropriately stratify itself. If rendering with micropolygon rendering, “nextpixel” will behave the same as “qstrat”."
+        },
+        {
+          "name": "“decorrelate”",
+          "description_en": "Advances to a new decorrelated sample. You should use this mode to deterministically generate a new sampling sequence that is unrelated to an existing sequence. Similarly to “nextpixel”, this mode preserves high-quality pixel sampling when used with SID and raytracing."
+        }
+      ],
+      "returns_en": "",
+      "related": [
+        "newsampler",
+        "albedo",
+        "ashikhmin",
+        "blinn",
+        "bouncelabel",
+        "bouncemask",
+        "chiang",
+        "chiang_fur",
+        "cone",
+        "create_cdf",
+        "create_pdf",
+        "diffuse",
+        "eval_bsdf",
+        "getbounces",
+        "getcomponents",
+        "getlight",
+        "getlights",
+        "getlightscope",
+        "getmaterial",
+        "getphotonlight",
+        "getscope",
+        "ggx",
+        "hair",
+        "haslight",
+        "interpolate",
+        "intersect_lights",
+        "mask_bsdf",
+        "matchvex_blinn",
+        "matchvex_specular",
+        "medulla_diffuse",
+        "nbouncetypes",
+        "normal_bsdf",
+        "phong",
+        "phonglobe",
+        "sample_bsdf",
+        "sample_cdf",
+        "sample_geometry",
+        "sample_light",
+        "sample_photon",
+        "shadow_light",
+        "sheen",
+        "solid_angle",
+        "specular",
+        "split_bsdf",
+        "sssapprox",
+        "storelightexport",
+        "translucent",
+        "wireblinn",
+        "wirediffuse",
+        "spline_cdf"
+      ],
+      "official_examples": []
+    },
+    {
+      "id": "sample_cauchy",
+      "name": "sample_cauchy",
+      "category": "Sampling",
+      "summary_en": "Samples the Cauchy (Lorentz) distribution.",
+      "signatures": [
+        "float sample_cauchy(float u)",
+        "float sample_cauchy(float scale, float u)",
+        "vector2 sample_cauchy(float scale, vector2 u)",
+        "float sample_cauchy(float origscale, float minvalue, float maxvalue, float u)",
+        "<vector> sample_cauchy(<vector>u)"
+      ],
+      "description_en": [
+        "Samples the Cauchy distribution with median zero and the specified scale, optionally with a minvalue and maxvalue. Given uniform random u values in [0,1), this will return Cauchy distributed random numbers.",
+        "Note that without limits, the Cauchy distribution has no defined mean or variance, which can cause statistical problems if not dealt with carefully.",
+        "To add a maximum distance from the origin, while keeping the distribution isotropic, use:",
+        "!vex\nsample_cauchy(1,0,maxdist,u.x) * sample_direction_uniform(set(u.y,u.z))",
+        "The 2D Cauchy distribution is the distribution of photons hitting a plane, coming from a point light that is distance scale from the plane."
+      ],
+      "arguments": [
+        {
+          "name": "u",
+          "description_en": "A number, or multiple numbers, in the range [0,1)."
+        },
+        {
+          "name": "scale",
+          "description_en": "The scale of the distribution, or 1 if not specified. This is the difference between the 50th percentile and the 75th percentile."
+        },
+        {
+          "name": "origscale",
+          "description_en": "The scale the distribution would have, were it not for minvalue and maxvalue, limiting the range."
+        },
+        {
+          "name": "minvalue,maxvalue",
+          "description_en": "When given, instead of sampling the full Cauchy distribution, the distribution with its range limited to [minvalue,maxvalue] will be sampled."
+        }
+      ],
+      "returns_en": "Monotonically increasing value with respect to u.",
+      "related": [
+        "rand",
+        "sample_exponential",
+        "sample_normal",
+        "sample_lognormal",
+        "sample_lognormal_by_median",
+        "sample_discrete",
+        "sample_direction_uniform"
+      ],
+      "official_examples": []
+    },
+    {
+      "id": "sample_cdf",
+      "name": "sample_cdf",
+      "category": "Sampling",
+      "summary_en": "Samples a cumulative distribution function (CDF).",
+      "signatures": [],
+      "description_en": [
+        "Overview",
+        "Use this function to sample values from a CDF array created with the create_cdf function. See create_cdf for more information.\n\nSee the create_cdf function docs for example code.",
+        "Usage",
+        "int sample_cdf(float cdf[], float uniform_rand)\n\nReturns the index of the sampled CDF.\n\nvoid sample_cdf(float cdf[], float uniform_rand, int &index, float &x)\n\nWrites the index of the sampled CDF and value to output arguments.\n\nvoid sample_cdf(float cdf[], float uniform_rand, int &index, float &x, float &pdf)\n\nWrites the index of the sampled CDF, the sampled value, and the corresponding PDF to output arguments.\n\ncdf\n\nThe CDF to sample from (create this using create_cdf).\n\nuniform_rand\n\nA uniform random variable (must be in range 0 to 1).\n\n&index\n\nOutputs the index of the sampled CDF element.\n\n&x\n\nOutputs the value of the sampled CDF element.\n\n&pdf\n\nOutputs the PDF of the sampled CDF element.\n\nReturns\n\nThe first form returns the index of the sampled value. The other forms write the index to an output argument instead."
+      ],
+      "arguments": [
+        {
+          "name": "cdf",
+          "description_en": "The CDF to sample from (create this using create_cdf)."
+        },
+        {
+          "name": "uniform_rand",
+          "description_en": "A uniform random variable (must be in range 0 to 1)."
+        },
+        {
+          "name": "&index",
+          "description_en": "Outputs the index of the sampled CDF element."
+        },
+        {
+          "name": "&x",
+          "description_en": "Outputs the value of the sampled CDF element."
+        },
+        {
+          "name": "&pdf",
+          "description_en": "Outputs the PDF of the sampled CDF element."
+        }
+      ],
+      "returns_en": "The first form returns the index of the sampled value. The other forms write the index to an output argument instead.",
+      "related": [
+        "create_cdf",
+        "create_pdf",
+        "albedo",
+        "ashikhmin",
+        "blinn",
+        "bouncelabel",
+        "bouncemask",
+        "chiang",
+        "chiang_fur",
+        "cone",
+        "cvex_bsdf",
+        "diffuse",
+        "eval_bsdf",
+        "getbounces",
+        "getcomponents",
+        "ggx",
+        "hair",
+        "henyeygreenstein",
+        "isotropic",
+        "mask_bsdf",
+        "medulla_diffuse",
+        "medulla_henyeygreenstein",
+        "nbouncetypes",
+        "normal_bsdf",
+        "phong",
+        "phonglobe",
+        "sample_bsdf",
+        "sheen",
+        "solid_angle",
+        "specular",
+        "split_bsdf",
+        "sssapprox",
+        "translucent",
+        "getlight",
+        "getlights",
+        "getlightscope",
+        "getmaterial",
+        "getphotonlight",
+        "getscope",
+        "haslight",
+        "interpolate",
+        "intersect_lights",
+        "matchvex_blinn",
+        "matchvex_specular",
+        "newsampler",
+        "nextsample",
+        "sample_geometry",
+        "sample_light",
+        "sample_photon",
+        "shadow_light",
+        "storelightexport",
+        "wireblinn",
+        "wirediffuse",
+        "spline_cdf"
+      ],
+      "official_examples": []
+    },
+    {
+      "id": "sample_circle_arc",
+      "name": "sample_circle_arc",
+      "category": "Sampling",
+      "summary_en": "Generates a uniform unit vector2, within maxangle of center, given a uniform number between 0 and 1.",
+      "signatures": [
+        "vector2 sample_circle_arc(vector2 center, float maxangle, float u)"
+      ],
+      "description_en": [
+        "Returns a unit vector2, i.e. a vector2 of length 1, based on u. Given uniform random u values in [0,1), the returned unit vectors will be uniform random and continuous with respect to u on the edge of the unit circle, in the arc within maxangle of the direction indicated by center."
+      ],
+      "arguments": [
+        {
+          "name": "center",
+          "description_en": "Direction in the center of the arc. This does not need to be normalized."
+        },
+        {
+          "name": "maxangle",
+          "description_en": "Maximum angle, in radians, away from center that any sample of the arc will be, so long as u is between 0 and 1."
+        },
+        {
+          "name": "u",
+          "description_en": "Number between 0 and 1."
+        }
+      ],
+      "returns_en": "",
+      "related": [
+        "sample_circle_edge_uniform",
+        "sample_direction_uniform",
+        "sample_orientation_uniform",
+        "sample_circle_uniform",
+        "sample_sphere_uniform",
+        "sample_hypersphere_uniform",
+        "sample_direction_cone",
+        "sample_orientation_cone",
+        "sample_circle_slice",
+        "sample_sphere_cone",
+        "sample_hypersphere_cone"
+      ],
+      "official_examples": []
+    },
+    {
+      "id": "sample_circle_edge_uniform",
+      "name": "sample_circle_edge_uniform",
+      "category": "Sampling",
+      "summary_en": "Generates a uniform unit vector2, given a uniform number between 0 and 1.",
+      "signatures": [
+        "vector2 sample_circle_edge_uniform(float u)"
+      ],
+      "description_en": [
+        "Returns a unit vector2, i.e. a vector2 of length 1, based on u. Given uniform random u values in [0,1), the returned unit vectors will be uniform random and continuous with respect to u on the edge of the unit circle. Specifically, it returns (cos(angle),sin(angle)), where angle is 2*pi*u."
+      ],
+      "arguments": [
+        {
+          "name": "u",
+          "description_en": "Number between 0 and 1."
+        }
+      ],
+      "returns_en": "",
+      "related": [
+        "sample_direction_uniform",
+        "sample_orientation_uniform",
+        "sample_circle_uniform",
+        "sample_sphere_uniform",
+        "sample_hypersphere_uniform",
+        "sample_circle_arc",
+        "sample_direction_cone",
+        "sample_orientation_cone",
+        "sample_circle_slice",
+        "sample_sphere_cone",
+        "sample_hypersphere_cone"
+      ],
+      "official_examples": []
+    },
+    {
+      "id": "sample_circle_ring_uniform",
+      "name": "sample_circle_ring_uniform",
+      "category": "Sampling",
+      "summary_en": "Generates a uniform vector2 with alpha < length < 1, where 0 < alpha < 1, given a vector2 of uniform numbers between 0 and 1.",
+      "signatures": [
+        "vector2 sample_circle_ring_uniform(vector2 u, float alpha)"
+      ],
+      "description_en": [
+        "Returns a vector2 of length < 1, based on u. Given uniform random u pairs of values in [0,1), and value alpha in [0,1], the returned vectors will be uniform random and continuous with respect to u inside the unit circle ring with inner radius of alpha. Specifically, it returns scale*(cos(angle),sin(angle)), where angle is 2*pi*u.x and scale is sqrt((1-alpha^2)*u.y+alpha^2)."
+      ],
+      "arguments": [
+        {
+          "name": "u",
+          "description_en": "Pair of numbers between 0 and 1."
+        },
+        {
+          "name": "alpha",
+          "description_en": "The inner radius to be bounded by. A number between 0 and 1."
+        }
+      ],
+      "returns_en": "",
+      "related": [
+        "sample_circle_uniform",
+        "sample_circle_edge_uniform",
+        "sample_direction_uniform",
+        "sample_orientation_uniform",
+        "sample_sphere_uniform",
+        "sample_hypersphere_uniform",
+        "sample_circle_arc",
+        "sample_direction_cone",
+        "sample_orientation_cone",
+        "sample_circle_slice",
+        "sample_sphere_cone",
+        "sample_hypersphere_cone"
+      ],
+      "official_examples": []
+    },
+    {
+      "id": "sample_circle_slice",
+      "name": "sample_circle_slice",
+      "category": "Sampling",
+      "summary_en": "Generates a uniform vector2 with length < 1, within maxangle of center, given a vector2 of uniform numbers between 0 and 1.",
+      "signatures": [
+        "vector2 sample_circle_slice(vector2 center, float maxangle, vector2 u)"
+      ],
+      "description_en": [
+        "Returns a vector2 of length < 1, based on u. Given uniform random u pairs of values in [0,1), the returned vectors will be uniform random and continuous with respect to u inside the unit circle, in the slice within maxangle of the direction indicated by center."
+      ],
+      "arguments": [
+        {
+          "name": "center",
+          "description_en": "Direction in the center of the slice. This does not need to be normalized."
+        },
+        {
+          "name": "maxangle",
+          "description_en": "Maximum angle, in radians, away from center that any sample of the slice will be, so long as all u values are between 0 and 1."
+        },
+        {
+          "name": "u",
+          "description_en": "Pair of numbers between 0 and 1."
+        }
+      ],
+      "returns_en": "",
+      "related": [
+        "sample_circle_edge_uniform",
+        "sample_direction_uniform",
+        "sample_orientation_uniform",
+        "sample_circle_uniform",
+        "sample_sphere_uniform",
+        "sample_hypersphere_uniform",
+        "sample_circle_arc",
+        "sample_direction_cone",
+        "sample_orientation_cone",
+        "sample_sphere_cone",
+        "sample_hypersphere_cone"
+      ],
+      "official_examples": []
+    }
+  ]
+}

@@ -1,0 +1,1101 @@
+{
+  "batch_id": "batch_009",
+  "count": 18,
+  "functions": [
+    {
+      "id": "geounwrap",
+      "name": "geounwrap",
+      "category": "Geometry",
+      "summary_en": "Returns an oppath: string to unwrap the geometry in-place.",
+      "signatures": [
+        "string geounwrap(<geometry>geometry, string unwrap_attribute)"
+      ],
+      "description_en": [
+        "Returns an oppath string that will cause the file or geometry to be unwrapped inplace based on a vector attribute. This function adds an “unwrap:attrname” prefix followed by the ‹unwrap_attribute› to the ‹path›. ‹path› can be a filename, an oppath with the “op:” prefix or an opinput. An ‹input› index can be supplied instead of a string.",
+        "Adding an “unwrap:attrname” prefix to an oppath will create a copy of the geometry and overwrite the point positions based on the unwrap attribute. The topology can change, if the attribute is a vertex attribute.",
+        "This then enables all the vex functions working on the point positions to work in a custom space such as UV space or Color space."
+      ],
+      "arguments": [],
+      "returns_en": "",
+      "related": [
+        "intersect",
+        "uvdist",
+        "uvintersect",
+        "uvsample",
+        "xyzdist"
+      ],
+      "official_examples": []
+    },
+    {
+      "id": "implicitsurface",
+      "name": "implicitsurface",
+      "category": "Geometry",
+      "summary_en": "Evaluates a compound implicit surface.",
+      "signatures": [
+        "float implicitsurface(<geometry>geometry, vector pos)",
+        "float implicitsurface(<geometry>geometry, vector pos, vector &grad)",
+        "float implicitsurface(<geometry>geometry, vector pos, vector &grad, float &dparm)",
+        "float implicitsurface(<geometry>geometry, vector pos, int &shape_id)",
+        "float implicitsurface(<geometry>geometry, vector pos, vector &grad, int &shape_id)",
+        "float implicitsurface(<geometry>geometry, vector pos, vector &grad, float &dparm, int &shape_id)",
+        "float implicitsurface(<geometry>geometry, vector pos, string attr_name, float &attr)",
+        "float implicitsurface(<geometry>geometry, vector pos, vector &grad, string attr_name, float &attr)",
+        "float implicitsurface(<geometry>geometry, vector pos, vector &grad, float &dparm, string attr_name, float &attr)",
+        "float implicitsurface(<geometry>geometry, vector pos, string attr_name, vector &attr)",
+        "float implicitsurface(<geometry>geometry, vector pos, vector &grad, string attr_name, vector &attr)",
+        "float implicitsurface(<geometry>geometry, vector pos, vector &grad, float &dparm, string attr_name, vector &attr)"
+      ],
+      "description_en": [
+        "The implicit surface is defined by point attributes on the input geometry:",
+        "Attribute Type Description P vector Shape center position orient quaternion Shape orientation implicit_surface_id int Shape type ID implicit_surface_parms vector4 Shape parameters implicit_surface_invert int If non-zero, invert the shape implicit_surface_op_id int Operation type ID implicit_surface_op_parms vector4 Operation parameters"
+      ],
+      "arguments": [
+        {
+          "name": "<geometry>",
+          "description_en": "When running in the context of a node (such as a wrangle SOP), this argument can be an integer representing the input number (starting at 0) to read the geometry from.\n\nAlternatively, the argument can be a string specifying a geometry file (for example, a .bgeo) to read from. When running inside Houdini, this can be an op:/path/to/sop reference."
+        },
+        {
+          "name": "pos",
+          "description_en": "The world-space position at which to evaluate the implicit surface."
+        },
+        {
+          "name": "grad",
+          "description_en": "The spatial gradient of the implicit surface at the evaluation point. The gradient points in the direction of increasing distance."
+        },
+        {
+          "name": "dparm",
+          "description_en": "The time derivative of the implicit surface at the evaluation point. This accounts for moving shapes (via v and w) and changing parameters (via implicit_surface_dparms and implicit_surface_op_dparms). The normal speed is -dparm / length(grad)."
+        },
+        {
+          "name": "shape_id",
+          "description_en": "The index of the closest contributing shape in the implicit-surface point array. Returns -1 when no valid shape contributes."
+        },
+        {
+          "name": "attr_name",
+          "description_en": "Name of a point attribute to interpolate from the contributing shapes. The attribute must exist as either float or vector depending on overload."
+        },
+        {
+          "name": "attr",
+          "description_en": "Interpolated attribute value at pos."
+        }
+      ],
+      "returns_en": "Signed distance to the implicit surface at pos. Negative values are inside, positive values are outside.",
+      "related": [
+        "Implicit Surface",
+        "implicitsurfacevel",
+        "implicitsurfacebounds"
+      ],
+      "official_examples": []
+    },
+    {
+      "id": "implicitsurfacebounds",
+      "name": "implicitsurfacebounds",
+      "category": "Geometry",
+      "summary_en": "Returns an SDF min/max interval over a sphere around a point.",
+      "signatures": [
+        "int implicitsurfacebounds(<geometry>geometry, vector center, float radius, float &min, float &max)"
+      ],
+      "description_en": [
+        "This function requires the same implicit-surface attributes as implicitsurface."
+      ],
+      "arguments": [
+        {
+          "name": "<geometry>",
+          "description_en": "When running in the context of a node (such as a wrangle SOP), this argument can be an integer representing the input number (starting at 0) to read the geometry from.\n\nAlternatively, the argument can be a string specifying a geometry file (for example, a .bgeo) to read from. When running inside Houdini, this can be an op:/path/to/sop reference."
+        },
+        {
+          "name": "center",
+          "description_en": "Sphere center in world space."
+        },
+        {
+          "name": "radius",
+          "description_en": "Sphere radius."
+        },
+        {
+          "name": "min",
+          "description_en": "Output lower bound on SDF values over the sphere."
+        },
+        {
+          "name": "max",
+          "description_en": "Output upper bound on SDF values over the sphere."
+        }
+      ],
+      "returns_en": "1 on success, 0 if no valid implicit-surface data is available.",
+      "related": [
+        "implicitsurface",
+        "implicitsurfacevel"
+      ],
+      "official_examples": []
+    },
+    {
+      "id": "implicitsurfacevel",
+      "name": "implicitsurfacevel",
+      "category": "Geometry",
+      "summary_en": "Evaluates implicit surface SDF, normal, and surface velocity.",
+      "signatures": [
+        "float implicitsurfacevel(<geometry>geometry, vector pos, vector &N, vector &vel)"
+      ],
+      "description_en": [
+        "This function requires the same implicit-surface attributes as implicitsurface. For non-zero velocity, include per-shape v, w, implicitsurfacedparms, and implicitsurfaceopdparms attributes."
+      ],
+      "arguments": [
+        {
+          "name": "<geometry>",
+          "description_en": "When running in the context of a node (such as a wrangle SOP), this argument can be an integer representing the input number (starting at 0) to read the geometry from.\n\nAlternatively, the argument can be a string specifying a geometry file (for example, a .bgeo) to read from. When running inside Houdini, this can be an op:/path/to/sop reference."
+        },
+        {
+          "name": "pos",
+          "description_en": "The world-space position at which to evaluate the implicit surface."
+        },
+        {
+          "name": "N",
+          "description_en": "Output unit normal, computed from the SDF gradient."
+        },
+        {
+          "name": "vel",
+          "description_en": "Output surface velocity. The velocity combines normal motion from dparm and interpolated rigid-body motion from shape v/w attributes: vel = grad * dparm + tangent(interpolated_rigid_velocity)."
+        }
+      ],
+      "returns_en": "Signed distance to the implicit surface at pos.",
+      "related": [
+        "implicitsurface",
+        "implicitsurfacebounds"
+      ],
+      "official_examples": []
+    },
+    {
+      "id": "inedgegroup",
+      "name": "inedgegroup",
+      "category": "Geometry",
+      "summary_en": "Returns 1 if the edge specified by the point pair is in the group specified by the string.",
+      "signatures": [
+        "int inedgegroup(string filename, string groupname, int pointnum0, int pointnum1)",
+        "int inedgegroup(int input, string groupname, int pointnum0, int pointnum1)"
+      ],
+      "description_en": [
+        "Returns 1 if the edge specified by the point pair is in the group specified by the string. This function returns 0 if the group does not exist or if the edge is not contained in the group.",
+        "This can use ad-hoc groups, like p29-30. It matches the SOP group naming convention, in particular that an empty string means all edges."
+      ],
+      "arguments": [],
+      "returns_en": "",
+      "related": [
+        "nedgesgroup",
+        "setedgegroup"
+      ],
+      "official_examples": []
+    },
+    {
+      "id": "intersect",
+      "name": "intersect",
+      "category": "Geometry",
+      "summary_en": "This function computes the first intersection of a ray with geometry.",
+      "signatures": [
+        "int intersect(<geometry>geometry, vector orig, vector dir, vector &p, float &u, float &v)",
+        "int intersect(<geometry>geometry, vector orig, vector dir, vector &p, float &u, float &v, ...)",
+        "int intersect(<geometry>geometry, vector orig, vector dir, vector &p, vector &uvw)",
+        "int intersect(<geometry>geometry, string group, vector orig, vector dir, vector &p, vector &uvw)"
+      ],
+      "description_en": [
+        "To get a list of all intersections along a ray, use intersect_all.",
+        "Note\n\nWhen intersections are performed against metaball geometry, it is impossible to determine the primitive number of the metaball which was hit. In this case, the function returns the number of primitives in the intersection geometry."
+      ],
+      "arguments": [
+        {
+          "name": "<geometry>",
+          "description_en": "When running in the context of a node (such as a wrangle SOP), this argument can be an integer representing the input number (starting at 0) to read the geometry from.\n\nAlternatively, the argument can be a string specifying a geometry file (for example, a .bgeo) to read from. When running inside Houdini, this can be an op:/path/to/sop reference."
+        },
+        {
+          "name": "group",
+          "description_en": "If given, only intersect primitives in this group."
+        },
+        {
+          "name": "orig",
+          "description_en": "The ray origin point."
+        },
+        {
+          "name": "dir",
+          "description_en": "The ray direction and maximum distance. This function does not expect a normalized direction vector. Instead, it uses the length of the vector as the maximum distance to search."
+        },
+        {
+          "name": "&p",
+          "description_en": "If the ray intersects a primitive, this variable is overwritten with the intersection position in world space."
+        },
+        {
+          "name": "&u, &v, &uvw",
+          "description_en": "If the ray intersects a primitive, this/these variable(s) is/are overwritten with the parametric intersection position on the primitive."
+        }
+      ],
+      "returns_en": "The intersected primitive number, or -1 if there was an error or the ray didn’t intersect anything.",
+      "related": [
+        "intersect_all",
+        "clip",
+        "planesphereintersect",
+        "predicate_incircle",
+        "predicate_insphere",
+        "primfind",
+        "uvintersect",
+        "metamarch",
+        "findattribval",
+        "findattribvalcount",
+        "idtopoint",
+        "idtoprim",
+        "nametopoint",
+        "nametoprim",
+        "nuniqueval",
+        "uniqueval",
+        "uniquevals"
+      ],
+      "official_examples": []
+    },
+    {
+      "id": "intersect_all",
+      "name": "intersect_all",
+      "category": "Geometry",
+      "summary_en": "Computes all intersections of the specified ray with geometry.",
+      "signatures": [
+        "int intersect_all(<geometry>geometry, string group, vector orig, vector dir, vector &pos[], int &prim[], vector &uvw[], float tol=0.01, float ttol=0.01 )"
+      ],
+      "description_en": [
+        "To get only the first intersection, use intersect.",
+        "Note\n\nWhen intersections are performed against metaball geometry, it is impossible to determine the primitive number of the metaball which was hit. In this case, the function returns the number of primitives in the intersection geometry."
+      ],
+      "arguments": [
+        {
+          "name": "<geometry>",
+          "description_en": "When running in the context of a node (such as a wrangle SOP), this argument can be an integer representing the input number (starting at 0) to read the geometry from.\n\nAlternatively, the argument can be a string specifying a geometry file (for example, a .bgeo) to read from. When running inside Houdini, this can be an op:/path/to/sop reference."
+        },
+        {
+          "name": "group",
+          "description_en": "If given, only intersect primitives in this group."
+        },
+        {
+          "name": "orig",
+          "description_en": "The ray origin point."
+        },
+        {
+          "name": "dir",
+          "description_en": "The ray direction and maximum distance. This function does not expect a normalized direction vector. Instead, it uses the length of the vector as the maximum distance to search."
+        },
+        {
+          "name": "&pos",
+          "description_en": "The function overwrites this array with the world space positions of each hit."
+        },
+        {
+          "name": "&prim",
+          "description_en": "The function overwrites this array with the primitive numbers of the primitives hit by the ray."
+        },
+        {
+          "name": "&uvw",
+          "description_en": "The function overwrites this array with the parametric UVW coordinates of where each intersection occurred on the primitive."
+        },
+        {
+          "name": "tol, ttol",
+          "description_en": "tol is the 3D tolerance. ttol is the ray tolerance. Collision points within the parametric ray tolerance, ttol will be merged together, often useful to avoid getting extra intersects when hitting the edges of geometry.\n\nTo get all intersections without merging, set ttol to -1."
+        }
+      ],
+      "returns_en": "The number of intersections, or 0 if the ray didn’t hit anything.",
+      "related": [
+        "intersect",
+        "clip",
+        "planesphereintersect",
+        "predicate_incircle",
+        "predicate_insphere",
+        "primfind",
+        "uvintersect",
+        "metamarch"
+      ],
+      "official_examples": []
+    },
+    {
+      "id": "minpos",
+      "name": "minpos",
+      "category": "Geometry",
+      "summary_en": "Given a position in world space, returns the position of the closest point on a given geometry.",
+      "signatures": [
+        "vector minpos(<geometry>geometry, vector point)",
+        "vector minpos(<geometry>geometry, vector point, float maxdist)",
+        "vector minpos(<geometry>geometry, string primgroup, vector point)",
+        "vector minpos(<geometry>geometry, string primgroup, vector point, float maxdist)"
+      ],
+      "description_en": [],
+      "arguments": [
+        {
+          "name": "<geometry>",
+          "description_en": "When running in the context of a node (such as a wrangle SOP), this argument can be an integer representing the input number (starting at 0) to read the geometry from.\n\nAlternatively, the argument can be a string specifying a geometry file (for example, a .bgeo) to read from. When running inside Houdini, this can be an op:/path/to/sop reference."
+        },
+        {
+          "name": "primgroup",
+          "description_en": "If specified, only report points on This can be the name of a group on the geometry, or group specification syntax like @Cd.x>0. An empty string is ignored (matches all primitives).\n\nNote\n\nIf you use group syntax with @ in a Wrangle node snippet, you may need to put a backslash (\\) before the @ to prevent the Wrangle node from trying to interpret it."
+        },
+        {
+          "name": "point",
+          "description_en": "The point (in world space) to find the closest point to on the geometry."
+        },
+        {
+          "name": "maxdist",
+          "description_en": "The maximum distance to search. This can speed up the function since it may allow quitting the search early."
+        }
+      ],
+      "returns_en": "The position of the nearest point on the geometry, or ‹point› if no nearest point was found.",
+      "related": [
+        "distance_pointline",
+        "distance_pointray",
+        "distance_pointsegment",
+        "hex_adjacent",
+        "nearpoint",
+        "nearpoints",
+        "neighbour",
+        "neighbourcount",
+        "neighbours",
+        "pccone",
+        "pccone_radius",
+        "pcfarthest",
+        "pcfind",
+        "pcfind_radius",
+        "pcline",
+        "pcline_radius",
+        "pcsegment",
+        "pcsegment_radius",
+        "pgfind",
+        "polyneighbours",
+        "ptlined",
+        "surfacedist",
+        "tet_adjacent",
+        "xyzdist"
+      ],
+      "official_examples": []
+    },
+    {
+      "id": "nearpoint",
+      "name": "nearpoint",
+      "category": "Geometry",
+      "summary_en": "Finds the closest point in a geometry.",
+      "signatures": [
+        "int nearpoint(<geometry>geometry, vector pt)",
+        "int nearpoint(<geometry>geometry, vector pt, float maxdist)",
+        "int nearpoint(<geometry>geometry, string ptgroup, vector pt)",
+        "int nearpoint(<geometry>geometry, string ptgroup, vector pt, float maxdist)"
+      ],
+      "description_en": [
+        "Returns the number of the closest point on the geometry. This will only search against points, not the surface locations of the geometry. Use xyzdist to find the closest point on surfaces or curves.",
+        "-1 is returned if no point is found in the search distance."
+      ],
+      "arguments": [
+        {
+          "name": "<geometry>",
+          "description_en": "When running in the context of a node (such as a wrangle SOP), this argument can be an integer representing the input number (starting at 0) to read the geometry from.\n\nAlternatively, the argument can be a string specifying a geometry file (for example, a .bgeo) to read from. When running inside Houdini, this can be an op:/path/to/sop reference."
+        },
+        {
+          "name": "ptgroup",
+          "description_en": "A point group pattern to limit the search to. Can be a SOP-style group pattern such as 0-10 or @Cd.x>0.5. An empty string will match all points."
+        },
+        {
+          "name": "pt",
+          "description_en": "The position in space to find the closest point on the geometry to."
+        },
+        {
+          "name": "maxdist",
+          "description_en": "The maximum distance to search. The operation can be sped up if it is allowed to quit early."
+        }
+      ],
+      "returns_en": "",
+      "related": [
+        "nearpoints",
+        "pcfind",
+        "pcfind_radius",
+        "pgfind",
+        "addpoint",
+        "addpointattrib",
+        "haspointattrib",
+        "idtopoint",
+        "inpointgroup",
+        "nametopoint",
+        "ndcdepth",
+        "neighbour",
+        "neighbourcount",
+        "neighbours",
+        "npoints",
+        "npointsgroup",
+        "planepointdistance",
+        "point",
+        "pointattrib",
+        "pointattribsize",
+        "pointattribtype",
+        "pointattribtypeinfo",
+        "pointhedge",
+        "pointhedgenext",
+        "pointprims",
+        "pointprimuv",
+        "pointvertex",
+        "pointvertices",
+        "primpoint",
+        "primpoints",
+        "ptransform",
+        "removeattrib",
+        "removepoint",
+        "removepointattrib",
+        "removepointgroup",
+        "setpointattrib",
+        "setpointgroup",
+        "setvertexpoint",
+        "vertexpoint",
+        "distance_pointline",
+        "distance_pointray",
+        "distance_pointsegment",
+        "hex_adjacent",
+        "minpos",
+        "pccone",
+        "pccone_radius",
+        "pcfarthest",
+        "pcline",
+        "pcline_radius",
+        "pcsegment",
+        "pcsegment_radius",
+        "polyneighbours",
+        "ptlined",
+        "surfacedist",
+        "tet_adjacent",
+        "xyzdist"
+      ],
+      "official_examples": []
+    },
+    {
+      "id": "nearpoints",
+      "name": "nearpoints",
+      "category": "Geometry",
+      "summary_en": "Finds the all the closest point in a geometry.",
+      "signatures": [
+        "int [] nearpoints(<geometry>geometry, vector pt, float maxdist)",
+        "int [] nearpoints(<geometry>geometry, vector pt, float maxdist, int maxpts)",
+        "int [] nearpoints(<geometry>geometry, string ptgroup, vector pt, float maxdist)",
+        "int [] nearpoints(<geometry>geometry, string ptgroup, vector pt, float maxdist, int maxpts)"
+      ],
+      "description_en": [],
+      "arguments": [
+        {
+          "name": "opinput",
+          "description_en": "The number of the input to the current node, starting with 0 being the first input."
+        },
+        {
+          "name": "geometry",
+          "description_en": "The name of the geometry file to reference. Inside Houdini, this may be “op:full_path_to_sop” to reference a SOP."
+        },
+        {
+          "name": "ptgroup",
+          "description_en": "A point group pattern to limit the search to. Can be a SOP-style group pattern such as 0-10 or @Cd.x>0.5. An empty string will match all points."
+        },
+        {
+          "name": "pt",
+          "description_en": "The position in space to find the closest point on the geometry to."
+        },
+        {
+          "name": "maxdist",
+          "description_en": "The maximum distance to search."
+        },
+        {
+          "name": "maxpts",
+          "description_en": "The maximum number of points to find."
+        }
+      ],
+      "returns_en": "An array of point numbers This will only search against points, not the surface locations of the geometry. Use xyzdist to find the closest point on surfaces or curves.",
+      "related": [
+        "nearpoint",
+        "pcfind",
+        "pcfind_radius",
+        "pgfind",
+        "addpoint",
+        "addpointattrib",
+        "haspointattrib",
+        "idtopoint",
+        "inpointgroup",
+        "nametopoint",
+        "ndcdepth",
+        "neighbour",
+        "neighbourcount",
+        "neighbours",
+        "npoints",
+        "npointsgroup",
+        "planepointdistance",
+        "point",
+        "pointattrib",
+        "pointattribsize",
+        "pointattribtype",
+        "pointattribtypeinfo",
+        "pointhedge",
+        "pointhedgenext",
+        "pointprims",
+        "pointprimuv",
+        "pointvertex",
+        "pointvertices",
+        "primpoint",
+        "primpoints",
+        "ptransform",
+        "removeattrib",
+        "removepoint",
+        "removepointattrib",
+        "removepointgroup",
+        "setpointattrib",
+        "setpointgroup",
+        "setvertexpoint",
+        "vertexpoint",
+        "distance_pointline",
+        "distance_pointray",
+        "distance_pointsegment",
+        "hex_adjacent",
+        "minpos",
+        "pccone",
+        "pccone_radius",
+        "pcfarthest",
+        "pcline",
+        "pcline_radius",
+        "pcsegment",
+        "pcsegment_radius",
+        "polyneighbours",
+        "ptlined",
+        "surfacedist",
+        "tet_adjacent",
+        "xyzdist"
+      ],
+      "official_examples": []
+    },
+    {
+      "id": "nedgesgroup",
+      "name": "nedgesgroup",
+      "category": "Geometry",
+      "summary_en": "Returns the number of edges in the group.",
+      "signatures": [
+        "int nedgesgroup(<geometry>geometry, string groupname)"
+      ],
+      "description_en": [],
+      "arguments": [
+        {
+          "name": "<geometry>",
+          "description_en": "When running in the context of a node (such as a wrangle SOP), this argument can be an integer representing the input number (starting at 0) to read the geometry from.\n\nAlternatively, the argument can be a string specifying a geometry file (for example, a .bgeo) to read from. When running inside Houdini, this can be an op:/path/to/sop reference."
+        },
+        {
+          "name": "groupname",
+          "description_en": "A group name or ad-hoc group, like 0 or p0-1. This matches the SOP group naming convention, in particular that an empty string means all edges."
+        }
+      ],
+      "returns_en": "",
+      "related": [
+        "expandedgegroup",
+        "inedgegroup",
+        "setedgegroup"
+      ],
+      "official_examples": []
+    },
+    {
+      "id": "neighbour",
+      "name": "neighbour",
+      "category": "Geometry",
+      "summary_en": "Returns the point number of the next point connected to a given point.",
+      "signatures": [
+        "int neighbour(<geometry>geometry, int point_num, int neighbour_num)"
+      ],
+      "description_en": [
+        "This function lets you walk the points connected to a point (separated by a single edge). To get a list of all connected points at once, use neighbours."
+      ],
+      "arguments": [
+        {
+          "name": "<geometry>",
+          "description_en": "When running in the context of a node (such as a wrangle SOP), this argument can be an integer representing the input number (starting at 0) to read the geometry from.\n\nAlternatively, the argument can be a string specifying a geometry file (for example, a .bgeo) to read from. When running inside Houdini, this can be an op:/path/to/sop reference."
+        },
+        {
+          "name": "point_num",
+          "description_en": "The number of the point whose neighbours you want to find."
+        },
+        {
+          "name": "neighbour_num",
+          "description_en": "Which neighbour to find. The neighbours are in no particular order. Use neighbourcount to get the total number of connected points."
+        }
+      ],
+      "returns_en": "The point index of the neighbour of the point. The order is undefined, but will be consistent for consistent geometry. Returns -1 if the neighbournum is out of range for that point, or the point is out of range for that input, or the input doesn’t exist.",
+      "related": [
+        "neighbourcount",
+        "neighbours",
+        "addpoint",
+        "addpointattrib",
+        "haspointattrib",
+        "idtopoint",
+        "inpointgroup",
+        "nametopoint",
+        "ndcdepth",
+        "nearpoint",
+        "nearpoints",
+        "npoints",
+        "npointsgroup",
+        "planepointdistance",
+        "point",
+        "pointattrib",
+        "pointattribsize",
+        "pointattribtype",
+        "pointattribtypeinfo",
+        "pointhedge",
+        "pointhedgenext",
+        "pointprims",
+        "pointprimuv",
+        "pointvertex",
+        "pointvertices",
+        "primpoint",
+        "primpoints",
+        "ptransform",
+        "removeattrib",
+        "removepoint",
+        "removepointattrib",
+        "removepointgroup",
+        "setpointattrib",
+        "setpointgroup",
+        "setvertexpoint",
+        "vertexpoint",
+        "distance_pointline",
+        "distance_pointray",
+        "distance_pointsegment",
+        "hex_adjacent",
+        "minpos",
+        "pccone",
+        "pccone_radius",
+        "pcfarthest",
+        "pcfind",
+        "pcfind_radius",
+        "pcline",
+        "pcline_radius",
+        "pcsegment",
+        "pcsegment_radius",
+        "pgfind",
+        "polyneighbours",
+        "ptlined",
+        "surfacedist",
+        "tet_adjacent",
+        "xyzdist"
+      ],
+      "official_examples": []
+    },
+    {
+      "id": "neighbourcount",
+      "name": "neighbourcount",
+      "category": "Geometry",
+      "summary_en": "Returns the number of points that are connected to the specified point.",
+      "signatures": [
+        "int neighbourcount(<geometry>geometry, int point_num)"
+      ],
+      "description_en": [],
+      "arguments": [
+        {
+          "name": "<geometry>",
+          "description_en": "When running in the context of a node (such as a wrangle SOP), this argument can be an integer representing the input number (starting at 0) to read the geometry from.\n\nAlternatively, the argument can be a string specifying a geometry file (for example, a .bgeo) to read from. When running inside Houdini, this can be an op:/path/to/sop reference."
+        },
+        {
+          "name": "point_num",
+          "description_en": "The number of the point whose neighbours you want to count."
+        }
+      ],
+      "returns_en": "The number of points that are connected to the specified point. A point is connected if it is adjacent in some polygon, is one of the four surrounding points in a grid or NURBs surface, or in some other manner directly shares an edge with point_num. Returns 0 if there is no input, or if the point number is out of range.",
+      "related": [
+        "addpoint",
+        "addpointattrib",
+        "haspointattrib",
+        "idtopoint",
+        "inpointgroup",
+        "nametopoint",
+        "ndcdepth",
+        "nearpoint",
+        "nearpoints",
+        "neighbour",
+        "neighbours",
+        "npoints",
+        "npointsgroup",
+        "planepointdistance",
+        "point",
+        "pointattrib",
+        "pointattribsize",
+        "pointattribtype",
+        "pointattribtypeinfo",
+        "pointhedge",
+        "pointhedgenext",
+        "pointprims",
+        "pointprimuv",
+        "pointvertex",
+        "pointvertices",
+        "primpoint",
+        "primpoints",
+        "ptransform",
+        "removeattrib",
+        "removepoint",
+        "removepointattrib",
+        "removepointgroup",
+        "setpointattrib",
+        "setpointgroup",
+        "setvertexpoint",
+        "vertexpoint",
+        "distance_pointline",
+        "distance_pointray",
+        "distance_pointsegment",
+        "hex_adjacent",
+        "minpos",
+        "pccone",
+        "pccone_radius",
+        "pcfarthest",
+        "pcfind",
+        "pcfind_radius",
+        "pcline",
+        "pcline_radius",
+        "pcsegment",
+        "pcsegment_radius",
+        "pgfind",
+        "polyneighbours",
+        "ptlined",
+        "surfacedist",
+        "tet_adjacent",
+        "xyzdist"
+      ],
+      "official_examples": []
+    },
+    {
+      "id": "neighbours",
+      "name": "neighbours",
+      "category": "Geometry",
+      "summary_en": "Returns an array of the point numbers of the neighbours of a point.",
+      "signatures": [
+        "int [] neighbours(<geometry>geometry, int ptnum)"
+      ],
+      "description_en": [
+        "This is a simpler, array-based replacement for the combination of neighbourcount and neighbour. The array contains the numbers of all points that share an edge with ptnum. The point numbers are in no particular order."
+      ],
+      "arguments": [
+        {
+          "name": "<geometry>",
+          "description_en": "When running in the context of a node (such as a wrangle SOP), this argument can be an integer representing the input number (starting at 0) to read the geometry from.\n\nAlternatively, the argument can be a string specifying a geometry file (for example, a .bgeo) to read from. When running inside Houdini, this can be an op:/path/to/sop reference."
+        }
+      ],
+      "returns_en": "",
+      "related": [
+        "neighbourcount",
+        "neighbour",
+        "addpoint",
+        "addpointattrib",
+        "haspointattrib",
+        "idtopoint",
+        "inpointgroup",
+        "nametopoint",
+        "ndcdepth",
+        "nearpoint",
+        "nearpoints",
+        "npoints",
+        "npointsgroup",
+        "planepointdistance",
+        "point",
+        "pointattrib",
+        "pointattribsize",
+        "pointattribtype",
+        "pointattribtypeinfo",
+        "pointhedge",
+        "pointhedgenext",
+        "pointprims",
+        "pointprimuv",
+        "pointvertex",
+        "pointvertices",
+        "primpoint",
+        "primpoints",
+        "ptransform",
+        "removeattrib",
+        "removepoint",
+        "removepointattrib",
+        "removepointgroup",
+        "setpointattrib",
+        "setpointgroup",
+        "setvertexpoint",
+        "vertexpoint",
+        "distance_pointline",
+        "distance_pointray",
+        "distance_pointsegment",
+        "hex_adjacent",
+        "minpos",
+        "pccone",
+        "pccone_radius",
+        "pcfarthest",
+        "pcfind",
+        "pcfind_radius",
+        "pcline",
+        "pcline_radius",
+        "pcsegment",
+        "pcsegment_radius",
+        "pgfind",
+        "polyneighbours",
+        "ptlined",
+        "surfacedist",
+        "tet_adjacent",
+        "xyzdist"
+      ],
+      "official_examples": []
+    },
+    {
+      "id": "npoints",
+      "name": "npoints",
+      "category": "Geometry",
+      "summary_en": "Returns the number of points in the input or geometry file.",
+      "signatures": [
+        "int npoints(<geometry>geometry)"
+      ],
+      "description_en": [],
+      "arguments": [
+        {
+          "name": "<geometry>",
+          "description_en": "When running in the context of a node (such as a wrangle SOP), this argument can be an integer representing the input number (starting at 0) to read the geometry from.\n\nAlternatively, the argument can be a string specifying a geometry file (for example, a .bgeo) to read from. When running inside Houdini, this can be an op:/path/to/sop reference."
+        }
+      ],
+      "returns_en": "",
+      "related": [
+        "npointsgroup",
+        "nprimitives",
+        "nprimitivesgroup",
+        "nvertices",
+        "nverticesgroup",
+        "osd_facecount",
+        "osd_patchcount",
+        "pcsize",
+        "primvertexcount",
+        "addpoint",
+        "addpointattrib",
+        "haspointattrib",
+        "idtopoint",
+        "inpointgroup",
+        "nametopoint",
+        "ndcdepth",
+        "nearpoint",
+        "nearpoints",
+        "neighbour",
+        "neighbourcount",
+        "neighbours",
+        "planepointdistance",
+        "point",
+        "pointattrib",
+        "pointattribsize",
+        "pointattribtype",
+        "pointattribtypeinfo",
+        "pointhedge",
+        "pointhedgenext",
+        "pointprims",
+        "pointprimuv",
+        "pointvertex",
+        "pointvertices",
+        "primpoint",
+        "primpoints",
+        "ptransform",
+        "removeattrib",
+        "removepoint",
+        "removepointattrib",
+        "removepointgroup",
+        "setpointattrib",
+        "setpointgroup",
+        "setvertexpoint",
+        "vertexpoint"
+      ],
+      "official_examples": []
+    },
+    {
+      "id": "nprimitives",
+      "name": "nprimitives",
+      "category": "Geometry",
+      "summary_en": "Returns the number of primitives in the input or geometry file.",
+      "signatures": [
+        "int nprimitives(<geometry>geometry)"
+      ],
+      "description_en": [],
+      "arguments": [
+        {
+          "name": "<geometry>",
+          "description_en": "When running in the context of a node (such as a wrangle SOP), this argument can be an integer representing the input number (starting at 0) to read the geometry from.\n\nAlternatively, the argument can be a string specifying a geometry file (for example, a .bgeo) to read from. When running inside Houdini, this can be an op:/path/to/sop reference."
+        }
+      ],
+      "returns_en": "",
+      "related": [
+        "npoints",
+        "npointsgroup",
+        "nprimitivesgroup",
+        "nvertices",
+        "nverticesgroup",
+        "osd_facecount",
+        "osd_patchcount",
+        "pcsize",
+        "primvertexcount",
+        "addprim",
+        "addprimattrib",
+        "curvearclen",
+        "hasprimattrib",
+        "hedge_prim",
+        "idtoprim",
+        "inprimgroup",
+        "nametoprim",
+        "pointprims",
+        "pointprimuv",
+        "prim",
+        "prim_attribute",
+        "prim_normal",
+        "primarclen",
+        "primattrib",
+        "primattribsize",
+        "primattribtype",
+        "primattribtypeinfo",
+        "primduv",
+        "primfind",
+        "primhedge",
+        "priminteriorweights",
+        "primintrinsic",
+        "primpoint",
+        "primpoints",
+        "primuv",
+        "primuvconvert",
+        "primvertex",
+        "primvertices",
+        "removeprim",
+        "setprimattrib",
+        "setprimgroup",
+        "setprimintrinsic",
+        "setprimvertex",
+        "vertexcurveparam",
+        "vertexindex",
+        "vertexprim",
+        "vertexprimindex",
+        "vertexprimuv"
+      ],
+      "official_examples": []
+    },
+    {
+      "id": "nvertices",
+      "name": "nvertices",
+      "category": "Geometry",
+      "summary_en": "Returns the number of vertices in the input or geometry file.",
+      "signatures": [
+        "int nvertices(<geometry>geometry)"
+      ],
+      "description_en": [],
+      "arguments": [
+        {
+          "name": "<geometry>",
+          "description_en": "When running in the context of a node (such as a wrangle SOP), this argument can be an integer representing the input number (starting at 0) to read the geometry from.\n\nAlternatively, the argument can be a string specifying a geometry file (for example, a .bgeo) to read from. When running inside Houdini, this can be an op:/path/to/sop reference."
+        }
+      ],
+      "returns_en": "",
+      "related": [
+        "npoints",
+        "npointsgroup",
+        "nprimitives",
+        "nprimitivesgroup",
+        "nverticesgroup",
+        "osd_facecount",
+        "osd_patchcount",
+        "pcsize",
+        "primvertexcount",
+        "addvertex",
+        "addvertexattrib",
+        "hasvertexattrib",
+        "hedge_postdstvertex",
+        "hex_faceindex",
+        "invertexgroup",
+        "osd_limitsurfacevertex",
+        "pointvertex",
+        "pointvertices",
+        "primvertex",
+        "primvertices",
+        "removevertex",
+        "removevertexattrib",
+        "removevertexgroup",
+        "setprimvertex",
+        "setvertexattrib",
+        "setvertexgroup",
+        "setvertexpoint",
+        "tet_faceindex",
+        "vertex",
+        "vertexattrib",
+        "vertexattribsize",
+        "vertexattribtype",
+        "vertexattribtypeinfo",
+        "vertexcurveparam",
+        "vertexhedge",
+        "vertexindex",
+        "vertexnext",
+        "vertexpoint",
+        "vertexprev",
+        "vertexprim",
+        "vertexprimindex",
+        "vertexprimuv"
+      ],
+      "official_examples": []
+    },
+    {
+      "id": "nverticesgroup",
+      "name": "nverticesgroup",
+      "category": "Geometry",
+      "summary_en": "Returns the number of vertices in the group.",
+      "signatures": [
+        "int nverticesgroup(<geometry>geometry, string groupname)"
+      ],
+      "description_en": [],
+      "arguments": [
+        {
+          "name": "<geometry>",
+          "description_en": "When running in the context of a node (such as a wrangle SOP), this argument can be an integer representing the input number (starting at 0) to read the geometry from.\n\nAlternatively, the argument can be a string specifying a geometry file (for example, a .bgeo) to read from. When running inside Houdini, this can be an op:/path/to/sop reference."
+        },
+        {
+          "name": "groupname",
+          "description_en": "A group name or ad-hoc group, like 0-3 or @Cd.x>0.5. This matches the SOP group naming convention, in particular that an empty string means all vertices."
+        }
+      ],
+      "returns_en": "",
+      "related": [
+        "npoints",
+        "npointsgroup",
+        "nprimitives",
+        "nprimitivesgroup",
+        "nvertices",
+        "osd_facecount",
+        "osd_patchcount",
+        "pcsize",
+        "primvertexcount",
+        "expandedgegroup",
+        "expandpointgroup",
+        "expandprimgroup",
+        "expandvertexgroup",
+        "inpointgroup",
+        "inprimgroup",
+        "invertexgroup",
+        "setpointgroup",
+        "setprimgroup",
+        "setvertexgroup",
+        "addvertex",
+        "addvertexattrib",
+        "hasvertexattrib",
+        "hedge_postdstvertex",
+        "hex_faceindex",
+        "osd_limitsurfacevertex",
+        "pointvertex",
+        "pointvertices",
+        "primvertex",
+        "primvertices",
+        "removevertex",
+        "removevertexattrib",
+        "removevertexgroup",
+        "setprimvertex",
+        "setvertexattrib",
+        "setvertexpoint",
+        "tet_faceindex",
+        "vertex",
+        "vertexattrib",
+        "vertexattribsize",
+        "vertexattribtype",
+        "vertexattribtypeinfo",
+        "vertexcurveparam",
+        "vertexhedge",
+        "vertexindex",
+        "vertexnext",
+        "vertexpoint",
+        "vertexprev",
+        "vertexprim",
+        "vertexprimindex",
+        "vertexprimuv"
+      ],
+      "official_examples": []
+    }
+  ]
+}

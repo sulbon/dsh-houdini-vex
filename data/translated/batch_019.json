@@ -1,0 +1,335 @@
+{
+  "batch_id": "batch_019",
+  "functions": [
+    {
+      "id": "trunc",
+      "summary_zh": "去掉浮点数的小数部分。",
+      "description_zh": [],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "把点坐标吸附到整数网格",
+          "code": "// Point Wrangle（Run Over: Points）\n// 截掉坐标的小数部分，把点吸附到整数位置\nvector p = v@P;\nv@P = trunc(p);              // 逐分量向 0 截断，不四舍五入\nf@dist = length(v@P);        // 记录截断后位置到原点的距离\nprintf(\"snapped: %g %g %g\\n\", v@P.x, v@P.y, v@P.z);\n",
+          "note_zh": "trunc 对 vector 逐分量截断小数部分，因此可以直接把 @P 吸附到整数位置；注意它只是向 0 取整，不做四舍五入。"
+        }
+      ]
+    },
+    {
+      "id": "blackbody",
+      "summary_zh": "计算白炽黑体的颜色值。",
+      "description_zh": [
+        "给定以开尔文为单位的温度和亮度值，计算白炽黑体颜色的 CIE XYZ 三刺激值。",
+        "该计算使用快速近似，对 1666K 到 25000K 之间的温度值有效。超出该范围的值会被钳制到最近的合法范围值。",
+        "返回值可以用 xyztorgb 函数转换为线性 sRGB 值。"
+      ],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "按色温生成光源颜色",
+          "code": "// Point Wrangle（Run Over: Points）\n// 用黑体色温给点一个暖色，模拟钨丝灯\nfloat temp = 3200.0;                 // 色温（K），有效范围 1666-25000\nvector xyz = blackbody(temp, 1.0);   // 返回 CIE XYZ 三刺激值\nvector rgb = xyztorgb(xyz);          // 转成线性 sRGB\nv@Cd = rgb;                          // 写入点的颜色 attribute\nprintf(\"xyz=(%g,%g,%g)\\n\", xyz.x, xyz.y, xyz.z);\n",
+          "note_zh": "blackbody 返回的是 CIE XYZ，需要再用 xyztorgb 转成线性 sRGB 才能直接写进 @Cd；温度超出有效范围会被自动钳制。"
+        }
+      ]
+    },
+    {
+      "id": "ctransform",
+      "summary_zh": "在色彩空间之间进行转换。",
+      "description_zh": [
+        "如果没有给出 fromspace，则默认使用 \"cspace:rgb\"。",
+        "把颜色三元组 clr 从一个色彩空间转换到另一个色彩空间。",
+        "fromspace 与 tospace 可取的值为 \"cspace:rgb\"、\"cspace:hsl\"、\"cspace:hsv\"、\"cspace:XYZ\"、\"cspace:Lab\" 和 \"cspace:tmi\"。",
+        "注意",
+        "• 基于色相的系统做了归一化，色相从 0 到 1。LAB 与 TMI 不做归一化。\n• 对 \"cspace:rgb\"，假定基色位于线性 NTSC 空间（gamma 1.0），并使用 C 参考白。\n• 在 XYZ 与 LAB 之间转换时使用 C 参考白（双向）。"
+      ],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "在 RGB 与 HSV 之间往返转换",
+          "code": "// Point Wrangle（Run Over: Points）\n// 把 RGB 颜色转到 HSV，提高饱和度后再转回 RGB\nvector hsv = ctransform(\"cspace:rgb\", \"cspace:hsv\", v@Cd);\nhsv.y = min(hsv.y * 1.5, 1.0);                 // HSV 已归一化，饱和度范围 0-1\nv@Cd = ctransform(\"cspace:hsv\", \"cspace:rgb\", hsv);\nvector lab = ctransform(\"cspace:Lab\", v@Cd);   // 两参数形式：默认从 \"cspace:rgb\" 出发\nprintf(\"L=%g\\n\", lab.x);\n",
+          "note_zh": "三参数形式显式给出 fromspace 与 tospace；两参数形式省略 fromspace，默认按 \"cspace:rgb\" 处理。"
+        }
+      ]
+    },
+    {
+      "id": "luminance",
+      "summary_zh": "计算参数指定的 RGB 颜色的亮度。",
+      "description_zh": [],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "用亮度把彩色画面转成灰度",
+          "code": "// Point Wrangle（Run Over: Points）\n// 用亮度把彩色画面转成灰度\nfloat l = luminance(v@Cd);              // vector 版本，直接取亮度\nv@Cd = set(l, l, l);                    // 三个分量相同即为灰度\nf@lum_rgb = luminance(0.2, 0.5, 0.3);   // 也可以分别给 r、g、b\n",
+          "note_zh": "luminance 既接受一个 vector（或 vector4），也接受分开的 r、g、b 三个 float；返回值是单个 float 亮度。"
+        }
+      ]
+    },
+    {
+      "id": "json_dumps",
+      "summary_zh": "把 VEX dictionary 转换成 JSON 字符串。",
+      "description_zh": [
+        "把 dictionary 转换成 JSON 兼容的字符串。由于 JSON 本身没有类型而 VEX dictionary 有类型，因此有两种转换格式。完全类型化格式让每个 dictionary 值对应一个显式给出 “type” 与 “value” 的 map，可以完整往返转换。紧凑格式省略这些信息，于是转换回来时必须进行猜测，例如 vector 会变成 float 数组。",
+        "flags 可取的值为：",
+        "0 完全类型化 JSON，单行。1 完全类型化 JSON，多行。2 紧凑无类型 JSON，单行。3 紧凑无类型 JSON，多行。"
+      ],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "把 dictionary 序列化成 JSON",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 构造 dictionary，然后导出成两种格式的 JSON 文本\ndict d;\nd[\"name\"] = \"box\";\nd[\"pos\"] = {1, 2, 3};\nstring typed = json_dumps(d, 0);      // 完全类型化，单行\nstring pretty = json_dumps(d, 3);     // 紧凑无类型，多行\nprintf(\"typed: %s\\n\", typed);\nprintf(\"pretty:\\n%s\\n\", pretty);\n",
+          "note_zh": "flags 的低位控制是否换行、次低位控制是否保留类型信息：0 为单行全类型，3 为多行无类型。"
+        }
+      ]
+    },
+    {
+      "id": "json_loads",
+      "summary_zh": "把 JSON 字符串转换成 VEX dictionary。",
+      "description_zh": [
+        "尝试用 JSON 风格的字符串创建 dictionary。如果发生解析错误，则创建一个空 dictionary。可识别的 JSON 有两种格式。完全类型化格式由每个元素的 map 组成，其中存放 type 与 value，这样可以正确往返转换 VEX dictionary，但比较冗长。紧凑格式要求 dictionary 猜测 JSON 元素的类型，因此像 vector 这样的值会被创建为 float 数组。",
+        "VEX dictionary 要求数组成员类型一致。如果数组元素类型不一致，这些元素会被创建为原始 JSON 值的字符串。",
+        "flags 可取的值为：",
+        "0 自动检测字符串是类型化还是无类型 JSON。1 要求完全类型化 JSON。2 要求无类型 JSON。如果读入的是完全类型化 JSON，会多创建一层 dictionary。"
+      ],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "解析 JSON 文本并检查结果",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 解析 JSON 文本；flags=0 表示自动识别类型化/无类型格式\nstring src = \"{\\\"name\\\":\\\"box\\\",\\\"size\\\":2.5}\";\ndict d = json_loads(src, 0);\nstring ks[] = keys(d);\nprintf(\"parsed keys: %d\\n\", len(ks));\nprintf(\"round trip: %s\\n\", json_dumps(d, 2));\n",
+          "note_zh": "解析失败不会报错，而是返回空 dictionary，所以可以用 keys 的长度判断是否解析成功。"
+        }
+      ]
+    },
+    {
+      "id": "keys",
+      "summary_zh": "返回 dictionary 中的所有键。",
+      "description_zh": [
+        "返回 dictionary 中的所有键。如果 dictionary 为空，则返回空字符串数组。返回的键始终按字母顺序排序。"
+      ],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "遍历 dictionary 的键",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 列出 dictionary 中的所有键（始终按字母序返回）\ndict d;\nd[\"b\"] = 2;\nd[\"a\"] = 1;\nd[\"c\"] = 3;\nstring ks[] = keys(d);\nforeach (string k; ks) {\n    printf(\"%s\\n\", k);      // 依次输出 a、b、c\n}\n",
+          "note_zh": "keys 返回的数组已按字母序排好，因此遍历时无需再排序；空 dictionary 会得到长度为 0 的数组。"
+        }
+      ]
+    },
+    {
+      "id": "py_dumps",
+      "summary_zh": "把 VEX dictionary 转换成 Python 风格的 dictionary 字符串。",
+      "description_zh": [
+        "把 dictionary 转换成 Python 兼容的 dictionary 字符串。"
+      ],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "导出 Python 风格 dict 文本",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 把 dictionary 导出成 Python 风格字符串，可粘进 Python 脚本\ndict d;\nd[\"count\"] = 3;\nd[\"label\"] = \"grid\";\nstring s = py_dumps(d);\nprintf(\"%s\\n\", s);\n",
+          "note_zh": "py_dumps 生成的文本用 Python 的 dict 字面量语法，可直接被 Python 的 eval 或 ast.literal_eval 读取。"
+        }
+      ]
+    },
+    {
+      "id": "py_loads",
+      "summary_zh": "把 Python dictionary 字符串转换成 VEX dictionary。",
+      "description_zh": [
+        "尝试用 Python 风格的 dictionary 字符串创建 dictionary。如果发生解析错误，则创建一个空 dictionary。注意并非所有 Python dictionary 都能表示为 VEX dictionary，因为 VEX dictionary 有诸如数组成员类型必须一致等要求。"
+      ],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "解析 Python 风格 dict 文本",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 解析 Python 风格 dict 字符串；解析失败会返回空 dictionary\ndict d = py_loads(\"{'count': 3, 'label': 'grid'}\");\nstring ks[] = keys(d);\nprintf(\"keys=%d\\n\", len(ks));\nforeach (string k; ks) {\n    printf(\"  %s\\n\", k);\n}\n",
+          "note_zh": "Python 的 None、混合类型的数组等无法映射到 VEX 类型，遇到这类内容时最好先确认返回的 dictionary 是否符合预期。"
+        }
+      ]
+    },
+    {
+      "id": "typeid",
+      "summary_zh": "返回标识 VEX 数据类型的数字代码。",
+      "description_zh": [],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "查询不同值的类型编号",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 查询不同类型值对应的类型编号\nfloat f = 1.0;\nvector v = {1, 2, 3};\nint arr[] = {1, 2, 3};\ndict d;\nd[\"k\"] = \"text\";\nprintf(\"float=%d vector=%d array=%d dict[key]=%d\\n\",\n       typeid(f), typeid(v), typeid(arr), typeid(d, \"k\"));\n",
+          "note_zh": "typeid 既可以直接作用于值或数组，也可以配合 dictionary 与键名查询某个键对应值的类型；具体编号只需与自身比较，不要硬编码。"
+        }
+      ]
+    },
+    {
+      "id": "dimport",
+      "summary_zh": "从表面的 displacement shader 中读取变量。",
+      "description_zh": [
+        "从表面的 displacement shader 中读取变量。",
+        "Mantra 按固定顺序运行表面的 shader：",
+        "• Displacement\n• Surface（可能在 illuminance 循环中调用 light shader）\n• Fog（可能在 illuminance 循环中调用 light shader）",
+        "displacement shader 运行之后，就可以用 dimport 取回它 export 的变量。surface shader 运行之后，则可以用 simport 取回它 export 的变量。",
+        "如果第一个参数指定的 shader 变量已定义并被 export，函数返回 1 并把值放进第二个参数；否则返回 0。"
+      ],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "读取 displacement shader 导出的变量",
+          "code": "// Surface Shader（Mantra 表面着色上下文）\n// dimport 从 displacement shader 的 export 变量里取值；\n// 这里取一个偏移量，返回值表示变量是否存在\nvector offset = {0, 0, 0};\nint ok = dimport(\"disp_offset\", offset);\nif (ok) {\n    printf(\"displacement offset: %g %g %g\\n\", offset.x, offset.y, offset.z);\n}\n",
+          "note_zh": "dimport 只能在 Mantra 的 surface/fog 着色阶段使用，且要求 displacement shader 先运行并用 export 导出同名变量；返回值 1 表示取到了值。"
+        }
+      ]
+    },
+    {
+      "id": "filter_remap",
+      "summary_zh": "根据给定的 filter 类型与输入 uv 做重要性采样。",
+      "description_zh": [
+        "该函数基于 filter 的重要性采样，把 uv 坐标映射为像素偏移。"
+      ],
+      "arguments_zh": [
+        "各分量应在 0 到 1 之间。函数把这些坐标重映射到 filter kernel 中的一个点，权重较大的区域会分配到更多的点。返回的点位于以 0 为中心、边长为给定 width 的方框内。",
+        "要使用的 filter 类型。\n\n\"gauss\"\n\n高斯 filter\n\n\"box\"\n\n盒式 filter\n\n\"sinc\"\n\nSinc filter\n\n\"mitchell\"\n\nMitchell filter\n\n\"bartlett\"\n\nBartlett filter（锥形 filter）\n\n\"blackman\"\n\nBlackman filter\n\n\"catrom\"\n\nCatmull-Rom filter\n\n\"hanning\"\n\nHanning filter\n\n\"point\"\n\n点 filter",
+        "filter 宽度。\n\n单位宽度的盒式 filter 会把输入值映射到 -0.5 到 0.5 的范围；把 width 改为 2.0，返回值范围就变成 -1.0 到 1.0。例如对高斯 filter 来说，2.0 的宽度更合适。",
+        "构建重要性采样查找表时，filter 以该分辨率进行径向采样。"
+      ],
+      "returns_zh": "返回 vector 的 x、y 分量是把给定 uv 坐标重映射后的像素坐标（以 0 为中心）。z 分量是返回样本处 kernel 的近似权重。\n\n注意某些 filter（\"sinc\"、\"mitchell\"、\"catrom\"）在某些区域具有负权重。做重要性采样时不能使用负值，因此应取权重的绝对值（用 abs）。不过有些应用需要知道返回的样本权重是否为负。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "把随机 uv 映射成 filter 采样偏移",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 基于高斯 filter 的重要性采样，把 uv 映射成像素偏移\nvector2 uv = {0.25, 0.75};                    // 0 到 1 之间的输入坐标\nvector off = filter_remap(uv, \"gauss\", 2.0);  // 可选参数 res 默认为 32\nprintf(\"offset=(%g, %g) weight=%g\\n\", off.x, off.y, off.z);\nfloat w = abs(off.z);                         // sinc/mitchell 等可能出现负权重\nprintf(\"sample weight: %g\\n\", w);\n",
+          "note_zh": "返回值的 xy 是偏移量（以 0 为中心、范围由 width 决定），z 是该样本处 kernel 的近似权重；负权重区域要先取 abs 才能用于采样。"
+        }
+      ]
+    },
+    {
+      "id": "expandedgegroup",
+      "summary_zh": "返回指定 group 中各条边的点对列表。",
+      "description_zh": [
+        "返回 geometry 文件中指定 group 里各条边的点对列表。",
+        "可以使用 ad-hoc group，例如 0 或 p0-1。它遵循 SOP 的 group 命名约定，特别是空字符串表示所有边。",
+        "mode 可以是 ordered、unordered 或 split。ordered 是默认模式，会按字符串中出现的顺序返回编号，但只对数字有效；使用 @Cd.x>0.5 这类表达式时顺序不会保留。同一个编号不会在返回数组中重复出现。unordered 模式按点编号排序后的顺序返回解析结果。split 模式先用 @ 字符切分 groupname 字符串，然后对每个子串各做一次解析；子串之间的顺序会保留，但解析 group 表达式时会退化为 unordered。使用该模式时同一个编号可能多次出现。"
+      ],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "展开边组并打印每条边",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 把边组 \"edges\" 展开成点对数组，每两个元素是一条边\nint pair[] = expandedgegroup(0, \"edges\", \"ordered\");\nprintf(\"edges: %d\\n\", len(pair) / 2);\nfor (int i = 0; i < len(pair); i += 2) {\n    printf(\"edge %d-%d\\n\", pair[i], pair[i + 1]);\n}\n",
+          "note_zh": "返回数组按 [起点, 终点, 起点, 终点, ...] 排列，所以步长为 2 遍历；为空字符串时表示所有边。"
+        }
+      ]
+    },
+    {
+      "id": "expandpointgroup",
+      "summary_zh": "返回与 group 字符串对应的点编号数组。",
+      "description_zh": [
+        "groupname 可以使用 ad-hoc group 语法，例如 0-3 或 @Cd.x>0.5。",
+        "mode 可以是 ordered、unordered 或 split。ordered 是默认模式，会按字符串中出现的顺序返回编号，但只对数字有效；使用 @Cd.x>0.5 这类表达式时顺序不会保留。同一个编号不会在返回数组中重复出现。unordered 模式按点编号排序后的顺序返回解析结果。split 模式先用 @ 字符切分 groupname 字符串，然后对每个子串各做一次解析；子串之间的顺序会保留，但解析 group 表达式时会退化为 unordered。使用该模式时同一个编号可能多次出现。",
+        "它使用 SOP 的 group 命名约定，特别是空字符串表示所有点。"
+      ],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "展开点组并按编号读取位置",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 把名为 \"cluster\" 的点组展开成点编号数组\nint pts[] = expandpointgroup(0, \"cluster\", \"unordered\");\nprintf(\"group size: %d\\n\", len(pts));\nforeach (int pt; pts) {\n    vector p = point(0, \"P\", pt);     // 按编号读取点位置\n    printf(\"pt %d y=%g\\n\", pt, p.y);\n}\n",
+          "note_zh": "unordered 模式按点编号排序返回，便于后续用 point() 等函数按下标读取属性；空 groupname 表示所有点。"
+        }
+      ]
+    },
+    {
+      "id": "expandprimgroup",
+      "summary_zh": "返回与 group 字符串对应的 prim 编号数组。",
+      "description_zh": [
+        "groupname 可以使用 ad-hoc group，例如 0-3 或 @Cd.x>0.5。它遵循 SOP 的 group 命名约定，特别是空字符串表示所有 primitive。",
+        "mode 可以是 ordered、unordered 或 split。ordered 是默认模式，会按字符串中出现的顺序返回编号，但只对数字有效；使用 @Cd.x>0.5 这类表达式时顺序不会保留。同一个编号不会在返回数组中重复出现。unordered 模式按点编号排序后的顺序返回解析结果。split 模式先用 @ 字符切分 groupname 字符串，然后对每个子串各做一次解析；子串之间的顺序会保留，但解析 group 表达式时会退化为 unordered。使用该模式时同一个编号可能多次出现。"
+      ],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "展开 prim 组并读取法线",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 展开 prim 组 \"top\"，统计面数并逐个读取法线\nint prims[] = expandprimgroup(0, \"top\");\nprintf(\"prims: %d\\n\", len(prims));\nforeach (int pr; prims) {\n    vector n = prim_normal(0, pr, 0.5, 0.5);   // 取面中心处的法线\n    printf(\"prim %d N=(%g,%g,%g)\\n\", pr, n.x, n.y, n.z);\n}\n",
+          "note_zh": "expandprimgroup 返回的是 prim 编号，可直接传给 prim_normal、primpoints 等接受 primnum 的函数。"
+        }
+      ]
+    },
+    {
+      "id": "expandvertexgroup",
+      "summary_zh": "返回与 group 字符串对应的线性 vertex 编号数组。",
+      "description_zh": [
+        "可以使用 ad-hoc group，例如 0v3 1v2。它使用 SOP 的 group 命名约定，特别是空字符串表示所有 vertex。",
+        "mode 可以是 ordered、unordered 或 split。ordered 是默认模式，会按字符串中出现的顺序返回编号，但只对数字有效；使用 @Cd.x>0.5 这类表达式时顺序不会保留。同一个编号不会在返回数组中重复出现。unordered 模式按点编号排序后的顺序返回解析结果。split 模式先用 @ 字符切分 groupname 字符串，然后对每个子串各做一次解析；子串之间的顺序会保留，但解析 group 表达式时会退化为 unordered。使用该模式时同一个编号可能多次出现。"
+      ],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "展开 vertex 组并转成 point 编号",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 展开 vertex 组 \"corners\"，把线性 vertex 编号转成 point 编号\nint vts[] = expandvertexgroup(0, \"corners\", \"split\");\nprintf(\"vertices: %d\\n\", len(vts));\nforeach (int vt; vts) {\n    int pt = vertexpoint(0, vt);\n    printf(\"vtx %d -> point %d\\n\", vt, pt);\n}\n",
+          "note_zh": "vertex 编号是线性的（每个 prim 的 vertex 依次编号），因此需要用 vertexpoint 才能得到对应的 point 编号。"
+        }
+      ]
+    },
+    {
+      "id": "inpointgroup",
+      "summary_zh": "如果指定点号的点位于指定 group 中，则返回 1。",
+      "description_zh": [
+        "可以使用 ad-hoc group，例如 0-3 或 @Cd.x>0.5。它遵循 SOP 的 group 命名约定，特别是空字符串表示所有点。"
+      ],
+      "arguments_zh": [
+        "在节点（如 wrangle SOP）上下文中运行时，该参数可以是从 0 开始的输入编号，表示从哪个输入读取 geometry。\n\n该参数也可以是指定 geometry 文件（例如 .bgeo）的字符串，用于从文件读取。在 Houdini 内运行时，可以是 op:/path/to/sop 引用。"
+      ],
+      "returns_zh": "如果 group 存在且该点位于 group 中，则返回 1；否则返回 0。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "按点组筛选点上色",
+          "code": "// Point Wrangle（Run Over: Points）\n// 只给位于 \"left\" 点组中的点上色\nif (inpointgroup(0, \"left\", @ptnum)) {\n    v@Cd = {1, 0.3, 0.2};       // 组内：暖红\n} else {\n    v@Cd = {0.2, 0.2, 0.2};     // 组外：灰色\n}\n",
+          "note_zh": "在 Point Wrangle 里用 @ptnum 作为点号即可逐点判断组归属；空 groupname 表示所有点，因此总是返回 1。"
+        }
+      ]
+    },
+    {
+      "id": "inprimgroup",
+      "summary_zh": "如果指定 prim 编号的 primitive 位于指定 group 中，则返回 1。",
+      "description_zh": [
+        "可以使用 ad-hoc group，例如 0-3 或 @Cd.x>0.5。它遵循 SOP 的 group 命名约定，特别是空字符串表示所有 primitive。"
+      ],
+      "arguments_zh": [
+        "在节点（如 wrangle SOP）上下文中运行时，该参数可以是从 0 开始的输入编号，表示从哪个输入读取 geometry。\n\n该参数也可以是指定 geometry 文件（例如 .bgeo）的字符串，用于从文件读取。在 Houdini 内运行时，可以是 op:/path/to/sop 引用。"
+      ],
+      "returns_zh": "如果 group 存在且该 primitive 位于 group 中，则返回 1；否则返回 0。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "按 prim 组给面上色",
+          "code": "// Primitive Wrangle（Run Over: Primitives）\n// 按 prim 组分别给面上色\nif (inprimgroup(0, \"glass\", @primnum)) {\n    v@Cd = {0.6, 0.8, 1.0};     // glass 组：淡蓝\n} else {\n    v@Cd = {0.3, 0.3, 0.3};     // 其他面：深灰\n}\n",
+          "note_zh": "在 Primitive Wrangle 里用 @primnum 作为面号逐面判断；组名不存在时返回 0，不会报错。"
+        }
+      ]
+    }
+  ]
+}

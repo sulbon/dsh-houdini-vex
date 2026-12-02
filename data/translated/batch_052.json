@@ -1,0 +1,172 @@
+{
+  "batch_id": "batch_052",
+  "functions": [
+    {
+      "id": "usd_iscollection",
+      "summary_zh": "检查 collection 是否存在。",
+      "description_zh": [
+        "该函数检查给定路径是否指向一个已存在的 collection。"
+      ],
+      "arguments_zh": [
+        "在节点（例如 Wrangle LOP）上下文中运行时，该参数可以是一个整数，表示要读取 stage 的输入编号（从 0 开始）。这个整数等价于引用特定输入的字符串形式，例如 “opinput:0”。\n\n你也可以用该参数引用一个 USD 文件（例如 “/path/to/file.usd”），或用 op: 前缀引用另一个 LOP 节点 cook 出来的 stage（例如 “op:/stage/lop_node”）。",
+        "collection 的路径。"
+      ],
+      "returns_zh": "如果该路径指向一个已存在的 collection，返回 1；否则返回 0。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "检查 collection 是否已经存在",
+          "code": "// LOP Wrangle（Run Over: Detail），在 LOP 节点中运行\n// 0 表示读取当前节点的 stage\nstring collpath = usd_makecollectionpath(0, \"/World/geo\", \"proxy_set\");\n// 检查 stage 上是否已经存在这个 collection\nif (usd_iscollection(0, collpath))\n    printf(\"collection exists: %s\\n\", collpath);\nelse\n    printf(\"collection not found: %s\\n\", collpath);",
+          "note_zh": "先用 usd_makecollectionpath 拼出 /World/geo 上名为 proxy_set 的 collection 路径，再用 usd_iscollection 判断它是否真的存在于当前 stage。"
+        }
+      ]
+    },
+    {
+      "id": "usd_iscollectionpath",
+      "summary_zh": "检查路径是否为有效的 collection 路径。",
+      "description_zh": [
+        "该函数检查给定路径是否符合有效的 collection 路径格式。"
+      ],
+      "arguments_zh": [
+        "在节点（例如 Wrangle LOP）上下文中运行时，该参数可以是一个整数，表示要读取 stage 的输入编号（从 0 开始）。这个整数等价于引用特定输入的字符串形式，例如 “opinput:0”。\n\n你也可以用该参数引用一个 USD 文件（例如 “/path/to/file.usd”），或用 op: 前缀引用另一个 LOP 节点 cook 出来的 stage（例如 “op:/stage/lop_node”）。",
+        "collection 的路径。"
+      ],
+      "returns_zh": "如果该路径是有效的 collection 路径格式，返回 1；否则返回 0。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "区分 collection 路径与普通 prim 路径",
+          "code": "// LOP Wrangle（Run Over: Detail），在 LOP 节点中运行\nstring good = usd_makecollectionpath(0, \"/World/geo\", \"proxy_set\");\nstring bad = \"/World/geo\";   // 普通 prim 路径，不是 collection 路径\n// 该函数只看路径格式，不要求 collection 真的存在\nprintf(\"%s -> %d\\n\", good, usd_iscollectionpath(0, good));\nprintf(\"%s -> %d\\n\", bad, usd_iscollectionpath(0, bad));",
+          "note_zh": "对比两条路径：由 usd_makecollectionpath 得到的 collection 路径返回 1，普通 prim 路径返回 0，说明它检查的是格式而不是 collection 是否已创建。"
+        }
+      ]
+    },
+    {
+      "id": "usd_isindexediprimvar",
+      "summary_zh": "检查 USD primitive 或其祖先上是否存在 indexed primvar。",
+      "description_zh": [
+        "该函数检查给定的 primvar 是否为 indexed，前提是它直接位于给定 primitive 上，或从 primitive 的祖先继承而来。",
+        "有些 primvar 可能包含一个由唯一值压缩而成的数组，以及一个额外的索引数组，用来索引到值数组中。这类 primvar 称为 indexed primvar。值数组的长度取决于唯一元素的数量，而索引数组的长度对应该 primvar 所应用的实体数量。"
+      ],
+      "arguments_zh": [
+        "在节点（例如 Wrangle LOP）上下文中运行时，该参数可以是一个整数，表示要读取 stage 的输入编号（从 0 开始）。这个整数等价于引用特定输入的字符串形式，例如 “opinput:0”。\n\n你也可以用该参数引用一个 USD 文件（例如 “/path/to/file.usd”），或用 op: 前缀引用另一个 LOP 节点 cook 出来的 stage（例如 “op:/stage/lop_node”）。",
+        "primitive 的路径。",
+        "Primvar 名称（不带 namespace）。"
+      ],
+      "returns_zh": "如果该 primvar 存在且是 indexed 的，返回 1；否则返回 0。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "检查继承来的 indexed primvar 并读取索引",
+          "code": "// Primitive Wrangle（Run Over: Primitives，在 LOP 中）\n// @primpath 是当前 prim 的 USD 路径\nstring primpath = @primpath;\n// uv 如果定义在祖先 prim 上，这个函数也会返回 1\nif (usd_isindexediprimvar(0, primpath, \"uv\"))\n{\n    int idx[] = usd_iprimvarindices(0, primpath, \"uv\");\n    printf(\"%s: uv is indexed, %d indices\\n\", primpath, len(idx));\n}\nelse\n    printf(\"%s: uv is not an indexed primvar\\n\", primpath);",
+          "note_zh": "在 LOP 的 Primitive Wrangle 中检查当前 prim 的 uv 是否为 indexed primvar（含祖先继承），是的话用 usd_iprimvarindices 取回索引数组并打印数量。"
+        }
+      ]
+    },
+    {
+      "id": "usd_isindexedprimvar",
+      "summary_zh": "检查 USD primitive 上是否直接存在 indexed primvar。",
+      "description_zh": [
+        "该函数检查给定的 primvar 是否为 indexed，前提是它直接位于给定 primitive 上。",
+        "有些 primvar 可能包含一个由唯一值压缩而成的数组，以及一个额外的索引数组，用来索引到值数组中。这类 primvar 称为 indexed primvar。值数组的长度取决于唯一元素的数量，而索引数组的长度对应该 primvar 所应用的实体数量。"
+      ],
+      "arguments_zh": [
+        "在节点（例如 Wrangle LOP）上下文中运行时，该参数可以是一个整数，表示要读取 stage 的输入编号（从 0 开始）。这个整数等价于引用特定输入的字符串形式，例如 “opinput:0”。\n\n你也可以用该参数引用一个 USD 文件（例如 “/path/to/file.usd”），或用 op: 前缀引用另一个 LOP 节点 cook 出来的 stage（例如 “op:/stage/lop_node”）。",
+        "primitive 的路径。",
+        "Primvar 名称（不带 namespace）。"
+      ],
+      "returns_zh": "如果该 primvar 存在且是 indexed 的，返回 1；否则返回 0。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "对比直接定义与继承的 indexed primvar",
+          "code": "// Primitive Wrangle（Run Over: Primitives，在 LOP 中）\nstring primpath = @primpath;\n// 只看直接定义在该 prim 上的 primvar\nint on_prim = usd_isindexedprimvar(0, primpath, \"uv\");\n// 对比：usd_isindexediprimvar 连祖先继承来的也算\nint incl_ancestor = usd_isindexediprimvar(0, primpath, \"uv\");\nprintf(\"%s: direct=%d inherited=%d\\n\", primpath, on_prim, incl_ancestor);",
+          "note_zh": "同时调用 usd_isindexedprimvar 和 usd_isindexediprimvar，两者结果不同就说明 uv 是从祖先 prim 继承下来的 indexed primvar。"
+        }
+      ]
+    },
+    {
+      "id": "usd_isinstance",
+      "summary_zh": "检查 primitive 是否为 instance。",
+      "description_zh": [
+        "该函数检查给定的 primitive 是否为 instance。"
+      ],
+      "arguments_zh": [
+        "在节点（例如 Wrangle LOP）上下文中运行时，该参数可以是一个整数，表示要读取 stage 的输入编号（从 0 开始）。这个整数等价于引用特定输入的字符串形式，例如 “opinput:0”。\n\n你也可以用该参数引用一个 USD 文件（例如 “/path/to/file.usd”），或用 op: 前缀引用另一个 LOP 节点 cook 出来的 stage（例如 “op:/stage/lop_node”）。",
+        "primitive 的路径。"
+      ],
+      "returns_zh": "如果该 primitive 是 instance，返回 1；否则返回 0。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "判断当前 prim 是否为 instance",
+          "code": "// Primitive Wrangle（Run Over: Primitives，在 LOP 中）\nstring primpath = @primpath;\n// instance 指的是引用原型几何、自身不含展开几何的 prim\nif (usd_isinstance(0, primpath))\n    printf(\"%s is an instance\\n\", primpath);\nelse\n    printf(\"%s is not an instance\\n\", primpath);\n// 普通 prim 返回 0，可据此对 instance 与普通几何分别处理",
+          "note_zh": "在 LOP 的 Primitive Wrangle 中对当前 prim 调用 usd_isinstance，返回 1 表示它是引用原型的 instance，0 表示是普通几何。"
+        }
+      ]
+    },
+    {
+      "id": "usd_isiprimvar",
+      "summary_zh": "检查 primitive 或其祖先上是否有指定名称的 primvar。",
+      "description_zh": [
+        "该函数检查 primitive 或其祖先上是否存在指定名称的 primvar。"
+      ],
+      "arguments_zh": [
+        "在节点（例如 Wrangle LOP）上下文中运行时，该参数可以是一个整数，表示要读取 stage 的输入编号（从 0 开始）。这个整数等价于引用特定输入的字符串形式，例如 “opinput:0”。\n\n你也可以用该参数引用一个 USD 文件（例如 “/path/to/file.usd”），或用 op: 前缀引用另一个 LOP 节点 cook 出来的 stage（例如 “op:/stage/lop_node”）。",
+        "primitive 的路径。",
+        "Primvar 名称（不带 namespace）。"
+      ],
+      "returns_zh": "如果该 primvar 直接存在于给定 primitive 上或存在于其祖先上，返回 1；否则返回 0。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "检查 displayColor 是否可用并查询类型",
+          "code": "// Primitive Wrangle（Run Over: Primitives，在 LOP 中）\nstring primpath = @primpath;\n// “i” 表示 inherited：primvar 定义在祖先 prim 上也算\nif (usd_isiprimvar(0, primpath, \"displayColor\"))\n{\n    string ptype = usd_primvartypename(0, primpath, \"displayColor\");\n    printf(\"%s has displayColor (%s)\\n\", primpath, ptype);\n}\nelse\n    printf(\"%s has no displayColor\\n\", primpath);",
+          "note_zh": "用 usd_isiprimvar 判断 displayColor 在当前 prim 或祖先上是否存在，存在时再用 usd_primvartypename 打印它的类型名。"
+        }
+      ]
+    },
+    {
+      "id": "usd_iskind",
+      "summary_zh": "检查 primitive 是否属于指定的 kind。",
+      "description_zh": [
+        "该函数检查给定的 primitive 是否属于指定的 kind，例如 assembly、component 等。"
+      ],
+      "arguments_zh": [
+        "在节点（例如 Wrangle LOP）上下文中运行时，该参数可以是一个整数，表示要读取 stage 的输入编号（从 0 开始）。这个整数等价于引用特定输入的字符串形式，例如 “opinput:0”。\n\n你也可以用该参数引用一个 USD 文件（例如 “/path/to/file.usd”），或用 op: 前缀引用另一个 LOP 节点 cook 出来的 stage（例如 “op:/stage/lop_node”）。",
+        "primitive 的路径。",
+        "要检查的 kind 名称。"
+      ],
+      "returns_zh": "如果该 primitive 属于指定的 kind，返回 1；否则返回 0。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "检查 prim 的 kind 是 component 还是 assembly",
+          "code": "// LOP Wrangle（Run Over: Detail），在 LOP 节点中运行\nstring primpath = \"/World/geo\";\n// kind 常见取值有 assembly、component、group、subcomponent\nif (usd_iskind(0, primpath, \"component\"))\n    printf(\"%s is a component\\n\", primpath);\nelse\n    printf(\"%s is not a component\\n\", primpath);\nprintf(\"assembly: %d\\n\", usd_iskind(0, primpath, \"assembly\"));",
+          "note_zh": "对 /World/geo 分别检查 kind 是否为 component 和 assembly；同一个 prim 只会命中它实际设置的那个 kind。"
+        }
+      ]
+    },
+    {
+      "id": "usd_ismetadata",
+      "summary_zh": "检查 primitive 上是否有指定名称的 metadata。",
+      "description_zh": [
+        "该函数检查给定对象是否具有指定名称的 metadata。"
+      ],
+      "arguments_zh": [
+        "在节点（例如 Wrangle LOP）上下文中运行时，该参数可以是一个整数，表示要读取 stage 的输入编号（从 0 开始）。这个整数等价于引用特定输入的字符串形式，例如 “opinput:0”。\n\n你也可以用该参数引用一个 USD 文件（例如 “/path/to/file.usd”），或用 op: 前缀引用另一个 LOP 节点 cook 出来的 stage（例如 “op:/stage/lop_node”）。",
+        "对象的路径。即 primitive、attribute 或 relationship。",
+        "metadata 名称。\n\n名称可以带 namespace，以访问（可能嵌套的）VtDictionary 中的值，例如 custom data 字典，如 “customData:name” 或 “customData:name:subname”。对于不带 namespace 的名称，对象 schema 必须声明了相应的 metadata 才能访问，例如 “active” 或 “documentation”。"
+      ],
+      "returns_zh": "如果该 primitive 具有指定的 metadata，返回 1；否则返回 0。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "检查内置 metadata 与 customData 键",
+          "code": "// LOP Wrangle（Run Over: Detail），在 LOP 节点中运行\nstring primpath = \"/World/geo\";\n// 不带 namespace 的名称需要 schema 声明，例如 documentation\nif (usd_ismetadata(0, primpath, \"documentation\"))\n    printf(\"%s has documentation\\n\", primpath);\n// 带 namespace 时可以直接探查 customData 字典里的键\nif (usd_ismetadata(0, primpath, \"customData:note\"))\n    printf(\"%s has customData:note\\n\", primpath);",
+          "note_zh": "用 usd_ismetadata 分别检查 /World/geo 的 documentation 和 customData:note，后者示范了通过 namespace 访问 VtDictionary 中的自定义键。"
+        }
+      ]
+    }
+  ]
+}

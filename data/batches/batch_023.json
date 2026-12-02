@@ -1,0 +1,824 @@
+{
+  "batch_id": "batch_023",
+  "count": 18,
+  "functions": [
+    {
+      "id": "curlgxnoise",
+      "name": "curlgxnoise",
+      "category": "Noise and Randomness",
+      "summary_en": "Computes divergence free noise based on simplex noise.",
+      "signatures": [
+        "vector curlgxnoise(vector xyz)",
+        "vector curlgxnoise(vector4 xyzt)"
+      ],
+      "description_en": [
+        "Evaluates a divergence free vector field by computing curl of simplex noise (see gxnoise)."
+      ],
+      "arguments": [],
+      "returns_en": "",
+      "related": [
+        "curlgxnoise2d",
+        "random_shash",
+        "gxnoise",
+        "gxnoised",
+        "mx_cellnoise",
+        "mx_perlin",
+        "mx_voronoi",
+        "mx_worley",
+        "nrandom",
+        "rand",
+        "random",
+        "random_fhash",
+        "random_ihash",
+        "random_poisson"
+      ],
+      "official_examples": []
+    },
+    {
+      "id": "curlgxnoise2d",
+      "name": "curlgxnoise2d",
+      "category": "Noise and Randomness",
+      "summary_en": "Computes divergence free noise in the plane based on simplex noise.",
+      "signatures": [
+        "vector curlgxnoise2d(vector2 xy)",
+        "vector curlgxnoise2d(float x, float y)",
+        "vector curlgxnoise2d(vector xyz)",
+        "vector curlgxnoise2d(vector4 xyzt)"
+      ],
+      "description_en": [
+        "Evaluates a divergence free vector field by computing curl of one-dimensional simplex noise (see gxnoise). The first two components of the output vector contain the divergence free noise, and its final component is 0."
+      ],
+      "arguments": [],
+      "returns_en": "",
+      "related": [
+        "curlgxnoise",
+        "random_shash",
+        "gxnoise",
+        "gxnoised",
+        "mx_cellnoise",
+        "mx_perlin",
+        "mx_voronoi",
+        "mx_worley",
+        "nrandom",
+        "rand",
+        "random",
+        "random_fhash",
+        "random_ihash",
+        "random_poisson"
+      ],
+      "official_examples": []
+    },
+    {
+      "id": "curlnoise",
+      "name": "curlnoise",
+      "category": "Noise and Randomness",
+      "summary_en": "Computes divergence free noise based on Perlin noise.",
+      "signatures": [
+        "vector curlnoise(vector xyz)",
+        "vector curlnoise(vector4 xyzt)"
+      ],
+      "description_en": [
+        "Computes a divergence free vector field based on the cross product of the derivatives of two Perlin noise functions."
+      ],
+      "arguments": [],
+      "returns_en": "",
+      "related": [
+        "Noise and randomness",
+        "anoise",
+        "flownoise",
+        "noise",
+        "onoise",
+        "pnoise",
+        "snoise",
+        "vnoise",
+        "wnoise",
+        "xnoise",
+        "curlnoise2d",
+        "curlxnoise",
+        "curlxnoise2d",
+        "cwnoise",
+        "flowpnoise",
+        "hscript_noise",
+        "hscript_rand",
+        "hscript_snoise",
+        "hscript_sturb",
+        "hscript_turb",
+        "mwnoise",
+        "noised",
+        "pxnoised",
+        "xnoised"
+      ],
+      "official_examples": []
+    },
+    {
+      "id": "curlnoise2d",
+      "name": "curlnoise2d",
+      "category": "Noise and Randomness",
+      "summary_en": "Computes 2d divergence free noise based on Perlin noise.",
+      "signatures": [
+        "vector curlnoise2d(float x, float y)",
+        "vector curlnoise2d(vector xyt)"
+      ],
+      "description_en": [
+        "Computes a divergence free vector field based on the cross product of the derivatives of two Perlin noise functions.",
+        "The resulting vectors all lie along the X-Y plane.",
+        "Note\n\nThis is not the same as projecting a curlnoise to a plane.",
+        "See noise and randomness in the VEX language guide for more information."
+      ],
+      "arguments": [],
+      "returns_en": "",
+      "related": [
+        "pnoise",
+        "anoise",
+        "curlnoise",
+        "curlxnoise",
+        "curlxnoise2d",
+        "cwnoise",
+        "flownoise",
+        "flowpnoise",
+        "hscript_noise",
+        "hscript_rand",
+        "hscript_snoise",
+        "hscript_sturb",
+        "hscript_turb",
+        "mwnoise",
+        "noise",
+        "noised",
+        "onoise",
+        "xnoise",
+        "pxnoised",
+        "snoise",
+        "vnoise",
+        "wnoise",
+        "xnoised"
+      ],
+      "official_examples": []
+    },
+    {
+      "id": "curlxnoise",
+      "name": "curlxnoise",
+      "category": "Noise and Randomness",
+      "summary_en": "Computes divergence free noise based on Simplex noise.",
+      "signatures": [
+        "vector curlxnoise(vector xyz)",
+        "vector curlxnoise(vector4 xyzt)"
+      ],
+      "description_en": [
+        "Computes a divergence free vector field based on the cross product of the derivatives of two simplex noise functions.",
+        "See noise and randomness in the VEX language guide for more information."
+      ],
+      "arguments": [],
+      "returns_en": "",
+      "related": [
+        "pnoise",
+        "anoise",
+        "curlnoise",
+        "curlnoise2d",
+        "curlxnoise2d",
+        "cwnoise",
+        "flownoise",
+        "flowpnoise",
+        "hscript_noise",
+        "hscript_rand",
+        "hscript_snoise",
+        "hscript_sturb",
+        "hscript_turb",
+        "mwnoise",
+        "noise",
+        "noised",
+        "onoise",
+        "xnoise",
+        "pxnoised",
+        "snoise",
+        "vnoise",
+        "wnoise",
+        "xnoised"
+      ],
+      "official_examples": []
+    },
+    {
+      "id": "curlxnoise2d",
+      "name": "curlxnoise2d",
+      "category": "Noise and Randomness",
+      "summary_en": "Computes 2d divergence free noise based on simplex noise.",
+      "signatures": [
+        "vector curlxnoise2d(float x, float y)",
+        "vector curlxnoise2d(vector xyt)"
+      ],
+      "description_en": [
+        "Computes a divergence free vector field based on the cross product of the derivatives of two simplex noise functions.",
+        "The resulting vectors all lie along the X-Y plane.",
+        "Note\n\nThis is not the same as projecting a curlnoise to a plane!",
+        "See noise and randomness in the VEX language guide for more information."
+      ],
+      "arguments": [],
+      "returns_en": "",
+      "related": [
+        "pnoise",
+        "anoise",
+        "curlnoise",
+        "curlnoise2d",
+        "curlxnoise",
+        "cwnoise",
+        "flownoise",
+        "flowpnoise",
+        "hscript_noise",
+        "hscript_rand",
+        "hscript_snoise",
+        "hscript_sturb",
+        "hscript_turb",
+        "mwnoise",
+        "noise",
+        "noised",
+        "onoise",
+        "xnoise",
+        "pxnoised",
+        "snoise",
+        "vnoise",
+        "wnoise",
+        "xnoised"
+      ],
+      "official_examples": []
+    },
+    {
+      "id": "cwnoise",
+      "name": "cwnoise",
+      "category": "Noise and Randomness",
+      "summary_en": "Generates Worley (cellular) noise using a Chebyshev distance metric.",
+      "signatures": [
+        "void cwnoise(float position, int &seed, float &f1, float &f2)",
+        "void cwnoise(float position, int &seed, float &f1, float &f2, float &f3, float &f4)",
+        "void cwnoise(float position, int &seed, float &f1, float &f2, int peiod)",
+        "void cwnoise(float position, int &seed, float &f1, float &f2, float &f4, float &f4, int period)",
+        "void cwnoise(float posx, float posy, int &seed, float &f1, float &f2)",
+        "void cwnoise(float posx, float posy, int &seed, float &f1, float &f2, float &f3, float &f4)",
+        "void cwnoise(float posx, float posy, int &seed, float &f1, float &f2, int periodx, int periody)",
+        "void cwnoise(float posx, float posy, int &seed, float &f1, float &f2, float &f3, float &f4, int periodx, int periody)",
+        "void cwnoise(vector2 position, int &seed, float &f1, float &f2)",
+        "void cwnoise(vector2 position, int &seed, float &f1, float &f2, float &f3, float &f4)",
+        "void cwnoise(vector2 position, int &seed, float &f1, float &f2, int periodx, int periody)",
+        "void cwnoise(vector2 position, int &seed, float &f1, float &f2, float &f3, float &f4, int periodx, int periody)",
+        "void cwnoise(vector position, int &seed, float &f1, float &f2)",
+        "void cwnoise(vector position, int &seed, float &f1, float &f2, float &f3, float &f4)",
+        "void cwnoise(vector position, int &seed, float &f1, float &f2, int periodx, int periody, int periodx)",
+        "void cwnoise(vector position, int &seed, float &f1, float &f2, float &f3, float &f4, int periodx, int periody, int periodz)",
+        "void cwnoise(vector4 position, int &seed, float &f1, float &f2)",
+        "void cwnoise(vector4 position, int &seed, float &f1, float &f2, float &f3, float &f4)",
+        "void cwnoise(vector4 position, int &seed, float &f1, float &f2, int periodx, int periody, int periodz, int periodw)",
+        "void cwnoise(vector4 position, int &seed, float &f1, float &f2, float &f3, float &f4, int periodx, int periody, int periodz, int periodw)"
+      ],
+      "description_en": [
+        "Worley noise scatters seed points randomly through space (according to a nice Poisson distribution). The functions outputs the distances to the 2 (or 4) seed points nearest to the sample position."
+      ],
+      "arguments": [
+        {
+          "name": "position",
+          "description_en": "The position at which to sample the noise."
+        },
+        {
+          "name": "seed",
+          "description_en": "Outputs an integer value associated with the nearest seed point. This seed is pretty much guaranteed to be unique for every point (meaning that it’s unlikely that two points close by have the same seed associated with them)."
+        },
+        {
+          "name": "f1, f2, f3, f4",
+          "description_en": "These variables are overwritten with the distances to the nearest seed points, in order of closeness.\n\nYou can combine these distances to generate noise patterns. The noise generated tends to be very “cellular” in nature. In fact, one of the nice things is that you can determine “cell” boundaries by using the expression: if (f2 - f1) which will be true if the point in space is crossing the boundary between two cells."
+        },
+        {
+          "name": "period, periodx, periody, periodz, periodw",
+          "description_en": "If you include the period argument(s), the function generates repeating (periodic) noise."
+        }
+      ],
+      "returns_en": "",
+      "related": [
+        "Noise and randomness",
+        "anoise",
+        "curlnoise",
+        "flownoise",
+        "noise",
+        "onoise",
+        "pnoise",
+        "snoise",
+        "vnoise",
+        "wnoise",
+        "xnoise",
+        "curlnoise2d",
+        "curlxnoise",
+        "curlxnoise2d",
+        "flowpnoise",
+        "hscript_noise",
+        "hscript_rand",
+        "hscript_snoise",
+        "hscript_sturb",
+        "hscript_turb",
+        "mwnoise",
+        "noised",
+        "pxnoised",
+        "xnoised"
+      ],
+      "official_examples": []
+    },
+    {
+      "id": "flownoise",
+      "name": "flownoise",
+      "category": "Noise and Randomness",
+      "summary_en": "Generates 1D and 3D Perlin Flow Noise from 3D and 4D data.",
+      "signatures": [
+        "float flownoise(vector xyz, float flow)",
+        "vector flownoise(vector xyz, float flow)",
+        "float flownoise(vector4 xyzt, float flow)",
+        "vector flownoise(vector4 xyzt, float flow)",
+        "float flownoise(float x, float y, float flow)",
+        "vector flownoise(float x, float y, float flow)"
+      ],
+      "description_en": [
+        "This operator generates 1D and 3D Perlin Flow noise from 3D and 4D data. There are two forms of Perlin flow noise: a non-periodic noise which changes randomly throughout the N-dimensional space, and a periodic form which repeats itself over a given range of the space. The periodic form can be used to generate patterns which tile over N-dimensional space, such as a noise-based texture map which repeats seamlessly.",
+        "The noise has a range of (0, 1) with a median value of 0.5. The distribution of the noise depends on the dimension, with higher dimensions approaching a Gaussian distribution of noise values.",
+        "Flow noise is very similar to Perlin noise, as in Periodic Noise, but with an extra flow parameter. The flow parameter can be thought of as an extra dimension, but a dimension whose period is always 1. Moving through the flow dimension rotates the noise vectors rather than adjusting slices through a noise space, which generates a more flowing appearance to the animation."
+      ],
+      "arguments": [],
+      "returns_en": "",
+      "related": [
+        "Noise and randomness",
+        "anoise",
+        "curlnoise",
+        "noise",
+        "onoise",
+        "pnoise",
+        "snoise",
+        "vnoise",
+        "wnoise",
+        "xnoise",
+        "curlnoise2d",
+        "curlxnoise",
+        "curlxnoise2d",
+        "cwnoise",
+        "flowpnoise",
+        "hscript_noise",
+        "hscript_rand",
+        "hscript_snoise",
+        "hscript_sturb",
+        "hscript_turb",
+        "mwnoise",
+        "noised",
+        "pxnoised",
+        "xnoised"
+      ],
+      "official_examples": []
+    },
+    {
+      "id": "flowpnoise",
+      "name": "flowpnoise",
+      "category": "Noise and Randomness",
+      "summary_en": "There are two forms of Perlin-style noise: a non-periodic noise which changes randomly throughout N-dimensional space, and a periodic form which repeats over a given range of space.",
+      "signatures": [
+        "float flowpnoise(vector xyz, vector p, float flow)",
+        "vector flowpnoise(vector xyz, vector p, float flow)",
+        "float flowpnoise(vector4 xyzt, vector4 p, float flow)",
+        "vector flowpnoise(vector4 xyzt, vector4 p, float flow)",
+        "float flowpnoise(float x, float y, int px, int py, float flow)",
+        "vector flowpnoise(float x, float y, int px, int py, float flow)",
+        "float flowpnoise(vector xyz, int px, int py, int pz, float flow)",
+        "vector flowpnoise(vector xyz, int px, int py, int pz, float flow)",
+        "float flowpnoise(vector4 xyzt, int px, int py, int pz, int pt, float flow)",
+        "vector flowpnoise(vector4 xyzt, int px, int py, int pz, int pt, float flow)"
+      ],
+      "description_en": [
+        "This operator generates 1D and 3D Perlin Flow noise from 3D and 4D data. There are two forms of Perlin flow noise: a non-periodic noise which changes randomly throughout the N-dimensional space, and a periodic form which repeats itself over a given range of the space. The periodic form can be used to generate patterns which tile over N-dimensional space, such as a noise-based texture map which repeats seamlessly.",
+        "The noise has a range of (0, 1) with a median value of 0.5. The distribution of the noise depends on the dimension, with higher dimensions approaching a Gaussian distribution of noise values.",
+        "Flow noise is very similar to Perlin noise, as in Periodic Noise, but with an extra flow parameter. The flow parameter can be thought of as an extra dimension, but a dimension whose period is always 1. Moving through the flow dimension rotates the noise vectors rather than adjusting slices through a noise space, which generates a more flowing appearance to the animation.",
+        "See noise and randomness in the VEX language guide for more information."
+      ],
+      "arguments": [],
+      "returns_en": "",
+      "related": [
+        "noise",
+        "anoise",
+        "curlnoise",
+        "curlnoise2d",
+        "curlxnoise",
+        "curlxnoise2d",
+        "cwnoise",
+        "flownoise",
+        "hscript_noise",
+        "hscript_rand",
+        "hscript_snoise",
+        "hscript_sturb",
+        "hscript_turb",
+        "mwnoise",
+        "noised",
+        "onoise",
+        "pnoise",
+        "xnoise",
+        "pxnoised",
+        "snoise",
+        "vnoise",
+        "wnoise",
+        "xnoised"
+      ],
+      "official_examples": []
+    },
+    {
+      "id": "gxnoise",
+      "name": "gxnoise",
+      "category": "Noise and Randomness",
+      "summary_en": "Evaluates a simplex noise field.",
+      "signatures": [
+        "float|vector|vector2 gxnoise(vector2 xy)",
+        "float|vector|vector2 gxnoise(float x, float y)",
+        "float|vector|vector2 gxnoise(vector xyz)",
+        "float|vector|vector2 gxnoise(vector4 xyzt)"
+      ],
+      "description_en": [
+        "Simplex noise is similar to Perlin noise, except with samples on a simplex mesh rather than a grid. This family of simplex noise functions uses a different lattice structure and a cheaper accumulation method compared to xnoise.",
+        "The various functions return noise value at a 4D (vector4 argument), 3D (vector argument), or 2D (a single vector2 argument or two float inputs) position. You can also get a random floating point value or a vector of two or three entries.",
+        "Noise values will be in the 0-1 range. Nature of the noise field depends on the number of input dimensions. Higher-dimensional noise uses tighter noise elements, and the resultant noise field appears more structured and less smooth. Consider using the slower xnoise function in higher dimensions if this function gives you undesirable results."
+      ],
+      "arguments": [],
+      "returns_en": "",
+      "related": [
+        "curlgxnoise",
+        "curlgxnoise2d",
+        "random_shash",
+        "gxnoised",
+        "mx_cellnoise",
+        "mx_perlin",
+        "mx_voronoi",
+        "mx_worley",
+        "nrandom",
+        "rand",
+        "random",
+        "random_fhash",
+        "random_ihash",
+        "random_poisson"
+      ],
+      "official_examples": []
+    },
+    {
+      "id": "gxnoised",
+      "name": "gxnoised",
+      "category": "Noise and Randomness",
+      "summary_en": "Evaluates a simplex noise field and its derivatives.",
+      "signatures": [
+        "float gxnoised(vector2 xy, vector2 &deriv)",
+        "float gxnoised(float x, float y, float &dx, float &dy)",
+        "float gxnoised(vector xyz, vector &deriv)",
+        "float gxnoised(vector4 xyzt, vector4 &deriv)"
+      ],
+      "description_en": [
+        "Simplex noise is similar to Perlin noise, except with samples on a simplex mesh rather than a grid. This family of simplex noise functions uses a different lattice structure and a cheaper accumulation method compared to xnoise.",
+        "The various functions return noise value at a 4D (vector4 argument), 3D (vector argument), or 2D (a single vector2 argument or two float inputs) position. They also compute spatial derivatives of the noise function. The evaluated noise field corresponds to the same one used by gxnoise functions that return float.",
+        "Noise values will be in the 0-1 range. Nature of the noise field depends on the number of input dimensions. Higher-dimensional noise uses tighter noise elements, and the resultant noise field appears more structured and less smooth. Consider using the slower xnoise function in higher dimensions if this function gives you undesirable results."
+      ],
+      "arguments": [],
+      "returns_en": "",
+      "related": [
+        "curlgxnoise",
+        "curlgxnoise2d",
+        "random_shash",
+        "gxnoise",
+        "mx_cellnoise",
+        "mx_perlin",
+        "mx_voronoi",
+        "mx_worley",
+        "nrandom",
+        "rand",
+        "random",
+        "random_fhash",
+        "random_ihash",
+        "random_poisson"
+      ],
+      "official_examples": []
+    },
+    {
+      "id": "hscript_noise",
+      "name": "hscript_noise",
+      "category": "Noise and Randomness",
+      "summary_en": "Generates noise matching the output of the Hscript noise() expression function.",
+      "signatures": [
+        "float hscript_noise(vector pos)"
+      ],
+      "description_en": [
+        "Matches the output of noise. This function can be useful if you convert a workflow to VEX, or have VEX work in tandem with Hscript expressions, and need the noise to look the same as in an expression."
+      ],
+      "arguments": [
+        {
+          "name": "pos",
+          "description_en": "Position at which to sample the noise."
+        }
+      ],
+      "returns_en": "",
+      "related": [
+        "hscript_snoise",
+        "hscript_rand",
+        "hscript_turb",
+        "hscript_sturb",
+        "anoise",
+        "curlnoise",
+        "curlnoise2d",
+        "curlxnoise",
+        "curlxnoise2d",
+        "cwnoise",
+        "flownoise",
+        "flowpnoise",
+        "mwnoise",
+        "noise",
+        "noised",
+        "onoise",
+        "pnoise",
+        "xnoise",
+        "pxnoised",
+        "snoise",
+        "vnoise",
+        "wnoise",
+        "xnoised"
+      ],
+      "official_examples": []
+    },
+    {
+      "id": "hscript_rand",
+      "name": "hscript_rand",
+      "category": "Noise and Randomness",
+      "summary_en": "Produces the exact same results as the Houdini expression function of the same name.",
+      "signatures": [
+        "float|vector|vector4 hscript_rand(float seed)"
+      ],
+      "description_en": [
+        "Produces the exact same results as the Houdini expression function of the same name. This function will generate different random values for every floating point seed. This is different that the random function which converts the floating point argument to an integer seed. The hscript_rand() function may produce different results on different hardware or operating systems."
+      ],
+      "arguments": [],
+      "returns_en": "",
+      "related": [
+        "anoise",
+        "curlnoise",
+        "curlnoise2d",
+        "curlxnoise",
+        "curlxnoise2d",
+        "cwnoise",
+        "flownoise",
+        "flowpnoise",
+        "hscript_noise",
+        "hscript_snoise",
+        "hscript_sturb",
+        "hscript_turb",
+        "mwnoise",
+        "noise",
+        "noised",
+        "onoise",
+        "pnoise",
+        "xnoise",
+        "pxnoised",
+        "snoise",
+        "vnoise",
+        "wnoise",
+        "xnoised"
+      ],
+      "official_examples": []
+    },
+    {
+      "id": "hscript_snoise",
+      "name": "hscript_snoise",
+      "category": "Noise and Randomness",
+      "summary_en": "",
+      "signatures": [
+        "float hscript_snoise(vector pos)"
+      ],
+      "description_en": [],
+      "arguments": [],
+      "returns_en": "",
+      "related": [
+        "hscript_noise",
+        "anoise",
+        "curlnoise",
+        "curlnoise2d",
+        "curlxnoise",
+        "curlxnoise2d",
+        "cwnoise",
+        "flownoise",
+        "flowpnoise",
+        "hscript_rand",
+        "hscript_sturb",
+        "hscript_turb",
+        "mwnoise",
+        "noise",
+        "noised",
+        "onoise",
+        "pnoise",
+        "xnoise",
+        "pxnoised",
+        "snoise",
+        "vnoise",
+        "wnoise",
+        "xnoised"
+      ],
+      "official_examples": []
+    },
+    {
+      "id": "hscript_sturb",
+      "name": "hscript_sturb",
+      "category": "Noise and Randomness",
+      "summary_en": "",
+      "signatures": [
+        "float hscript_sturb(vector pos, int turbulence)"
+      ],
+      "description_en": [],
+      "arguments": [],
+      "returns_en": "",
+      "related": [
+        "hscript_noise",
+        "anoise",
+        "curlnoise",
+        "curlnoise2d",
+        "curlxnoise",
+        "curlxnoise2d",
+        "cwnoise",
+        "flownoise",
+        "flowpnoise",
+        "hscript_rand",
+        "hscript_snoise",
+        "hscript_turb",
+        "mwnoise",
+        "noise",
+        "noised",
+        "onoise",
+        "pnoise",
+        "xnoise",
+        "pxnoised",
+        "snoise",
+        "vnoise",
+        "wnoise",
+        "xnoised"
+      ],
+      "official_examples": []
+    },
+    {
+      "id": "hscript_turb",
+      "name": "hscript_turb",
+      "category": "Noise and Randomness",
+      "summary_en": "Generates turbulence matching the output of the HScript turb() expression function.",
+      "signatures": [
+        "float hscript_turb(vector pos, int depth)"
+      ],
+      "description_en": [
+        "Matches the output of turb. This function can be useful if you convert a workflow to VEX, or have VEX work in tandem with Hscript expressions, and need the turbulence to look the same as in an expression."
+      ],
+      "arguments": [
+        {
+          "name": "pos",
+          "description_en": "Position at which to sample the turbulent noise."
+        },
+        {
+          "name": "depth",
+          "description_en": "Number of fractal iterations of noise."
+        }
+      ],
+      "returns_en": "The range is usually within -1 to 1, but can exceed it depending on the depth. The maximum range is -2 to 2 for high depths.",
+      "related": [
+        "hscript_sturb",
+        "hscript_noise",
+        "hscript_snoise",
+        "hscript_rand",
+        "anoise",
+        "curlnoise",
+        "curlnoise2d",
+        "curlxnoise",
+        "curlxnoise2d",
+        "cwnoise",
+        "flownoise",
+        "flowpnoise",
+        "mwnoise",
+        "noise",
+        "noised",
+        "onoise",
+        "pnoise",
+        "xnoise",
+        "pxnoised",
+        "snoise",
+        "vnoise",
+        "wnoise",
+        "xnoised"
+      ],
+      "official_examples": []
+    },
+    {
+      "id": "mwnoise",
+      "name": "mwnoise",
+      "category": "Noise and Randomness",
+      "summary_en": "Generates Worley (cellular) noise using a Manhattan distance metric.",
+      "signatures": [
+        "void mwnoise(float position, int &seed, float &f1, float &f2)",
+        "void mwnoise(float position, int &seed, float &f1, float &f2, float &f3, float &f4)",
+        "void mwnoise(float position, int &seed, float &f1, float &f2, int peiod)",
+        "void mwnoise(float position, int &seed, float &f1, float &f2, float &f4, float &f4, int period)",
+        "void mwnoise(float posx, float posy, int &seed, float &f1, float &f2)",
+        "void mwnoise(float posx, float posy, int &seed, float &f1, float &f2, float &f3, float &f4)",
+        "void mwnoise(float posx, float posy, int &seed, float &f1, float &f2, int periodx, int periody)",
+        "void mwnoise(float posx, float posy, int &seed, float &f1, float &f2, float &f3, float &f4, int periodx, int periody)",
+        "void mwnoise(vector2 position, int &seed, float &f1, float &f2)",
+        "void mwnoise(vector2 position, int &seed, float &f1, float &f2, float &f3, float &f4)",
+        "void mwnoise(vector2 position, int &seed, float &f1, float &f2, int periodx, int periody)",
+        "void mwnoise(vector2 position, int &seed, float &f1, float &f2, float &f3, float &f4, int periodx, int periody)",
+        "void mwnoise(vector position, int &seed, float &f1, float &f2)",
+        "void mwnoise(vector position, int &seed, float &f1, float &f2, float &f3, float &f4)",
+        "void mwnoise(vector position, int &seed, float &f1, float &f2, int periodx, int periody, int periodx)",
+        "void mwnoise(vector position, int &seed, float &f1, float &f2, float &f3, float &f4, int periodx, int periody, int periodz)",
+        "void mwnoise(vector4 position, int &seed, float &f1, float &f2)",
+        "void mwnoise(vector4 position, int &seed, float &f1, float &f2, float &f3, float &f4)",
+        "void mwnoise(vector4 position, int &seed, float &f1, float &f2, int periodx, int periody, int periodz, int periodw)",
+        "void mwnoise(vector4 position, int &seed, float &f1, float &f2, float &f3, float &f4, int periodx, int periody, int periodz, int periodw)"
+      ],
+      "description_en": [
+        "Worley noise scatters seed points randomly through space (according to a nice Poisson distribution). The functions outputs the distances to the 2 (or 4) seed points nearest to the sample position."
+      ],
+      "arguments": [
+        {
+          "name": "position",
+          "description_en": "The position at which to sample the noise."
+        },
+        {
+          "name": "seed",
+          "description_en": "Outputs an integer value associated with the nearest seed point. This seed is pretty much guaranteed to be unique for every point (meaning that it’s unlikely that two points close by have the same seed associated with them)."
+        },
+        {
+          "name": "f1, f2, f3, f4",
+          "description_en": "These variables are overwritten with the distances to the nearest seed points, in order of closeness.\n\nYou can combine these distances to generate noise patterns. The noise generated tends to be very “cellular” in nature. In fact, one of the nice things is that you can determine “cell” boundaries by using the expression: if (f2 - f1) which will be true if the point in space is crossing the boundary between two cells."
+        },
+        {
+          "name": "period, periodx, periody, periodz, periodw",
+          "description_en": "If you include the period argument(s), the function generates repeating (periodic) noise."
+        }
+      ],
+      "returns_en": "",
+      "related": [
+        "Noise and randomness",
+        "anoise",
+        "curlnoise",
+        "flownoise",
+        "noise",
+        "onoise",
+        "pnoise",
+        "snoise",
+        "vnoise",
+        "wnoise",
+        "xnoise",
+        "curlnoise2d",
+        "curlxnoise",
+        "curlxnoise2d",
+        "cwnoise",
+        "flowpnoise",
+        "hscript_noise",
+        "hscript_rand",
+        "hscript_snoise",
+        "hscript_sturb",
+        "hscript_turb",
+        "noised",
+        "pxnoised",
+        "xnoised"
+      ],
+      "official_examples": []
+    },
+    {
+      "id": "mx_cellnoise",
+      "name": "mx_cellnoise",
+      "category": "Noise and Randomness",
+      "summary_en": "MaterialX compatible cellnoise",
+      "signatures": [
+        "float mx_cellnoise(float pos)",
+        "float mx_cellnoise(vector2 pos)",
+        "float mx_cellnoise(vector pos)",
+        "float mx_cellnoise(vector4 pos)",
+        "vector mx_cellnoise(float pos)",
+        "vector mx_cellnoise(vector2 pos)",
+        "vector mx_cellnoise(vector pos)",
+        "vector mx_cellnoise(vector4 pos)",
+        "vector mx_cellnoise(float pos, int periodx)",
+        "vector mx_cellnoise(vector2 pos, int periodx, int periody)",
+        "vector mx_cellnoise(vector pos, int periodx, int periody, int periodz)",
+        "vector mx_cellnoise(vector4 pos, int periodx, int periody, int periodz, int periodw)",
+        "float mx_cellnoise(float pos, int periodx)",
+        "float mx_cellnoise(vector2 pos, int periodx, int periody)",
+        "float mx_cellnoise(vector pos, int periodx, int periody, int periodz)",
+        "float mx_cellnoise(vector4 pos, int periodx, int periody, int periodz, int periodw)"
+      ],
+      "description_en": [],
+      "arguments": [],
+      "returns_en": "",
+      "related": [
+        "curlgxnoise",
+        "curlgxnoise2d",
+        "random_shash",
+        "gxnoise",
+        "gxnoised",
+        "mx_perlin",
+        "mx_voronoi",
+        "mx_worley",
+        "nrandom",
+        "rand",
+        "random",
+        "random_fhash",
+        "random_ihash",
+        "random_poisson"
+      ],
+      "official_examples": []
+    }
+  ]
+}

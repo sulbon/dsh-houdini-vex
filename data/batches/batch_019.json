@@ -1,0 +1,771 @@
+{
+  "batch_id": "batch_019",
+  "count": 18,
+  "functions": [
+    {
+      "id": "trunc",
+      "name": "trunc",
+      "category": "Math",
+      "summary_en": "Removes the fractional part of a floating point number.",
+      "signatures": [
+        "float trunc(float x)",
+        "vector2 trunc(vector2 x)",
+        "vector trunc(vector x)",
+        "vector4 trunc(vector4 x)"
+      ],
+      "description_en": [],
+      "arguments": [],
+      "returns_en": "",
+      "related": [
+        "Du",
+        "Dv",
+        "Dw",
+        "abs",
+        "acos",
+        "acospi",
+        "asin",
+        "asinpi",
+        "atan",
+        "atanpi",
+        "atten",
+        "avg",
+        "cbrt",
+        "ceil",
+        "cos",
+        "cosh",
+        "cospi",
+        "cracktransform",
+        "cross",
+        "degrees",
+        "dot",
+        "erf",
+        "erf_inv",
+        "erfc",
+        "exp",
+        "floor",
+        "frac",
+        "fuzzify",
+        "getderiv",
+        "isfinite",
+        "isinf",
+        "isnan",
+        "log",
+        "log10",
+        "max",
+        "min",
+        "minjerk",
+        "pow",
+        "product",
+        "radians",
+        "resample_linear",
+        "rint",
+        "shl",
+        "shr",
+        "shrz",
+        "sign",
+        "sin",
+        "sinh",
+        "sinpi",
+        "solvecubic",
+        "solvepoly",
+        "solvequadratic",
+        "solvetriangleSSS",
+        "sqrt",
+        "sum",
+        "tan",
+        "tanh",
+        "tanpi",
+        "variance"
+      ],
+      "official_examples": []
+    },
+    {
+      "id": "blackbody",
+      "name": "blackbody",
+      "category": "color",
+      "summary_en": "Compute the color value of an incandescent black body.",
+      "signatures": [
+        "vector blackbody(float temperature, float luminance)"
+      ],
+      "description_en": [
+        "Given a temperature, in Kelvin, and a luminance value, computes the color of an incandescent black body as CIE XYZ tristimulus values.",
+        "The computation uses a fast approximation, which is valid for temperature values between 1666K and 25000K. Values outside of this range are clamped to the nearest valid in-range value.",
+        "The returned value can be converted to linear sRGB values using the xyztorgb function."
+      ],
+      "arguments": [],
+      "returns_en": "",
+      "related": [
+        "xyztorgb",
+        "colormap",
+        "ctransform",
+        "environment",
+        "hsvtorgb",
+        "integratehoseksky",
+        "luminance",
+        "ocio_activedisplays",
+        "ocio_activeviews",
+        "ocio_aliases",
+        "ocio_bestname",
+        "ocio_import",
+        "ocio_nanocolorname",
+        "ocio_openusdname",
+        "ocio_parsecolorspace",
+        "ocio_roles",
+        "ocio_spaces",
+        "ocio_transform",
+        "ocio_transformview",
+        "ocio_transformviewreverse",
+        "rawcolormap",
+        "rgbtohsv",
+        "rgbtoxyz",
+        "addpoint",
+        "addpointattrib",
+        "addprim",
+        "addprimattrib",
+        "addvertex",
+        "addvertexattrib",
+        "pcgenerate",
+        "removedetailattrib",
+        "removeedgegroup",
+        "removepointattrib",
+        "removepointgroup",
+        "removeprimattrib",
+        "removeprimgroup",
+        "removevertexattrib",
+        "removevertexgroup"
+      ],
+      "official_examples": []
+    },
+    {
+      "id": "ctransform",
+      "name": "ctransform",
+      "category": "color",
+      "summary_en": "Transforms between color spaces.",
+      "signatures": [
+        "vector ctransform(string fromspace, string tospace, vector clr)",
+        "vector ctransform(string tospace, vector clr)"
+      ],
+      "description_en": [
+        "If you don’t give a ‹fromspace›, assumes \"cspace:rgb\".",
+        "Transforms color tuple ‹clr› from one color space to another.",
+        "The possible arguments for ‹fromspace› and ‹tospace› are \"cspace:rgb\", \"cspace:hsl\", \"cspace:hsv\", \"cspace:XYZ\", \"cspace:Lab\", and \"cspace:tmi\".",
+        "Notes",
+        "• The hue-based systems are normalized with the hue going from 0 to 1. LAB and TMI are not normalized.\n• For \"cspace:rgb\", the primaries are assumed to be in linear NTSC space (gamma 1.0), using C reference white.\n• C reference white is used for conversion when converting from XYZ to LAB space (and vice versa)."
+      ],
+      "arguments": [],
+      "returns_en": "",
+      "related": [
+        "blackbody",
+        "colormap",
+        "environment",
+        "hsvtorgb",
+        "integratehoseksky",
+        "luminance",
+        "ocio_activedisplays",
+        "ocio_activeviews",
+        "ocio_aliases",
+        "ocio_bestname",
+        "ocio_import",
+        "ocio_nanocolorname",
+        "ocio_openusdname",
+        "ocio_parsecolorspace",
+        "ocio_roles",
+        "ocio_spaces",
+        "ocio_transform",
+        "ocio_transformview",
+        "ocio_transformviewreverse",
+        "rawcolormap",
+        "rgbtohsv",
+        "rgbtoxyz",
+        "xyztorgb",
+        "degrees",
+        "radians",
+        "agentcliptransformgroups",
+        "agentfindtransformgroup",
+        "agentlocaltransform",
+        "agentlocaltransforms",
+        "agentrestlocaltransform",
+        "agentrestworldtransform",
+        "agentsolvefbik",
+        "agenttransformcount",
+        "agenttransformgroupmember",
+        "agenttransformgroupmemberchannel",
+        "agenttransformgroups",
+        "agenttransformgroupweight",
+        "agenttransformnames",
+        "agenttransformtolocal",
+        "agenttransformtoworld",
+        "agentworldtransform",
+        "agentworldtransforms",
+        "cregioncapturetransform",
+        "cregiondeformtransform",
+        "cregionoverridetransform",
+        "fromNDC",
+        "getpackedtransform",
+        "getspace",
+        "mspace",
+        "ndcdepth",
+        "ntransform",
+        "opparentbonetransform",
+        "opparenttransform",
+        "opparmtransform",
+        "oppreconstrainttransform",
+        "oppreparmtransform",
+        "opprerawparmtransform",
+        "oppretransform",
+        "oprawparmtransform",
+        "optransform",
+        "orthographic",
+        "ow_nspace",
+        "ow_space",
+        "ow_vspace",
+        "packedtransform",
+        "perspective",
+        "polardecomp",
+        "ptransform",
+        "qinvert",
+        "qrotate",
+        "rotate_x_to",
+        "setagentchannelvalue",
+        "setagentchannelvalues",
+        "setagentlocaltransform",
+        "setagentlocaltransforms",
+        "setagentworldtransform",
+        "setagentworldtransforms",
+        "setpackedtransform",
+        "solveconstraint",
+        "solvecurve",
+        "solvefbik",
+        "solveik",
+        "solvephysfbik",
+        "toNDC",
+        "tw_nspace",
+        "tw_space",
+        "tw_vspace",
+        "vtransform",
+        "wo_nspace",
+        "wo_space",
+        "wo_vspace",
+        "wt_nspace",
+        "wt_space",
+        "wt_vspace"
+      ],
+      "official_examples": []
+    },
+    {
+      "id": "luminance",
+      "name": "luminance",
+      "category": "color",
+      "summary_en": "Compute the luminance of the RGB color specified by the parameters.",
+      "signatures": [
+        "float luminance(vector rgb)",
+        "float luminance(vector4 rgb)",
+        "float luminance(float r, float g, float b)"
+      ],
+      "description_en": [],
+      "arguments": [],
+      "returns_en": "",
+      "related": [
+        "blackbody",
+        "colormap",
+        "ctransform",
+        "environment",
+        "hsvtorgb",
+        "integratehoseksky",
+        "ocio_activedisplays",
+        "ocio_activeviews",
+        "ocio_aliases",
+        "ocio_bestname",
+        "ocio_import",
+        "ocio_nanocolorname",
+        "ocio_openusdname",
+        "ocio_parsecolorspace",
+        "ocio_roles",
+        "ocio_spaces",
+        "ocio_transform",
+        "ocio_transformview",
+        "ocio_transformviewreverse",
+        "rawcolormap",
+        "rgbtohsv",
+        "rgbtoxyz",
+        "xyztorgb",
+        "degrees",
+        "radians"
+      ],
+      "official_examples": []
+    },
+    {
+      "id": "json_dumps",
+      "name": "json_dumps",
+      "category": "dict",
+      "summary_en": "Converts a VEX dictionary into a JSON string.",
+      "signatures": [
+        "string json_dumps(dict d, int flags)"
+      ],
+      "description_en": [
+        "Converts the dictionary into a JSON-compatible string. Because JSON is not typed, but VEX dictionaries are, there are two formats to convert to. The fully-typed format has each dictionary value correspond to a map with a “type” and “value” explicitly provided, allowing full round tripping. The compact format omits this, which means when converting back guesses have to be performed, so things like vectors will become float arrays.",
+        "The possible flag values are:",
+        "0 Fully typed JSON on a single line. 1 Fully typed JSON on multiple lines. 2 Compact typeless JSON on a single line. 3 Compact typeless JSON on multiple lines."
+      ],
+      "arguments": [],
+      "returns_en": "",
+      "related": [
+        "json_loads",
+        "py_dumps",
+        "py_loads"
+      ],
+      "official_examples": []
+    },
+    {
+      "id": "json_loads",
+      "name": "json_loads",
+      "category": "dict",
+      "summary_en": "Converts a JSON string into a VEX dictionary.",
+      "signatures": [
+        "dict json_loads(string json, int flags)"
+      ],
+      "description_en": [
+        "Tries to create a dictionary out of a JSON-style string. If a parsing error occurs, an empty dictionary is created. There are two formats for JSON recognized. The fully typed format consists of maps for each element that stores the type and value. This allows proper round-tripping of VEX dictionaries, but is verbose. The compact format requires the dictionary to guess the type of JSON elements, so things like vectors will be created as float arrays.",
+        "The VEX dictionaries need to have arrays of uniform type. If an array has varying type, the elements will be created as strings of the raw JSON values.",
+        "The possible flag values are:",
+        "0 Auto-detect if the string is a typed or typeless JSON 1 Require a fully typed JSON 2 Require a typeless JSON. If a fully-typed JSON is read, an extra layer of dictionaries will be created."
+      ],
+      "arguments": [],
+      "returns_en": "",
+      "related": [
+        "json_dumps",
+        "py_dumps",
+        "py_loads"
+      ],
+      "official_examples": []
+    },
+    {
+      "id": "keys",
+      "name": "keys",
+      "category": "dict",
+      "summary_en": "Returns all the keys in a dictionary.",
+      "signatures": [
+        "string [] keys(dict d)"
+      ],
+      "description_en": [
+        "Returns all the keys in the dictionary. Returns an empty string array if the dictionary is empty. The returned keys are always sorted alphabetically."
+      ],
+      "arguments": [],
+      "returns_en": "",
+      "related": [],
+      "official_examples": []
+    },
+    {
+      "id": "py_dumps",
+      "name": "py_dumps",
+      "category": "dict",
+      "summary_en": "Converts a VEX dictionary into a Python-style dictionary string.",
+      "signatures": [
+        "string py_dumps(dict d)"
+      ],
+      "description_en": [
+        "Converts the dictionary into a Python-compatible dictionary string."
+      ],
+      "arguments": [],
+      "returns_en": "",
+      "related": [
+        "json_loads",
+        "json_dumps",
+        "py_loads"
+      ],
+      "official_examples": []
+    },
+    {
+      "id": "py_loads",
+      "name": "py_loads",
+      "category": "dict",
+      "summary_en": "Converts a Python dictionary string into a VEX dictionary.",
+      "signatures": [
+        "dict py_loads(string pythondict)"
+      ],
+      "description_en": [
+        "Tries to create a dictionary out of a Python-style dictionary string. If a parsing error occurs, an empty dictionary is created. Note not all python dictionaries are representable as vex dictionaries, as vex dictionaries have requirements like arrays having uniform types."
+      ],
+      "arguments": [],
+      "returns_en": "",
+      "related": [
+        "json_dumps",
+        "py_dumps",
+        "json_loads"
+      ],
+      "official_examples": []
+    },
+    {
+      "id": "typeid",
+      "name": "typeid",
+      "category": "dict",
+      "summary_en": "Returns a numeric code identifying a VEX data type.",
+      "signatures": [
+        "int typeid(<type>value)",
+        "int typeid(<type>value[])",
+        "int typeid(dict dictionary, string key)"
+      ],
+      "description_en": [],
+      "arguments": [],
+      "returns_en": "",
+      "related": [
+        "keys",
+        "getcomp",
+        "isvalidindex"
+      ],
+      "official_examples": []
+    },
+    {
+      "id": "dimport",
+      "name": "dimport",
+      "category": "displace",
+      "summary_en": "Reads a variable from the displacement shader for the surface.",
+      "signatures": [
+        "int dimport(string name, <type>&out)"
+      ],
+      "description_en": [
+        "Reads a variable from the displacement shader for the surface.",
+        "Mantra runs the shaders for a surface in a fixed order:",
+        "• Displacement\n• Surface (possibly calling light shaders in illuminance loops)\n• Fog (possibly calling light shaders in illuminance loops)",
+        "Once the displacement shader has run, you can use dimport to retrieve exported variables from it. Once the surface shader has run, you can use simport to retrieve exported variables from it.",
+        "If the shader variable named by the first argument is defined and exported, the function returns 1 and puts the value in the second argument. Otherwise, it returns 0."
+      ],
+      "arguments": [],
+      "returns_en": "",
+      "related": [
+        "simport"
+      ],
+      "official_examples": []
+    },
+    {
+      "id": "filter_remap",
+      "name": "filter_remap",
+      "category": "filter",
+      "summary_en": "Computes an importance sample based on the given filter type and input uv.",
+      "signatures": [
+        "vector filter_remap(vector2 uv, string filter, float width, ...)"
+      ],
+      "description_en": [
+        "This function maps a uv coordinate to a pixel offset based on the importance sampling of the filter."
+      ],
+      "arguments": [
+        {
+          "name": "uv",
+          "description_en": "Components should be in the range 0 to 1. The function remaps these coordinates into a point in the filter’s kernel, mapping more points to areas with higher weights. The returned points will be in a box of given ‹width› centered around 0."
+        },
+        {
+          "name": "filter",
+          "description_en": "The type of filter to use.\n\n\"gauss\"\n\nGaussian filter\n\n\"box\"\n\nBox filter\n\n\"sinc\"\n\nSinc filter\n\n\"mitchell\"\n\nMitchell filter\n\n\"bartlett\"\n\nBartlett filter (Cone filter)\n\n\"blackman\"\n\nBlackman filter\n\n\"catrom\"\n\nCatmull-Rom filter\n\n\"hanning\"\n\nHanning filter\n\n\"point\"\n\nPoint filter"
+        },
+        {
+          "name": "width",
+          "description_en": "The filter width.\n\nA unit box filter will map the input values to the range -0.5 to 0.5. Changing the width to 2.0 will result in returned values in the range -1.0 to 1.0. For a Gaussian filter, for example, a width of 2.0 is more appropriate."
+        },
+        {
+          "name": "\"res\", int =32",
+          "description_en": "When building lookup tables for importance sampling, the filter is sampled radially at this resolution."
+        }
+      ],
+      "returns_en": "The returned vector’s x and y components are the given uv coordinate remapped to pixel coordinates (centered around zero). The z component is the approximate weight of the kernel at the returned sample.\n\nNote that some filters (\"sinc\", \"mitchell\", \"catrom\"), have negative weights in some areas. When importance sampling, you cannot use negative values, so you should use the absolute value of the weight (using abs). However, some applications need to know whether the returned sample had a negative weight.",
+      "related": [
+        "importance_remap",
+        "colormap",
+        "depthmap",
+        "dsmpixel",
+        "environment",
+        "pcclose",
+        "pcexport",
+        "pcopen",
+        "pcopenlod",
+        "pcsampleleaf",
+        "pcwrite",
+        "ptexture",
+        "rawcolormap",
+        "shadowmap",
+        "teximport",
+        "texture",
+        "texture3d",
+        "writepixel",
+        "tw_nspace",
+        "tw_space",
+        "tw_vspace",
+        "wt_nspace",
+        "wt_space",
+        "wt_vspace"
+      ],
+      "official_examples": []
+    },
+    {
+      "id": "expandedgegroup",
+      "name": "expandedgegroup",
+      "category": "groups",
+      "summary_en": "",
+      "signatures": [
+        "int [] expandedgegroup(<geometry>geometry, string groupname)",
+        "int [] expandedgegroup(<geometry>geometry, string groupname, string mode)"
+      ],
+      "description_en": [
+        "Returns a list of point pairs of the edges in the specified group of a geometry file.",
+        "This can use ad-hoc groups, like 0 or p0-1. It matches the SOP group naming convention, in particular that an empty string means all edges.",
+        "mode can be ordered, unordered or split. ordered is the default mode and will return numbers in the order of appearance in the string, but only for numbers. The order won’t be kept when using expressions such as @Cd.x>0.5. The same number won’t appear twice in returned array. unordered mode returns the resolved group following sorted point numbers order. split mode starts by splitting the groupname string on @ characters and then does one resolution per sub string. The order is kept between the sub strings, but will fallback to unordered when resolving a group expression. This same number can appear multiple time when resolving using this mode."
+      ],
+      "arguments": [],
+      "returns_en": "",
+      "related": [
+        "inedgegroup",
+        "nedgesgroup",
+        "expandpointgroup",
+        "expandprimgroup",
+        "expandvertexgroup",
+        "inpointgroup",
+        "inprimgroup",
+        "invertexgroup",
+        "npointsgroup",
+        "nprimitivesgroup",
+        "nverticesgroup",
+        "setpointgroup",
+        "setprimgroup",
+        "setvertexgroup"
+      ],
+      "official_examples": []
+    },
+    {
+      "id": "expandpointgroup",
+      "name": "expandpointgroup",
+      "category": "groups",
+      "summary_en": "Returns an array of point numbers corresponding to a group string.",
+      "signatures": [
+        "int [] expandpointgroup(<geometry>geometry, string groupname)",
+        "int [] expandpointgroup(<geometry>geometry, string groupname, string mode)"
+      ],
+      "description_en": [
+        "groupname can use ad-hoc group syntax, like 0-3 or @Cd.x>0.5`.",
+        "mode can be ordered, unordered or split. ordered is the default mode and will return numbers in the order of appearance in the string, but only for numbers. The order won’t be kept when using expressions such as @Cd.x>0.5. The same number won’t appear twice in returned array. unordered mode returns the resolved group following sorted point numbers order. split mode starts by splitting the groupname string on @ characters and then does one resolution per sub string. The order is kept between the sub strings, but will fallback to unordered when resolving a group expression. This same number can appear multiple time when resolving using this mode.",
+        "This uses the SOP group naming convention, in particular that an empty string means all."
+      ],
+      "arguments": [],
+      "returns_en": "",
+      "related": [
+        "inpointgroup",
+        "npointsgroup",
+        "hasattrib",
+        "expandedgegroup",
+        "expandprimgroup",
+        "expandvertexgroup",
+        "inprimgroup",
+        "invertexgroup",
+        "nprimitivesgroup",
+        "nverticesgroup",
+        "setpointgroup",
+        "setprimgroup",
+        "setvertexgroup"
+      ],
+      "official_examples": []
+    },
+    {
+      "id": "expandprimgroup",
+      "name": "expandprimgroup",
+      "category": "groups",
+      "summary_en": "Returns an array of prim numbers corresponding to a group string.",
+      "signatures": [
+        "int [] expandprimgroup(<geometry>geometry, string groupname)",
+        "int [] expandprimgroup(<geometry>geometry, string groupname, string mode)"
+      ],
+      "description_en": [
+        "groupname can use ad-hoc groups, like 0-3 or @Cd.x>0.5. This uses the SOP group naming convention, in particular that an empty string means all.",
+        "mode can be ordered, unordered or split. ordered is the default mode and will return numbers in the order of appearance in the string, but only for numbers. The order won’t be kept when using expressions such as @Cd.x>0.5. The same number won’t appear twice in returned array. unordered mode returns the resolved group following sorted point numbers order. split mode starts by splitting the groupname string on @ characters and then does one resolution per sub string. The order is kept between the sub strings, but will fallback to unordered when resolving a group expression. This same number can appear multiple time when resolving using this mode."
+      ],
+      "arguments": [],
+      "returns_en": "",
+      "related": [
+        "inprimgroup",
+        "nprimitivesgroup",
+        "hasattrib",
+        "expandedgegroup",
+        "expandpointgroup",
+        "expandvertexgroup",
+        "inpointgroup",
+        "invertexgroup",
+        "npointsgroup",
+        "nverticesgroup",
+        "setpointgroup",
+        "setprimgroup",
+        "setvertexgroup"
+      ],
+      "official_examples": []
+    },
+    {
+      "id": "expandvertexgroup",
+      "name": "expandvertexgroup",
+      "category": "groups",
+      "summary_en": "Returns an array of linear vertex numbers corresponding to a group string.",
+      "signatures": [
+        "int [] expandvertexgroup(<geometry>geometry, string groupname)",
+        "int [] expandvertexgroup(<geometry>geometry, string groupname, string mode)"
+      ],
+      "description_en": [
+        "This can use ad-hoc groups, like 0v3 1v2. This uses the SOP group naming convention, in particular that an empty string means all.",
+        "mode can be ordered, unordered or split. ordered is the default mode and will return numbers in the order of appearance in the string, but only for numbers. The order won’t be kept when using expressions such as @Cd.x>0.5. The same number won’t appear twice in returned array. unordered mode returns the resolved group following sorted point numbers order. split mode starts by splitting the groupname string on @ characters and then does one resolution per sub string. The order is kept between the sub strings, but will fallback to unordered when resolving a group expression. This same number can appear multiple time when resolving using this mode."
+      ],
+      "arguments": [],
+      "returns_en": "",
+      "related": [
+        "invertexgroup",
+        "nverticesgroup",
+        "hasattrib",
+        "expandedgegroup",
+        "expandpointgroup",
+        "expandprimgroup",
+        "inpointgroup",
+        "inprimgroup",
+        "npointsgroup",
+        "nprimitivesgroup",
+        "setpointgroup",
+        "setprimgroup",
+        "setvertexgroup"
+      ],
+      "official_examples": []
+    },
+    {
+      "id": "inpointgroup",
+      "name": "inpointgroup",
+      "category": "groups",
+      "summary_en": "Returns 1 if the point specified by the point number is in the group specified by the string.",
+      "signatures": [
+        "int inpointgroup(<geometry>geometry, string groupname, int pointnum)"
+      ],
+      "description_en": [
+        "This can use ad-hoc groups, like 0-3 or @Cd.x>0.5. It matches the SOP group naming convention, in particular that an empty string means all points."
+      ],
+      "arguments": [
+        {
+          "name": "<geometry>",
+          "description_en": "When running in the context of a node (such as a wrangle SOP), this argument can be an integer representing the input number (starting at 0) to read the geometry from.\n\nAlternatively, the argument can be a string specifying a geometry file (for example, a .bgeo) to read from. When running inside Houdini, this can be an op:/path/to/sop reference."
+        }
+      ],
+      "returns_en": "1 if the group exists and the point is in the group, or 0 otherwise.",
+      "related": [
+        "expandedgegroup",
+        "expandpointgroup",
+        "expandprimgroup",
+        "expandvertexgroup",
+        "inprimgroup",
+        "invertexgroup",
+        "npointsgroup",
+        "nprimitivesgroup",
+        "nverticesgroup",
+        "setpointgroup",
+        "setprimgroup",
+        "setvertexgroup",
+        "addpoint",
+        "addpointattrib",
+        "haspointattrib",
+        "idtopoint",
+        "nametopoint",
+        "ndcdepth",
+        "nearpoint",
+        "nearpoints",
+        "neighbour",
+        "neighbourcount",
+        "neighbours",
+        "npoints",
+        "planepointdistance",
+        "point",
+        "pointattrib",
+        "pointattribsize",
+        "pointattribtype",
+        "pointattribtypeinfo",
+        "pointhedge",
+        "pointhedgenext",
+        "pointprims",
+        "pointprimuv",
+        "pointvertex",
+        "pointvertices",
+        "primpoint",
+        "primpoints",
+        "ptransform",
+        "removeattrib",
+        "removepoint",
+        "removepointattrib",
+        "removepointgroup",
+        "setpointattrib",
+        "setvertexpoint",
+        "vertexpoint"
+      ],
+      "official_examples": []
+    },
+    {
+      "id": "inprimgroup",
+      "name": "inprimgroup",
+      "category": "groups",
+      "summary_en": "Returns 1 if the primitive specified by the primitive number is in the group specified by the string.",
+      "signatures": [
+        "int inprimgroup(<geometry>geometry, string groupname, int primnum)"
+      ],
+      "description_en": [
+        "This can use ad-hoc groups, like 0-3 or @Cd.x>0.5. It matches the SOP group naming convention, in particular that an empty string means all primitives."
+      ],
+      "arguments": [
+        {
+          "name": "<geometry>",
+          "description_en": "When running in the context of a node (such as a wrangle SOP), this argument can be an integer representing the input number (starting at 0) to read the geometry from.\n\nAlternatively, the argument can be a string specifying a geometry file (for example, a .bgeo) to read from. When running inside Houdini, this can be an op:/path/to/sop reference."
+        }
+      ],
+      "returns_en": "1 if the groups exists and the primitive is in the group, or 0 otherwise.",
+      "related": [
+        "expandedgegroup",
+        "expandpointgroup",
+        "expandprimgroup",
+        "expandvertexgroup",
+        "inpointgroup",
+        "invertexgroup",
+        "npointsgroup",
+        "nprimitivesgroup",
+        "nverticesgroup",
+        "setpointgroup",
+        "setprimgroup",
+        "setvertexgroup",
+        "addprim",
+        "addprimattrib",
+        "curvearclen",
+        "hasprimattrib",
+        "hedge_prim",
+        "idtoprim",
+        "nametoprim",
+        "nprimitives",
+        "pointprims",
+        "pointprimuv",
+        "prim",
+        "prim_attribute",
+        "prim_normal",
+        "primarclen",
+        "primattrib",
+        "primattribsize",
+        "primattribtype",
+        "primattribtypeinfo",
+        "primduv",
+        "primfind",
+        "primhedge",
+        "priminteriorweights",
+        "primintrinsic",
+        "primpoint",
+        "primpoints",
+        "primuv",
+        "primuvconvert",
+        "primvertex",
+        "primvertexcount",
+        "primvertices",
+        "removeprim",
+        "setprimattrib",
+        "setprimintrinsic",
+        "setprimvertex",
+        "vertexcurveparam",
+        "vertexindex",
+        "vertexprim",
+        "vertexprimindex",
+        "vertexprimuv"
+      ],
+      "official_examples": []
+    }
+  ]
+}

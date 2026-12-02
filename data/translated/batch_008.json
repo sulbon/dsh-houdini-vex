@@ -1,0 +1,339 @@
+{
+  "batch_id": "batch_008",
+  "functions": [
+    {
+      "id": "cracktransform",
+      "summary_zh": "根据 c 的取值返回变换（xform）的平移（c=0）、旋转（c=1）、缩放（c=2）或切变（c=3）分量。",
+      "description_zh": [
+        "根据 ‹c› 的取值，返回变换（‹xform›）的平移（c=0）、旋转（c=1 或 c=4）、缩放（c=2）或切变（c=3）分量。函数使用给定的变换顺序与旋转顺序（‹trs› 和 ‹xyz›）、给定的 pivot 点（‹pivot›）以及可选的 pivot 旋转（‹pr›）来计算返回值。",
+        "注意\n\n旋转角度（c=1 时）以度返回，而许多其他 VEX 函数使用弧度。你可以用 radians VEX 函数把角度向量从度转换为弧度。例如：vector angles = radians(cracktransform(XFORM_TRS, XFORM_XYZ, 1, {0,0,0}, M));\n\n注意\n\n旋转角度（c=4 时）以弧度返回。",
+        "把 ‹xform› 的平移、旋转、缩放和切变分量分别返回在 ‹t›、‹r›、‹s› 和 ‹shears› 中。如果需要多个分量，使用这个重载比多次调用其他函数签名更高效。",
+        "把 ‹xform› 的平移、旋转和缩放分别返回在 ‹t›、‹r›、‹s› 中。这个重载不支持 pivot_rotate 和切变。如果需要多个分量，使用这个重载比多次调用其他函数签名更高效。"
+      ],
+      "arguments_zh": [
+        "变换顺序常量之一，可从 $HFS/houdini/vex/include/math.h 导入。\n\n常量名 变换顺序 XFORM_SRT 缩放、旋转、平移 XFORM_STR 缩放、平移、旋转 XFORM_RST 旋转、缩放、平移 XFORM_RTS 旋转、平移、缩放 XFORM_TSR 平移、缩放、旋转 XFORM_TRS 平移、旋转、缩放",
+        "旋转顺序常量之一，可从 $HFS/houdini/vex/include/math.h 导入。\n\n常量名 旋转顺序 XFORM_XYZ 旋转顺序 X、Y、Z XFORM_XZY 旋转顺序 X、Z、Y XFORM_YXZ 旋转顺序 Y、X、Z XFORM_YZX 旋转顺序 Y、Z、X XFORM_ZXY 旋转顺序 Z、X、Y XFORM_ZYX 旋转顺序 Z、Y、X"
+      ],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "拆解变换矩阵的平移、旋转与缩放",
+          "code": "// Detail Wrangle（Run Over: Detail）\n#include <math.h>\n// 用平移、旋转（度）、缩放构造一个变换矩阵\nvector t = {1.0, 2.0, 3.0};\nvector r = {0.0, 45.0, 0.0};\nvector s = {2.0, 2.0, 2.0};\nmatrix m = maketransform(XFORM_TRS, XFORM_XYZ, t, r, s);\n\n// 一次调用拆出 t/r/s 三个分量，比分别调用更高效\nvector ct, cr, cs;\ncracktransform(XFORM_TRS, XFORM_XYZ, {0.0, 0.0, 0.0}, m, ct, cr, cs);\n\n// 旋转分量以度为单位返回\nprintf(\"t = %g  r = %g deg  s = %g\\n\", ct, cr, cs);\nv@decomposed_t = ct;\n",
+          "note_zh": "先用 maketransform 构造已知的变换，再用 void 重载一次性拆出平移、旋转和缩放分量。注意 cracktransform 返回的旋转是角度制，与使用弧度的其他 VEX 函数不同。"
+        }
+      ]
+    },
+    {
+      "id": "degrees",
+      "summary_zh": "把参数从弧度转换为度。",
+      "description_zh": [
+        "大多数 VEX 三角函数以弧度为单位计算，但多数用户更习惯用度。你可能希望把 UI 中的度转换为供内部使用的弧度。"
+      ],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "把旋转角度从弧度转换为度",
+          "code": "// Point Wrangle（Run Over: Point）\n// 内部以弧度保存的旋转角\nfloat half_pi = 1.5707963;\nvector rot_rad = {0.0, half_pi, 2.0 * half_pi};\n// degrees 逐分量把弧度换算成度\nvector rot_deg = degrees(rot_rad);\nf@rot_y_deg = rot_deg.y;\nprintf(\"y rotation: %g deg\\n\", rot_deg.y);\n",
+          "note_zh": "degrees 对 float、vector2、vector 和 vector4 都有重载，这里传入 vector 得到逐分量换算后的角度向量（0、90、180 度）。"
+        }
+      ]
+    },
+    {
+      "id": "eulertoquaternion",
+      "summary_zh": "由欧拉角创建表示四元数的 vector4。",
+      "description_zh": [
+        "单位四元数用于表示旋转。这个 VEX 函数会创建表示该旋转的单位四元数。",
+        "由表示 X、Y、Z 欧拉旋转的向量创建表示单位四元数的 vector4。",
+        "角度以弧度为单位。可以用 radians() 函数把度转换为弧度。"
+      ],
+      "arguments_zh": [
+        "旋转顺序常量之一，可从 $HFS/houdini/vex/include/math.h 导入。\n\n常量名 旋转顺序 XFORM_XYZ 旋转顺序 X、Y、Z XFORM_XZY 旋转顺序 X、Z、Y XFORM_YXZ 旋转顺序 Y、X、Z XFORM_YZX 旋转顺序 Y、Z、X XFORM_ZXY 旋转顺序 Z、X、Y XFORM_ZYX 旋转顺序 Z、Y、X"
+      ],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "把欧拉角转换为单位四元数",
+          "code": "// Point Wrangle（Run Over: Point）\n#include <math.h>\n// 欧拉角以度给出，先转换为弧度\nvector euler = radians({0.0, 45.0, 0.0});\n// 按 XFORM_XYZ 顺序生成单位四元数\nvector4 q = eulertoquaternion(euler, XFORM_XYZ);\n// 四元数的 xyz 分量是旋转轴，w 分量与旋转角相关\nv@quat_axis = set(q.x, q.y, q.z);\nf@quat_w = q.w;\n",
+          "note_zh": "绕 Y 轴 45 度旋转对应的单位四元数为 (0, 0.382683, 0, 0.92388)。四元数可直接用于 qconvert 或四元数乘法做旋转插值。"
+        }
+      ]
+    },
+    {
+      "id": "hsvtorgb",
+      "summary_zh": "把 HSV 色彩空间转换为 RGB 色彩空间。",
+      "description_zh": [
+        "把 HSV 色彩空间转换为 RGB 色彩空间。返回表示 RGB 三元组的向量。hue 的取值范围应为 0 到 1。"
+      ],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "由 HSV 分量生成颜色",
+          "code": "// Point Wrangle（Run Over: Point）\n// hue=0.5、sat=1、val=1 得到青色\nvector rgb = hsvtorgb(0.5, 1.0, 1.0);\n// 也可以直接传入 HSV 向量\nvector rgb2 = hsvtorgb(set(0.0, 0.75, 0.5));\n@Cd = rgb;\nf@value = rgb2.z;\n",
+          "note_zh": "两种重载分别传入三个标量或一个 HSV 向量；输出的 RGB 分量取值范围为 0 到 1，可直接写入 @Cd。"
+        }
+      ]
+    },
+    {
+      "id": "qconvert",
+      "summary_zh": "把 vector4 表示的四元数转换为 matrix3 表示。",
+      "description_zh": [
+        "把 vector4 表示的四元数转换为 matrix3 表示。",
+        "把 vector4 表示的四元数转换为矩阵表示。offset 作为后置平移应用，因此得到的矩阵会先用四元数旋转一个点，然后再加上 offset。",
+        "把 vector4 表示的四元数转换为角度/轴向量。"
+      ],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "四元数转旋转矩阵并应用后置平移",
+          "code": "// Point Wrangle（Run Over: Point）\n#include <math.h>\n// 绕 Y 轴 90 度的单位四元数\nvector4 q = eulertoquaternion(radians({0.0, 90.0, 0.0}), XFORM_XYZ);\nmatrix3 m3 = qconvert(q);                 // 四元数 -> matrix3\nmatrix m4 = qconvert(q, {0.0, 1.0, 0.0}); // 再加后置平移 offset\n\n// 用 matrix3 旋转 X 轴方向，应得到 -Z 方向\nvector dir = {1.0, 0.0, 0.0};\nv@rotated = dir * m3;\n// matrix 重载先旋转再加 offset\nv@translated = {0.0, 0.0, 0.0} * m4;\n",
+          "note_zh": "qconvert 有三种重载：返回 matrix3、返回带后置平移的 matrix、返回角度/轴向量。这里演示前两种，旋转 90 度后 X 轴方向变为 (0, 0, -1)。"
+        }
+      ]
+    },
+    {
+      "id": "quaterniontoeuler",
+      "summary_zh": "由四元数创建欧拉角。",
+      "description_zh": [
+        "由表示四元数的 vector4 创建表示欧拉角的向量。",
+        "角度以弧度为单位。可以用 degrees() 函数把弧度转换为度。",
+        "更多信息请参见 Data types 与 Dot operator。"
+      ],
+      "arguments_zh": [
+        "旋转顺序常量之一，可从 $HFS/houdini/vex/include/math.h 导入。\n\n常量名 旋转顺序 XFORM_XYZ 旋转顺序 X、Y、Z XFORM_XZY 旋转顺序 X、Z、Y XFORM_YXZ 旋转顺序 Y、X、Z XFORM_YZX 旋转顺序 Y、Z、X XFORM_ZXY 旋转顺序 Z、X、Y XFORM_ZYX 旋转顺序 Z、Y、X"
+      ],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "四元数转回欧拉角",
+          "code": "// Point Wrangle（Run Over: Point）\n#include <math.h>\n// 先由欧拉角生成四元数，再转回欧拉角验证\nvector4 q = eulertoquaternion(radians({0.0, 30.0, 0.0}), XFORM_XYZ);\nvector euler = quaterniontoeuler(q, XFORM_XYZ); // 返回弧度\n// 输出时换算成度，便于与输入比较\nf@angle_y_deg = degrees(euler.y);\nprintf(\"y = %g deg\\n\", degrees(euler.y));\n",
+          "note_zh": "quaterniontoeuler 返回的是弧度，示例用 degrees() 换算回度。往返转换后应得到接近输入 (0, 30, 0) 的欧拉角。"
+        }
+      ]
+    },
+    {
+      "id": "radians",
+      "summary_zh": "把参数从度转换为弧度。",
+      "description_zh": [
+        "提示\n\nVEX 三角函数以弧度为单位计算，但多数用户更习惯用度。你可能需要把供内部使用的弧度转换为 UI 中使用的度。"
+      ],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "把角度转换为弧度后计算方向",
+          "code": "// Point Wrangle（Run Over: Point）\n// 参数面板上的角度以度为单位\nfloat angle_deg = 45.0;\n// 三角函数需要弧度，先做转换\nfloat angle_rad = radians(angle_deg);\n// 用弧度计算单位方向并写入速度\nv@v = set(cos(angle_rad), 0.0, sin(angle_rad));\nprintf(\"%g deg = %g rad\\n\", angle_deg, angle_rad);\n",
+          "note_zh": "radians 对 float 和多种 vector 类型都有重载，是 degrees 的逆运算；示例把 45 度换算为约 0.785398 弧度再用于 cos/sin。"
+        }
+      ]
+    },
+    {
+      "id": "rgbtohsv",
+      "summary_zh": "把 RGB 色彩空间转换为 HSV 色彩空间。",
+      "description_zh": [
+        "把 RGB 色彩空间转换为 HSV 色彩空间。返回表示 HSV 颜色的向量。hue 的取值范围为 0 到 1。"
+      ],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "读取点颜色并调整明度",
+          "code": "// Point Wrangle（Run Over: Point）\n// 把点的 RGB 颜色转换到 HSV，便于按色相/明度操作\nvector hsv = rgbtohsv(@Cd);\n// 只提高明度，色相和饱和度保持不变\nhsv.z *= 1.5;\n@Cd = hsvtorgb(hsv);\nf@hue = hsv.x;\n",
+          "note_zh": "HSV 的 x、y、z 分量分别是 hue、saturation、value，取值均在 0 到 1 之间，因此很适合做基于色相的调色。"
+        }
+      ]
+    },
+    {
+      "id": "rgbtoxyz",
+      "summary_zh": "把线性 sRGB 三元组转换为 CIE XYZ 三刺激值。",
+      "description_zh": [
+        "把线性 sRGB（Rec. 709）三元组转换为 CIE XYZ 三刺激值。可以把 XYZ 理解为一种“通用色彩空间”。"
+      ],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "把线性 sRGB 颜色转换为 CIE XYZ",
+          "code": "// Point Wrangle（Run Over: Point）\n// 把点的线性 sRGB 颜色转换到 CIE XYZ\nvector xyz = rgbtoxyz(@Cd);\n// XYZ 的 y 分量近似对应亮度\nf@luminance = xyz.y;\nv@xyz = xyz;\n",
+          "note_zh": "rgbtoxyz 与 xyztorgb 互为逆运算，可用于在 sRGB 与 CIE XYZ 之间往返转换，例如基于亮度的调色或色彩匹配。"
+        }
+      ]
+    },
+    {
+      "id": "serialize",
+      "summary_zh": "把 vector 或 matrix 类型的数组展平为 float 数组。",
+      "description_zh": [
+        "这些函数会把元组数组序列化，也就是把元组中的值逐个取出，组成一个扁平浮点数组。"
+      ],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "把向量数组展平为浮点数组",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 一组位置向量（每个 vector 含 3 个浮点数）\nvector pts[] = {{0, 0, 0}, {1, 0, 0}, {1, 1, 0}};\n// 展平成 float 数组，顺序为 x0,y0,z0,x1,y1,z1,...\nfloat flat[] = serialize(pts);\nprintf(\"flat length = %d\\n\", len(flat));\nf@first = flat[0];\nf@last = flat[len(flat) - 1];\n",
+          "note_zh": "3 个 vector 展平后得到长度 9 的 float 数组，适合写入 bundle 或上传到其他系统；与 unserialize 配对使用可还原。"
+        }
+      ]
+    },
+    {
+      "id": "unserialize",
+      "summary_zh": "把扁平的 float 数组转换为 vector 或 matrix 数组。",
+      "description_zh": [],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "把浮点数组还原为向量数组",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 按 x,y,z 顺序排列的扁平浮点数据\nfloat flat[] = {0, 0, 0, 1, 0, 0, 1, 1, 0};\n// 每 3 个浮点数组成一个 vector\nvector pts[] = unserialize(flat);\nprintf(\"points = %d\\n\", len(pts));\n// 取出第二个点并直接使用\nv@second = pts[1];\n",
+          "note_zh": "unserialize 按 vector 为 3 个、matrix 为 16 个浮点数来切分输入数组，返回类型由赋值目标决定。"
+        }
+      ]
+    },
+    {
+      "id": "xyztorgb",
+      "summary_zh": "把 CIE XYZ 三刺激值转换为线性 sRGB 三元组。",
+      "description_zh": [
+        "把 CIE XYZ 三刺激值转换为线性 sRGB（Rec. 709）三元组。可以把 XYZ 理解为一种“通用色彩空间”。"
+      ],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "在 CIE XYZ 空间调色后转回 sRGB",
+          "code": "// Point Wrangle（Run Over: Point）\n// 先把线性 sRGB 颜色转换到 CIE XYZ\nvector xyz = rgbtoxyz({1.0, 1.0, 0.0});\n// 在 XYZ 空间可以对亮度 y 做独立调整\nxyz.y *= 0.5;\n// 再转换回线性 sRGB\n@Cd = xyztorgb(xyz);\n",
+          "note_zh": "xyztorgb 是 rgbtoxyz 的逆运算。示例在 XYZ 空间压暗亮度分量后再转回 sRGB，得到同样的黄色但更暗。"
+        }
+      ]
+    },
+    {
+      "id": "file_stat",
+      "summary_zh": "返回指定文件的文件系统状态。",
+      "description_zh": [
+        "更好的 file_stat 函数",
+        "不要使用内置的 file_stat，而是在文件顶部加入这一行：\n\n#include <file.h>\n\n然后使用该文件中的 file_stat 或 cached_file_stat 函数。它们接收文件路径字符串，并返回一个 struct（定义在 file.h 中），包含以下成员：\n\n.st_size 文件大小（字节）。 .st_sizemb 文件大小（MB）。 .st_mtime 该文件的最后修改时间。 ->isValid() 如果文件路径指向有效文件则返回 1。 ->isFile() 如果文件路径指向文件（而非目录）则返回 1。 ->isDir() 如果文件路径指向目录（而非文件）则返回 1。 ->isRead() 如果文件可读则返回 1。 ->isWrite() 如果文件可写则返回 1。 ->isExecute() 如果文件可执行则返回 1。"
+      ],
+      "arguments_zh": [
+        "\"usecache\", int =0：如果打开这个选项，函数会使用持久缓存来保存结果。该缓存在整个应用程序运行期间都有效。"
+      ],
+      "returns_zh": "如果路径有效则返回 1，否则返回 0。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "检查文件并读取大小信息",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 待检查的文件路径，可按需替换\nstring path = \"$HIP/geo/input.bgeo\";\n// stat_data 按引用返回，info[0] 是文件大小（字节）\nint info[];\nint ok = file_stat(path, info);\nif (ok) {\n    printf(\"%s: %d bytes\\n\", path, info[0]);\n} else {\n    printf(\"invalid path: %s\\n\", path);\n}\ni@exists = ok;\n",
+          "note_zh": "file_stat 的第二个参数是引用返回的统计数组，返回值表示路径是否有效。加上 \"usecache\", 1 可让结果在整个 Houdini 运行期间缓存。"
+        }
+      ]
+    },
+    {
+      "id": "addpoint",
+      "summary_zh": "向几何体添加一个 point。",
+      "description_zh": [],
+      "arguments_zh": [
+        "指向要写入的几何体的 handle。目前唯一有效的值是 0 或 geoself，表示当前节点中的几何体。（这个参数将来可能会用于向其他几何体写入。）"
+      ],
+      "returns_zh": "返回新建 point 的编号，如果无法创建 point 则返回 -1。\n\n你可以把返回值传给 setpointattrib 为新 point 设置 attribute，不过它可能不是该 point 的最终编号。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "在当前位置添加一个 point",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// geoself() 返回当前 geometry 的 handle\nint geo = geoself();\n// 在指定位置创建 point，返回它的编号\nint pt = addpoint(geo, {1.0, 2.0, 0.0});\n// 编号可能变化，因此立即用返回值设置 attribute\nsetpointattrib(geo, \"Cd\", pt, {1.0, 0.0, 0.0});\nprintf(\"created point %d\\n\", pt);\n",
+          "note_zh": "addpoint 的第二个参数可以是 vector 位置或已有 point 的编号。新建 point 后应立刻用返回的编号设置 attribute，因为它在后续操作中可能被重编号。"
+        }
+      ]
+    },
+    {
+      "id": "addprim",
+      "summary_zh": "向几何体添加一个 primitive。",
+      "description_zh": [
+        "可以用 setprimintrinsic 设置图元的变换，例如：",
+        "matrix3 transform_value = {{0, 0, 0}, {0, 0, 0}, {1, 1, 1}};\nsetprimintrinsic(geoself(), \"transform\", prim, transform_value);",
+        "也可以设置 Alembic 和 packed 图元的 intrinsic，例如：",
+        "setprimintrinsic(geoself(), \"unexpandedfilename\", prim, \"test.bgeo\");`"
+      ],
+      "arguments_zh": [
+        "指向要写入的几何体的 handle。目前唯一有效的值是 0 或 geoself，表示当前节点中的几何体。（这个参数将来可能会用于向其他几何体写入。）",
+        "以下字符串之一：\n\n\"poly\" 闭合多边形。可使用 0 个或多个 point。 \"polyline\" 开放多边形。可使用 0 个或多个 point。 \"tet\" 四面体图元，即三棱锥。需要正好 4 个 point，不能向这个图元添加 vertex。 \"hex\" 六面体图元，即变形立方体。需要正好 8 个 point，不能向这个图元添加 vertex。 \"sphere\"、\"circle\"、\"tube\"、\"metaball\"、\"metasquad\" 球体、圆、管、metaball 或超二次曲面图元。半径和形状由 transform 图元 intrinsic 控制。需要正好 1 个 point，不能向这些图元添加 vertex。 \"channel\" Channel 图元，把通道数据存储在 primitive 中。可使用 0 个或多个 point。 \"AlembicRef\"、\"PackedDisk\" packed Alembic 或 packed disk 图元。需要正好 1 个 point，不能向这些图元添加 vertex。"
+      ],
+      "returns_zh": "返回新建 primitive 的编号，如果无法创建则返回 -1。\n\n你可以把返回值传给 setprimattrib 为新图元设置 attribute，不过它可能不是该图元的最终编号。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "创建四边形 primitive",
+          "code": "// Detail Wrangle（Run Over: Detail）\nint geo = geoself();\n// 先创建 4 个 point\nint p0 = addpoint(geo, {0.0, 0.0, 0.0});\nint p1 = addpoint(geo, {1.0, 0.0, 0.0});\nint p2 = addpoint(geo, {1.0, 1.0, 0.0});\nint p3 = addpoint(geo, {0.0, 1.0, 0.0});\n// 用这些 point 编号构造闭合四边形\nint poly = addprim(geo, \"poly\", p0, p1, p2, p3);\n// 用返回的图元编号设置属性\nsetprimattrib(geo, \"Cd\", poly, {0.2, 0.6, 1.0});\nprintf(\"created prim %d\\n\", poly);\n",
+          "note_zh": "addprim 根据 type 参数决定 point 的数量，poly 需要 3 个以上 point；返回的图元编号同样可能变化，应立刻用于 setprimattrib 等操作。"
+        }
+      ]
+    },
+    {
+      "id": "addvertex",
+      "summary_zh": "向几何体中的某个 primitive 添加 vertex。",
+      "description_zh": [],
+      "arguments_zh": [
+        "指向要写入的几何体的 handle。目前唯一有效的值是 0 或 geoself，表示当前节点中的几何体。（这个参数将来可能会用于向其他几何体写入。）",
+        "要添加 vertex 的目标 primitive 编号。",
+        "新 vertex 要连接的 point 编号。"
+      ],
+      "returns_zh": "返回线性的 vertex 索引，如果无法添加 vertex 则返回 -1。你可以把这个编号传给 setvertexattrib 为新 vertex 设置 attribute，不过它可能不是该 vertex 的最终索引。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "为 polyline 逐点添加 vertex",
+          "code": "// Detail Wrangle（Run Over: Detail）\nint geo = geoself();\nint p0 = addpoint(geo, {0.0, 0.0, 0.0});\nint p1 = addpoint(geo, {1.0, 0.0, 0.0});\n// 先创建不带 point 的 polyline\nint prim = addprim(geo, \"polyline\");\n// 再把 point 逐个作为 vertex 接到图元上\nint v0 = addvertex(geo, prim, p0);\nint v1 = addvertex(geo, prim, p1);\n// 用返回的线性 vertex 索引设置 vertex attribute\nsetvertexattrib(geo, \"Cd\", v1, {1.0, 0.0, 0.0});\nprintf(\"vertices %d %d\\n\", v0, v1);\n",
+          "note_zh": "vertex 是 point 与 primitive 之间的连接，同一 point 可以被多个 primitive 通过不同 vertex 引用，因此 vertex attribute 可以按面独立设置。"
+        }
+      ]
+    },
+    {
+      "id": "clip",
+      "summary_zh": "裁剪 p0 与 p1 之间的线段。",
+      "description_zh": [
+        "针对由平面方程（plane.x*x + plane.y*y + plane.z*z + plane.w）指定的任意 3D 平面裁剪这条线段。",
+        "把线段裁剪到由 min 与 max 角点指定的包围盒内。",
+        "裁剪 p0 与 p1 之间的线段。",
+        "如果线段被完全裁掉，result 会被设为 0。否则 p0 与 p1 会按指定的约束裁剪，且 result 被设为 1。"
+      ],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "用平面裁剪线段",
+          "code": "// Point Wrangle（Run Over: Point）\n// 一条沿 X 轴、从 -1 到 1 的线段\nvector a = {-1.0, 0.0, 0.0};\nvector b = {1.0, 0.0, 0.0};\n// 平面方程 x = 0\nvector4 plane = {1.0, 0.0, 0.0, 0.0};\nint result = 0;\n// p0、p1 按引用传入，函数会就地裁剪\nclip(result, a, b, plane);\n// result 为 1 表示线段还保留了有效部分\nif (result) {\n    v@clipped_a = a;\n    v@clipped_b = b;\n}\n",
+          "note_zh": "clip 直接修改传入的 p0、p1 并返回是否仍有剩余部分。平面由 plane.x*x + plane.y*y + plane.z*z + plane.w = 0 定义，示例保留 x >= 0 的一侧。"
+        }
+      ]
+    },
+    {
+      "id": "geoself",
+      "summary_zh": "返回当前几何体的 handle。",
+      "description_zh": [
+        "返回当前几何体的 handle，适合用于各种几何体创建操作。"
+      ],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "用 geoself 获取当前几何体 handle",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 获取当前 geometry 的 handle\nint geo = geoself();\n// 用这个 handle 创建 point\nint pt = addpoint(geo, {0.0, 1.0, 0.0});\n// 同一个 handle 也可用于设置 attribute\nsetpointattrib(geo, \"Cd\", pt, {1.0, 0.5, 0.0});\nprintf(\"handle %d, point %d\\n\", geo, pt);\n",
+          "note_zh": "geoself() 返回的 handle 与字面量 0 等价，可传给 addpoint、addprim、addvertex、setpointattrib 等所有接收 geohandle 的函数。"
+        }
+      ]
+    }
+  ]
+}

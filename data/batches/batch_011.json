@@ -1,0 +1,1166 @@
+{
+  "batch_id": "batch_011",
+  "count": 18,
+  "functions": [
+    {
+      "id": "uvintersect",
+      "name": "uvintersect",
+      "category": "Geometry",
+      "summary_en": "This function computes the intersection of the specified ray with the geometry in uv space.",
+      "signatures": [
+        "int uvintersect(<geometry>geometry, string uvname, vector orig, vector dir, vector &pos, vector &primuv)",
+        "int uvintersect(<geometry>geometry, string primgroup, string uvname, vector orig, vector dir, vector &pos, vector &primuv)"
+      ],
+      "description_en": [
+        "This function computes the intersection of the specified ray with the geometry in uv space. The primitive number is returned, or -1 if there is an error or no intersection found.",
+        "The position in uvspace of the intersection location is stored in ‹p›. The corresponding parametric location of the intersection is stored in ‹primuv›. In the case of multiple intersections, the intersection closest to the ray origin is used.",
+        "This function does not expect a normalized direction vector. Instead, it uses the length of the vector as the maximum distance. The integer result is the primitive hit.",
+        "Note\n\nIt can be hard to visualize a 3D intersection of a ray in a 3D UV space. One trick that can be used is to unwrap the geometry in SOP to get better visualization of the space. This can be done by using a Split Vertex SOP followed by a Attribute Copy SOP. This will disconnect the faces at uv boundaries and stamp the uvw values on top of the P attribute.\n\nNote\n\nWhen intersections are performed against metaball geometry, it is impossible to determine the primitive number of the metaball which was hit. In this case, the function returns the number of primitives in the intersection geometry."
+      ],
+      "arguments": [
+        {
+          "name": "<geometry>",
+          "description_en": "When running in the context of a node (such as a wrangle SOP), this argument can be an integer representing the input number (starting at 0) to read the geometry from.\n\nAlternatively, the argument can be a string specifying a geometry file (for example, a .bgeo) to read from. When running inside Houdini, this can be an op:/path/to/sop reference."
+        },
+        {
+          "name": "primgroup",
+          "description_en": "The name of a primitive group or a pattern to generate a primitive group. Uses the same semantics as a SOP group, so empty strings will match all primitives. Attribute groups like @Cd.x>0 can also be used, but note that the @ may need to be escaped with a backslash in a Snippet VOP."
+        }
+      ],
+      "returns_en": "",
+      "related": [
+        "clip",
+        "intersect",
+        "intersect_all",
+        "planesphereintersect",
+        "predicate_incircle",
+        "predicate_insphere",
+        "primfind",
+        "metamarch"
+      ],
+      "official_examples": []
+    },
+    {
+      "id": "vertexcurveparam",
+      "name": "vertexcurveparam",
+      "category": "Geometry",
+      "summary_en": "Returns the parametric coordinate of a vertex along the perimeter of its primitive.",
+      "signatures": [
+        "float vertexcurveparam(<geometry>geometry, int linearindex)"
+      ],
+      "description_en": [],
+      "arguments": [
+        {
+          "name": "<geometry>",
+          "description_en": "When running in the context of a node (such as a wrangle SOP), this argument can be an integer representing the input number (starting at 0) to read the geometry from.\n\nAlternatively, the argument can be a string specifying a geometry file (for example, a .bgeo) to read from. When running inside Houdini, this can be an op:/path/to/sop reference."
+        },
+        {
+          "name": "linearindex",
+          "description_en": "The linear index of a vertex"
+        }
+      ],
+      "returns_en": "The parametric coordinate along the perimeter of the primitive. The primitive is assumed to be a polygon. This is in unit space (See primuv for a distription of parameter spaces).\n\nFor open polygons (polygon curves in other words), the returned value can be used directly with primuv. It is in the range of [0,1].\n\nFor closed polygons the value is in the range of [0, (numvtx-1)/numvtx], so there’s no vertex with value 1. The value cannot be used directly with primuv, but may be useful wherever you need a normalized value around the perimeter of a polygon.",
+      "related": [
+        "vertexprim",
+        "vertexindex",
+        "addprim",
+        "addprimattrib",
+        "curvearclen",
+        "hasprimattrib",
+        "hedge_prim",
+        "idtoprim",
+        "inprimgroup",
+        "nametoprim",
+        "nprimitives",
+        "nprimitivesgroup",
+        "pointprims",
+        "pointprimuv",
+        "prim",
+        "prim_attribute",
+        "prim_normal",
+        "primarclen",
+        "primattrib",
+        "primattribsize",
+        "primattribtype",
+        "primattribtypeinfo",
+        "primduv",
+        "primfind",
+        "primhedge",
+        "priminteriorweights",
+        "primintrinsic",
+        "primpoint",
+        "primpoints",
+        "primuv",
+        "primuvconvert",
+        "primvertex",
+        "primvertexcount",
+        "primvertices",
+        "removeprim",
+        "setprimattrib",
+        "setprimgroup",
+        "setprimintrinsic",
+        "setprimvertex",
+        "vertexprimindex",
+        "vertexprimuv",
+        "addvertex",
+        "addvertexattrib",
+        "hasvertexattrib",
+        "hedge_postdstvertex",
+        "hex_faceindex",
+        "invertexgroup",
+        "nvertices",
+        "nverticesgroup",
+        "osd_limitsurfacevertex",
+        "pointvertex",
+        "pointvertices",
+        "removevertex",
+        "removevertexattrib",
+        "removevertexgroup",
+        "setvertexattrib",
+        "setvertexgroup",
+        "setvertexpoint",
+        "tet_faceindex",
+        "vertex",
+        "vertexattrib",
+        "vertexattribsize",
+        "vertexattribtype",
+        "vertexattribtypeinfo",
+        "vertexhedge",
+        "vertexnext",
+        "vertexpoint",
+        "vertexprev"
+      ],
+      "official_examples": []
+    },
+    {
+      "id": "vertexindex",
+      "name": "vertexindex",
+      "category": "Geometry",
+      "summary_en": "Converts a primitive/vertex pair into a linear vertex.",
+      "signatures": [
+        "int vertexindex(<geometry>geometry, int primnum, int vertex)"
+      ],
+      "description_en": [],
+      "arguments": [
+        {
+          "name": "<geometry>",
+          "description_en": "When running in the context of a node (such as a wrangle SOP), this argument can be an integer representing the input number (starting at 0) to read the geometry from.\n\nAlternatively, the argument can be a string specifying a geometry file (for example, a .bgeo) to read from. When running inside Houdini, this can be an op:/path/to/sop reference."
+        },
+        {
+          "name": "primnum",
+          "description_en": "The primitive number to get a vertex from."
+        },
+        {
+          "name": "vertex",
+          "description_en": "The vertex number inside of a primitive. 0 is the first vertex."
+        }
+      ],
+      "returns_en": "The linear vertex index corresponding to the given primitive vertex. Returns -1 if the function could not find the equivalent linear vertex index.",
+      "related": [
+        "addprim",
+        "addprimattrib",
+        "curvearclen",
+        "hasprimattrib",
+        "hedge_prim",
+        "idtoprim",
+        "inprimgroup",
+        "nametoprim",
+        "nprimitives",
+        "nprimitivesgroup",
+        "pointprims",
+        "pointprimuv",
+        "prim",
+        "prim_attribute",
+        "prim_normal",
+        "primarclen",
+        "primattrib",
+        "primattribsize",
+        "primattribtype",
+        "primattribtypeinfo",
+        "primduv",
+        "primfind",
+        "primhedge",
+        "priminteriorweights",
+        "primintrinsic",
+        "primpoint",
+        "primpoints",
+        "primuv",
+        "primuvconvert",
+        "primvertex",
+        "primvertexcount",
+        "primvertices",
+        "removeprim",
+        "setprimattrib",
+        "setprimgroup",
+        "setprimintrinsic",
+        "setprimvertex",
+        "vertexcurveparam",
+        "vertexprim",
+        "vertexprimindex",
+        "vertexprimuv",
+        "addvertex",
+        "addvertexattrib",
+        "hasvertexattrib",
+        "hedge_postdstvertex",
+        "hex_faceindex",
+        "invertexgroup",
+        "nvertices",
+        "nverticesgroup",
+        "osd_limitsurfacevertex",
+        "pointvertex",
+        "pointvertices",
+        "removevertex",
+        "removevertexattrib",
+        "removevertexgroup",
+        "setvertexattrib",
+        "setvertexgroup",
+        "setvertexpoint",
+        "tet_faceindex",
+        "vertex",
+        "vertexattrib",
+        "vertexattribsize",
+        "vertexattribtype",
+        "vertexattribtypeinfo",
+        "vertexhedge",
+        "vertexnext",
+        "vertexpoint",
+        "vertexprev"
+      ],
+      "official_examples": []
+    },
+    {
+      "id": "vertexnext",
+      "name": "vertexnext",
+      "category": "Geometry",
+      "summary_en": "Returns the linear vertex number of the next vertex sharing a point with a given vertex.",
+      "signatures": [
+        "int vertexnext(<geometry>geometry, int linearvertex)"
+      ],
+      "description_en": [],
+      "arguments": [
+        {
+          "name": "<geometry>",
+          "description_en": "When running in the context of a node (such as a wrangle SOP), this argument can be an integer representing the input number (starting at 0) to read the geometry from.\n\nAlternatively, the argument can be a string specifying a geometry file (for example, a .bgeo) to read from. When running inside Houdini, this can be an op:/path/to/sop reference."
+        },
+        {
+          "name": "linearvertex",
+          "description_en": "The linear index of a vertex. If you have a point number and point vertex number, you can use vertexindex to convert them to a linear index."
+        }
+      ],
+      "returns_en": "The linear index of the next vertex sharing the same point with the given vertex, or -1 if the vertex has no later shared vertices. (To go in the other direction, use vertexprev.)",
+      "related": [
+        "pointvertex",
+        "vertexprev",
+        "vertexindex",
+        "addvertex",
+        "addvertexattrib",
+        "hasvertexattrib",
+        "hedge_postdstvertex",
+        "hex_faceindex",
+        "invertexgroup",
+        "nvertices",
+        "nverticesgroup",
+        "osd_limitsurfacevertex",
+        "pointvertices",
+        "primvertex",
+        "primvertexcount",
+        "primvertices",
+        "removevertex",
+        "removevertexattrib",
+        "removevertexgroup",
+        "setprimvertex",
+        "setvertexattrib",
+        "setvertexgroup",
+        "setvertexpoint",
+        "tet_faceindex",
+        "vertex",
+        "vertexattrib",
+        "vertexattribsize",
+        "vertexattribtype",
+        "vertexattribtypeinfo",
+        "vertexcurveparam",
+        "vertexhedge",
+        "vertexpoint",
+        "vertexprim",
+        "vertexprimindex",
+        "vertexprimuv"
+      ],
+      "official_examples": []
+    },
+    {
+      "id": "vertexpoint",
+      "name": "vertexpoint",
+      "category": "Geometry",
+      "summary_en": "Returns the point number of linear vertex in a geometry.",
+      "signatures": [
+        "int vertexpoint(<geometry>geometry, int linearvertex)"
+      ],
+      "description_en": [],
+      "arguments": [
+        {
+          "name": "<geometry>",
+          "description_en": "When running in the context of a node (such as a wrangle SOP), this argument can be an integer representing the input number (starting at 0) to read the geometry from.\n\nAlternatively, the argument can be a string specifying a geometry file (for example, a .bgeo) to read from. When running inside Houdini, this can be an op:/path/to/sop reference."
+        },
+        {
+          "name": "linearvertex",
+          "description_en": "The linear vertex number. The vertexindex function can be used to compute a linear vertex from a primitive number and vertex number pair."
+        }
+      ],
+      "returns_en": "The point number associated with the vertex, or -1 if the vertex has no point.",
+      "related": [
+        "pointvertex",
+        "addpoint",
+        "addpointattrib",
+        "haspointattrib",
+        "idtopoint",
+        "inpointgroup",
+        "nametopoint",
+        "ndcdepth",
+        "nearpoint",
+        "nearpoints",
+        "neighbour",
+        "neighbourcount",
+        "neighbours",
+        "npoints",
+        "npointsgroup",
+        "planepointdistance",
+        "point",
+        "pointattrib",
+        "pointattribsize",
+        "pointattribtype",
+        "pointattribtypeinfo",
+        "pointhedge",
+        "pointhedgenext",
+        "pointprims",
+        "pointprimuv",
+        "pointvertices",
+        "primpoint",
+        "primpoints",
+        "ptransform",
+        "removeattrib",
+        "removepoint",
+        "removepointattrib",
+        "removepointgroup",
+        "setpointattrib",
+        "setpointgroup",
+        "setvertexpoint",
+        "addvertex",
+        "addvertexattrib",
+        "hasvertexattrib",
+        "hedge_postdstvertex",
+        "hex_faceindex",
+        "invertexgroup",
+        "nvertices",
+        "nverticesgroup",
+        "osd_limitsurfacevertex",
+        "primvertex",
+        "primvertexcount",
+        "primvertices",
+        "removevertex",
+        "removevertexattrib",
+        "removevertexgroup",
+        "setprimvertex",
+        "setvertexattrib",
+        "setvertexgroup",
+        "tet_faceindex",
+        "vertex",
+        "vertexattrib",
+        "vertexattribsize",
+        "vertexattribtype",
+        "vertexattribtypeinfo",
+        "vertexcurveparam",
+        "vertexhedge",
+        "vertexindex",
+        "vertexnext",
+        "vertexprev",
+        "vertexprim",
+        "vertexprimindex",
+        "vertexprimuv"
+      ],
+      "official_examples": []
+    },
+    {
+      "id": "vertexprev",
+      "name": "vertexprev",
+      "category": "Geometry",
+      "summary_en": "Returns the linear vertex number of the previous vertex sharing a point with a given vertex.",
+      "signatures": [
+        "int vertexprev(<geometry>geometry, int linearvertex)"
+      ],
+      "description_en": [],
+      "arguments": [
+        {
+          "name": "<geometry>",
+          "description_en": "When running in the context of a node (such as a wrangle SOP), this argument can be an integer representing the input number (starting at 0) to read the geometry from.\n\nAlternatively, the argument can be a string specifying a geometry file (for example, a .bgeo) to read from. When running inside Houdini, this can be an op:/path/to/sop reference."
+        },
+        {
+          "name": "linearvertex",
+          "description_en": "The linear index of a vertex. If you have a point number and point vertex number, you can use vertexindex to convert them to a linear index."
+        }
+      ],
+      "returns_en": "The linear index of the previous vertex sharing the same point with the given vertex, or -1 if the vertex has no earlier shared vertices. (To go in the other direction, use vertexnext.)",
+      "related": [
+        "pointvertex",
+        "vertexnext",
+        "vertexindex",
+        "addvertex",
+        "addvertexattrib",
+        "hasvertexattrib",
+        "hedge_postdstvertex",
+        "hex_faceindex",
+        "invertexgroup",
+        "nvertices",
+        "nverticesgroup",
+        "osd_limitsurfacevertex",
+        "pointvertices",
+        "primvertex",
+        "primvertexcount",
+        "primvertices",
+        "removevertex",
+        "removevertexattrib",
+        "removevertexgroup",
+        "setprimvertex",
+        "setvertexattrib",
+        "setvertexgroup",
+        "setvertexpoint",
+        "tet_faceindex",
+        "vertex",
+        "vertexattrib",
+        "vertexattribsize",
+        "vertexattribtype",
+        "vertexattribtypeinfo",
+        "vertexcurveparam",
+        "vertexhedge",
+        "vertexpoint",
+        "vertexprim",
+        "vertexprimindex",
+        "vertexprimuv"
+      ],
+      "official_examples": []
+    },
+    {
+      "id": "vertexprim",
+      "name": "vertexprim",
+      "category": "Geometry",
+      "summary_en": "Returns the number of the primitive containing a given vertex.",
+      "signatures": [
+        "int vertexprim(<geometry>geometry, int linearvertex)"
+      ],
+      "description_en": [
+        "Note\n\nTo convert the linear index into a primitive number and primitive vertex number, use vertexprim and vertexprimindex."
+      ],
+      "arguments": [
+        {
+          "name": "<geometry>",
+          "description_en": "When running in the context of a node (such as a wrangle SOP), this argument can be an integer representing the input number (starting at 0) to read the geometry from.\n\nAlternatively, the argument can be a string specifying a geometry file (for example, a .bgeo) to read from. When running inside Houdini, this can be an op:/path/to/sop reference."
+        },
+        {
+          "name": "linearvertex",
+          "description_en": "The linear index of a vertex. If you have a point number and point vertex number, you can use vertexindex to convert them to a linear index."
+        }
+      ],
+      "returns_en": "The primitive number of the primitive containing the vertex, or -1 if the vertex has no primitive.",
+      "related": [
+        "vertexpoint",
+        "vertexindex",
+        "addprim",
+        "addprimattrib",
+        "curvearclen",
+        "hasprimattrib",
+        "hedge_prim",
+        "idtoprim",
+        "inprimgroup",
+        "nametoprim",
+        "nprimitives",
+        "nprimitivesgroup",
+        "pointprims",
+        "pointprimuv",
+        "prim",
+        "prim_attribute",
+        "prim_normal",
+        "primarclen",
+        "primattrib",
+        "primattribsize",
+        "primattribtype",
+        "primattribtypeinfo",
+        "primduv",
+        "primfind",
+        "primhedge",
+        "priminteriorweights",
+        "primintrinsic",
+        "primpoint",
+        "primpoints",
+        "primuv",
+        "primuvconvert",
+        "primvertex",
+        "primvertexcount",
+        "primvertices",
+        "removeprim",
+        "setprimattrib",
+        "setprimgroup",
+        "setprimintrinsic",
+        "setprimvertex",
+        "vertexcurveparam",
+        "vertexprimindex",
+        "vertexprimuv",
+        "addvertex",
+        "addvertexattrib",
+        "hasvertexattrib",
+        "hedge_postdstvertex",
+        "hex_faceindex",
+        "invertexgroup",
+        "nvertices",
+        "nverticesgroup",
+        "osd_limitsurfacevertex",
+        "pointvertex",
+        "pointvertices",
+        "removevertex",
+        "removevertexattrib",
+        "removevertexgroup",
+        "setvertexattrib",
+        "setvertexgroup",
+        "setvertexpoint",
+        "tet_faceindex",
+        "vertex",
+        "vertexattrib",
+        "vertexattribsize",
+        "vertexattribtype",
+        "vertexattribtypeinfo",
+        "vertexhedge",
+        "vertexnext",
+        "vertexprev"
+      ],
+      "official_examples": []
+    },
+    {
+      "id": "vertexprimindex",
+      "name": "vertexprimindex",
+      "category": "Geometry",
+      "summary_en": "Converts a linear vertex index into a primitive vertex number.",
+      "signatures": [
+        "int vertexprimindex(<geometry>geometry, int linearindex)"
+      ],
+      "description_en": [
+        "Note\n\nTo convert the linear index into a primitive number and primitive vertex number, use vertexprim and vertexprimindex.",
+        "Note\n\nDue to the nature of the geometry structure, the first time this is run on a geometry it has to run over all primitives to find the look up table. This will be amortized out if most vertices are invoking this function."
+      ],
+      "arguments": [
+        {
+          "name": "<geometry>",
+          "description_en": "When running in the context of a node (such as a wrangle SOP), this argument can be an integer representing the input number (starting at 0) to read the geometry from.\n\nAlternatively, the argument can be a string specifying a geometry file (for example, a .bgeo) to read from. When running inside Houdini, this can be an op:/path/to/sop reference."
+        },
+        {
+          "name": "linearindex",
+          "description_en": "The linear index of a vertex"
+        }
+      ],
+      "returns_en": "The vertex’s number within the primitive that contains it, or -1 if the vertex has no primitive.\n\nTo get the primitive number of the containing primitive, use vertexprim.",
+      "related": [
+        "vertexprim",
+        "vertexindex",
+        "addprim",
+        "addprimattrib",
+        "curvearclen",
+        "hasprimattrib",
+        "hedge_prim",
+        "idtoprim",
+        "inprimgroup",
+        "nametoprim",
+        "nprimitives",
+        "nprimitivesgroup",
+        "pointprims",
+        "pointprimuv",
+        "prim",
+        "prim_attribute",
+        "prim_normal",
+        "primarclen",
+        "primattrib",
+        "primattribsize",
+        "primattribtype",
+        "primattribtypeinfo",
+        "primduv",
+        "primfind",
+        "primhedge",
+        "priminteriorweights",
+        "primintrinsic",
+        "primpoint",
+        "primpoints",
+        "primuv",
+        "primuvconvert",
+        "primvertex",
+        "primvertexcount",
+        "primvertices",
+        "removeprim",
+        "setprimattrib",
+        "setprimgroup",
+        "setprimintrinsic",
+        "setprimvertex",
+        "vertexcurveparam",
+        "vertexprimuv",
+        "addvertex",
+        "addvertexattrib",
+        "hasvertexattrib",
+        "hedge_postdstvertex",
+        "hex_faceindex",
+        "invertexgroup",
+        "nvertices",
+        "nverticesgroup",
+        "osd_limitsurfacevertex",
+        "pointvertex",
+        "pointvertices",
+        "removevertex",
+        "removevertexattrib",
+        "removevertexgroup",
+        "setvertexattrib",
+        "setvertexgroup",
+        "setvertexpoint",
+        "tet_faceindex",
+        "vertex",
+        "vertexattrib",
+        "vertexattribsize",
+        "vertexattribtype",
+        "vertexattribtypeinfo",
+        "vertexhedge",
+        "vertexnext",
+        "vertexpoint",
+        "vertexprev"
+      ],
+      "official_examples": []
+    },
+    {
+      "id": "vertexprimuv",
+      "name": "vertexprimuv",
+      "category": "Geometry",
+      "summary_en": "Returns the intrinsic uv location of the vertex in the primitive.",
+      "signatures": [
+        "vector vertexprimuv(<geometry>geometry, int primnum, int vtxidx)",
+        "vector vertexprimuv(<geometry>geometry, int linearvtx)"
+      ],
+      "description_en": [],
+      "arguments": [
+        {
+          "name": "<geometry>",
+          "description_en": "When running in the context of a node (such as a wrangle SOP), this argument can be an integer representing the input number (starting at 0) to read the geometry from.\n\nAlternatively, the argument can be a string specifying a geometry file (for example, a .bgeo) to read from. When running inside Houdini, this can be an op:/path/to/sop reference."
+        },
+        {
+          "name": "vtxidx",
+          "description_en": "The vertex in the primitive of the intrinsic uv location."
+        },
+        {
+          "name": "linearvtx",
+          "description_en": "The linear vertex of the intrinsic uv location."
+        }
+      ],
+      "returns_en": "A vector with the intrinsic uv location.",
+      "related": [
+        "pointprimuv",
+        "addprim",
+        "addprimattrib",
+        "curvearclen",
+        "hasprimattrib",
+        "hedge_prim",
+        "idtoprim",
+        "inprimgroup",
+        "nametoprim",
+        "nprimitives",
+        "nprimitivesgroup",
+        "pointprims",
+        "prim",
+        "prim_attribute",
+        "prim_normal",
+        "primarclen",
+        "primattrib",
+        "primattribsize",
+        "primattribtype",
+        "primattribtypeinfo",
+        "primduv",
+        "primfind",
+        "primhedge",
+        "priminteriorweights",
+        "primintrinsic",
+        "primpoint",
+        "primpoints",
+        "primuv",
+        "primuvconvert",
+        "primvertex",
+        "primvertexcount",
+        "primvertices",
+        "removeprim",
+        "setprimattrib",
+        "setprimgroup",
+        "setprimintrinsic",
+        "setprimvertex",
+        "vertexcurveparam",
+        "vertexindex",
+        "vertexprim",
+        "vertexprimindex",
+        "addvertex",
+        "addvertexattrib",
+        "hasvertexattrib",
+        "hedge_postdstvertex",
+        "hex_faceindex",
+        "invertexgroup",
+        "nvertices",
+        "nverticesgroup",
+        "osd_limitsurfacevertex",
+        "pointvertex",
+        "pointvertices",
+        "removevertex",
+        "removevertexattrib",
+        "removevertexgroup",
+        "setvertexattrib",
+        "setvertexgroup",
+        "setvertexpoint",
+        "tet_faceindex",
+        "vertex",
+        "vertexattrib",
+        "vertexattribsize",
+        "vertexattribtype",
+        "vertexattribtypeinfo",
+        "vertexhedge",
+        "vertexnext",
+        "vertexpoint",
+        "vertexprev"
+      ],
+      "official_examples": [
+        {
+          "title": "Sets a distinct random color value for a particular intrinsic uv value for a given vertex.",
+          "code": "int primnum = vertexprim(file, vtxnum);\nint vindex = vertexprimindex(file, vtxnum);\nvector primuv = vertexprimuv(file, primnum, vindex);\nvector color = random(primuv[0], primuv[1]);\n@Cd = color;",
+          "note_en": ""
+        }
+      ]
+    },
+    {
+      "id": "hedge_dstpoint",
+      "name": "hedge_dstpoint",
+      "category": "Half-edges",
+      "summary_en": "Returns the destination point of a half-edge.",
+      "signatures": [
+        "int hedge_dstpoint(<geometry>geometry, int hedge)"
+      ],
+      "description_en": [
+        "Returns -1 if the half-edge hedge is invalid. Otherwise, returns the point number of the destination point of the half-edge hedge."
+      ],
+      "arguments": [
+        {
+          "name": "geometry",
+          "description_en": "The name of the geometry file to reference. Inside Houdini, this may be op:full_path_to_sop to reference a SOP."
+        },
+        {
+          "name": "hedge",
+          "description_en": "Input half-edge."
+        }
+      ],
+      "returns_en": "",
+      "related": [
+        "VEX Geometry functions",
+        "VEX Half-edges",
+        "hedge_dstvertex",
+        "hedge_equivcount",
+        "hedge_isequiv",
+        "hedge_isprimary",
+        "hedge_isvalid",
+        "hedge_next",
+        "hedge_nextequiv",
+        "hedge_postdstpoint",
+        "hedge_postdstvertex",
+        "hedge_presrcpoint",
+        "hedge_presrcvertex",
+        "hedge_prev",
+        "hedge_prim",
+        "hedge_primary",
+        "hedge_srcpoint",
+        "hedge_srcvertex",
+        "pointedge",
+        "pointhedge",
+        "pointhedgenext",
+        "primhedge",
+        "vertexhedge"
+      ],
+      "official_examples": []
+    },
+    {
+      "id": "hedge_dstvertex",
+      "name": "hedge_dstvertex",
+      "category": "Half-edges",
+      "summary_en": "Returns the destination vertex of a half-edge.",
+      "signatures": [
+        "int hedge_dstvertex(<geometry>geometry, int hedge)"
+      ],
+      "description_en": [],
+      "arguments": [
+        {
+          "name": "<geometry>",
+          "description_en": "When running in the context of a node (such as a wrangle SOP), this argument can be an integer representing the input number (starting at 0) to read the geometry from.\n\nAlternatively, the argument can be a string specifying a geometry file (for example, a .bgeo) to read from. When running inside Houdini, this can be an op:/path/to/sop reference."
+        },
+        {
+          "name": "hedge",
+          "description_en": "Input half-edge."
+        }
+      ],
+      "returns_en": "The vertex number of the half-edge’s destination vertex, or -1 if the half-edge is not valid.",
+      "related": [
+        "VEX Geometry functions",
+        "VEX Half-edges",
+        "hedge_dstpoint",
+        "hedge_equivcount",
+        "hedge_isequiv",
+        "hedge_isprimary",
+        "hedge_isvalid",
+        "hedge_next",
+        "hedge_nextequiv",
+        "hedge_postdstpoint",
+        "hedge_postdstvertex",
+        "hedge_presrcpoint",
+        "hedge_presrcvertex",
+        "hedge_prev",
+        "hedge_prim",
+        "hedge_primary",
+        "hedge_srcpoint",
+        "hedge_srcvertex",
+        "pointedge",
+        "pointhedge",
+        "pointhedgenext",
+        "primhedge",
+        "vertexhedge"
+      ],
+      "official_examples": []
+    },
+    {
+      "id": "hedge_equivcount",
+      "name": "hedge_equivcount",
+      "category": "Half-edges",
+      "summary_en": "Returns the number of half-edges equivalent to a given half-edge.",
+      "signatures": [
+        "int hedge_equivcount(<geometry>geometry, int hedge)"
+      ],
+      "description_en": [
+        "Note\n\nEquivalent half-edges may be oppositely oriented, i.e. the source of one can be the destination of the other and vice versa."
+      ],
+      "arguments": [
+        {
+          "name": "<geometry>",
+          "description_en": "When running in the context of a node (such as a wrangle SOP), this argument can be an integer representing the input number (starting at 0) to read the geometry from.\n\nAlternatively, the argument can be a string specifying a geometry file (for example, a .bgeo) to read from. When running inside Houdini, this can be an op:/path/to/sop reference."
+        },
+        {
+          "name": "hedge",
+          "description_en": "Input half-edge."
+        }
+      ],
+      "returns_en": "The number of half-edges that have the same endpoint as hedge (including hedge), or -1 if the half-edge is not valid.",
+      "related": [
+        "VEX Geometry functions",
+        "VEX Half-edges",
+        "hedge_dstpoint",
+        "hedge_dstvertex",
+        "hedge_isequiv",
+        "hedge_isprimary",
+        "hedge_isvalid",
+        "hedge_next",
+        "hedge_nextequiv",
+        "hedge_postdstpoint",
+        "hedge_postdstvertex",
+        "hedge_presrcpoint",
+        "hedge_presrcvertex",
+        "hedge_prev",
+        "hedge_prim",
+        "hedge_primary",
+        "hedge_srcpoint",
+        "hedge_srcvertex",
+        "pointedge",
+        "pointhedge",
+        "pointhedgenext",
+        "primhedge",
+        "vertexhedge"
+      ],
+      "official_examples": []
+    },
+    {
+      "id": "hedge_isequiv",
+      "name": "hedge_isequiv",
+      "category": "Half-edges",
+      "summary_en": "Determines whether a two half-edges are equivalent (represent the same edge).",
+      "signatures": [
+        "int hedge_isequiv(<geometry>geometry, int hedge1, int hedge2)"
+      ],
+      "description_en": [],
+      "arguments": [
+        {
+          "name": "<geometry>",
+          "description_en": "When running in the context of a node (such as a wrangle SOP), this argument can be an integer representing the input number (starting at 0) to read the geometry from.\n\nAlternatively, the argument can be a string specifying a geometry file (for example, a .bgeo) to read from. When running inside Houdini, this can be an op:/path/to/sop reference."
+        },
+        {
+          "name": "hedge1",
+          "description_en": "The integer representing the first half-edge."
+        },
+        {
+          "name": "hedge2",
+          "description_en": "The integer representing the second half-edge."
+        }
+      ],
+      "returns_en": "1 if hedge1 and hedge2 are equivalent, i.e. represent the same edge in the geometry. This is the case when either source and destination points of hedge1 and hedge2 are respectively the same, or source of each of hedge1 and hedge2 is the same as the destination of the other.",
+      "related": [
+        "VEX Geometry functions",
+        "VEX Half-edges",
+        "hedge_dstpoint",
+        "hedge_dstvertex",
+        "hedge_equivcount",
+        "hedge_isprimary",
+        "hedge_isvalid",
+        "hedge_next",
+        "hedge_nextequiv",
+        "hedge_postdstpoint",
+        "hedge_postdstvertex",
+        "hedge_presrcpoint",
+        "hedge_presrcvertex",
+        "hedge_prev",
+        "hedge_prim",
+        "hedge_primary",
+        "hedge_srcpoint",
+        "hedge_srcvertex",
+        "pointedge",
+        "pointhedge",
+        "pointhedgenext",
+        "primhedge",
+        "vertexhedge"
+      ],
+      "official_examples": []
+    },
+    {
+      "id": "hedge_isprimary",
+      "name": "hedge_isprimary",
+      "category": "Half-edges",
+      "summary_en": "Determines whether a half-edge number corresponds to a primary half-edge.",
+      "signatures": [
+        "int hedge_isprimary(string geometry, int hedge)",
+        "int hedge_isprimary(int opinput, int hendge)"
+      ],
+      "description_en": [],
+      "arguments": [
+        {
+          "name": "geometry",
+          "description_en": "The name of the geometry file to reference. Inside Houdini, this may be op:full_path_to_sop to reference a SOP."
+        },
+        {
+          "name": "hedge",
+          "description_en": "The integer representing a half-edge."
+        }
+      ],
+      "returns_en": "1 if hedge represents a primary half-edge in the referenced geometry, or 0 otherwise.",
+      "related": [
+        "VEX Geometry functions",
+        "VEX Half-edges",
+        "hedge_dstpoint",
+        "hedge_dstvertex",
+        "hedge_equivcount",
+        "hedge_isequiv",
+        "hedge_isvalid",
+        "hedge_next",
+        "hedge_nextequiv",
+        "hedge_postdstpoint",
+        "hedge_postdstvertex",
+        "hedge_presrcpoint",
+        "hedge_presrcvertex",
+        "hedge_prev",
+        "hedge_prim",
+        "hedge_primary",
+        "hedge_srcpoint",
+        "hedge_srcvertex",
+        "pointedge",
+        "pointhedge",
+        "pointhedgenext",
+        "primhedge",
+        "vertexhedge"
+      ],
+      "official_examples": []
+    },
+    {
+      "id": "hedge_isvalid",
+      "name": "hedge_isvalid",
+      "category": "Half-edges",
+      "summary_en": "Determines whether a half-edge number corresponds to a valid half-edge.",
+      "signatures": [
+        "int hedge_isvalid(<geometry>geometry, int hedge)"
+      ],
+      "description_en": [],
+      "arguments": [
+        {
+          "name": "<geometry>",
+          "description_en": "When running in the context of a node (such as a wrangle SOP), this argument can be an integer representing the input number (starting at 0) to read the geometry from.\n\nAlternatively, the argument can be a string specifying a geometry file (for example, a .bgeo) to read from. When running inside Houdini, this can be an op:/path/to/sop reference."
+        },
+        {
+          "name": "hedge",
+          "description_en": "The integer representing a half-edge."
+        }
+      ],
+      "returns_en": "1 if hedge represents a valid half-edge in the referenced geometry, or 0 otherwise.",
+      "related": [
+        "VEX Geometry functions",
+        "VEX Half-edges",
+        "hedge_dstpoint",
+        "hedge_dstvertex",
+        "hedge_equivcount",
+        "hedge_isequiv",
+        "hedge_isprimary",
+        "hedge_next",
+        "hedge_nextequiv",
+        "hedge_postdstpoint",
+        "hedge_postdstvertex",
+        "hedge_presrcpoint",
+        "hedge_presrcvertex",
+        "hedge_prev",
+        "hedge_prim",
+        "hedge_primary",
+        "hedge_srcpoint",
+        "hedge_srcvertex",
+        "pointedge",
+        "pointhedge",
+        "pointhedgenext",
+        "primhedge",
+        "vertexhedge"
+      ],
+      "official_examples": []
+    },
+    {
+      "id": "hedge_next",
+      "name": "hedge_next",
+      "category": "Half-edges",
+      "summary_en": "Returns the half-edge that follows a given half-edge in its polygon.",
+      "signatures": [
+        "int hedge_next(<geometry>geometry, int hedge)"
+      ],
+      "description_en": [],
+      "arguments": [
+        {
+          "name": "<geometry>",
+          "description_en": "When running in the context of a node (such as a wrangle SOP), this argument can be an integer representing the input number (starting at 0) to read the geometry from.\n\nAlternatively, the argument can be a string specifying a geometry file (for example, a .bgeo) to read from. When running inside Houdini, this can be an op:/path/to/sop reference."
+        },
+        {
+          "name": "hedge",
+          "description_en": "Input half-edge."
+        }
+      ],
+      "returns_en": "The number of the half-edges that follow (its source is the destination of) hedge in the polygon that contains it. Returns -1 if the half-edge is not valid.",
+      "related": [
+        "VEX Geometry functions",
+        "VEX Half-edges",
+        "hedge_dstpoint",
+        "hedge_dstvertex",
+        "hedge_equivcount",
+        "hedge_isequiv",
+        "hedge_isprimary",
+        "hedge_isvalid",
+        "hedge_nextequiv",
+        "hedge_postdstpoint",
+        "hedge_postdstvertex",
+        "hedge_presrcpoint",
+        "hedge_presrcvertex",
+        "hedge_prev",
+        "hedge_prim",
+        "hedge_primary",
+        "hedge_srcpoint",
+        "hedge_srcvertex",
+        "pointedge",
+        "pointhedge",
+        "pointhedgenext",
+        "primhedge",
+        "vertexhedge"
+      ],
+      "official_examples": []
+    },
+    {
+      "id": "hedge_nextequiv",
+      "name": "hedge_nextequiv",
+      "category": "Half-edges",
+      "summary_en": "Returns the next half-edges equivalent to a given half-edge.",
+      "signatures": [
+        "int hedge_nextequiv(<geometry>geometry, int hedge)"
+      ],
+      "description_en": [],
+      "arguments": [
+        {
+          "name": "<geometry>",
+          "description_en": "When running in the context of a node (such as a wrangle SOP), this argument can be an integer representing the input number (starting at 0) to read the geometry from.\n\nAlternatively, the argument can be a string specifying a geometry file (for example, a .bgeo) to read from. When running inside Houdini, this can be an op:/path/to/sop reference."
+        },
+        {
+          "name": "hedge",
+          "description_en": "Input half-edge."
+        }
+      ],
+      "returns_en": "The next half-edge equivalent to hedge, or hedge if there are no other half-edges equivalent to it. Successive calls to hedge_nextequiv() cycle through all the equivalent half-edges. Returns -1 if the half-edge is not valid.",
+      "related": [
+        "VEX Geometry functions",
+        "VEX Half-edges",
+        "hedge_dstpoint",
+        "hedge_dstvertex",
+        "hedge_equivcount",
+        "hedge_isequiv",
+        "hedge_isprimary",
+        "hedge_isvalid",
+        "hedge_next",
+        "hedge_postdstpoint",
+        "hedge_postdstvertex",
+        "hedge_presrcpoint",
+        "hedge_presrcvertex",
+        "hedge_prev",
+        "hedge_prim",
+        "hedge_primary",
+        "hedge_srcpoint",
+        "hedge_srcvertex",
+        "pointedge",
+        "pointhedge",
+        "pointhedgenext",
+        "primhedge",
+        "vertexhedge"
+      ],
+      "official_examples": []
+    },
+    {
+      "id": "hedge_postdstpoint",
+      "name": "hedge_postdstpoint",
+      "category": "Half-edges",
+      "summary_en": "Returns the point into which the vertex following the destination vertex of a half-edge in its primitive is wired.",
+      "signatures": [
+        "int hedge_postdstpoint(<geometry>geometry, int hedge)"
+      ],
+      "description_en": [],
+      "arguments": [
+        {
+          "name": "<geometry>",
+          "description_en": "When running in the context of a node (such as a wrangle SOP), this argument can be an integer representing the input number (starting at 0) to read the geometry from.\n\nAlternatively, the argument can be a string specifying a geometry file (for example, a .bgeo) to read from. When running inside Houdini, this can be an op:/path/to/sop reference."
+        },
+        {
+          "name": "hedge",
+          "description_en": "Input half-edge."
+        }
+      ],
+      "returns_en": "The point number of the point into which the vertex that comes after the destination vertex of the half-edge hedge in the primitive that contains hedge is wired. Returns -1 if the half-edge is not valid.",
+      "related": [
+        "VEX Geometry functions",
+        "VEX Half-edges",
+        "hedge_dstpoint",
+        "hedge_dstvertex",
+        "hedge_equivcount",
+        "hedge_isequiv",
+        "hedge_isprimary",
+        "hedge_isvalid",
+        "hedge_next",
+        "hedge_nextequiv",
+        "hedge_postdstvertex",
+        "hedge_presrcpoint",
+        "hedge_presrcvertex",
+        "hedge_prev",
+        "hedge_prim",
+        "hedge_primary",
+        "hedge_srcpoint",
+        "hedge_srcvertex",
+        "pointedge",
+        "pointhedge",
+        "pointhedgenext",
+        "primhedge",
+        "vertexhedge"
+      ],
+      "official_examples": []
+    }
+  ]
+}

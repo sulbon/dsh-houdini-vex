@@ -1,0 +1,331 @@
+{
+  "batch_id": "batch_012",
+  "functions": [
+    {
+      "id": "hedge_postdstvertex",
+      "summary_zh": "返回 half-edge 的目标 vertex 在其 prim 中的后一个 vertex 编号。",
+      "description_zh": [],
+      "arguments_zh": [
+        "在节点（例如 wrangle SOP）上下文中运行时，该参数可以是一个整数，表示要读取几何体的输入编号（从 0 开始）。\n\n该参数也可以是一个指定几何体文件（例如 .bgeo）的字符串。在 Houdini 内部运行时，还可以是 op:/path/to/sop 引用。",
+        "输入的 half-edge。"
+      ],
+      "returns_zh": "返回在包含 hedge 的 prim 中、位于该 half-edge 目标 vertex 之后的 vertex 编号。如果 half-edge 无效，则返回 -1。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "累加每条 half-edge 目标 vertex 之后那个 vertex 的位置",
+          "note_zh": "在 Primitive Wrangle 中遍历该 prim 的所有 half-edge，用 hedge_postdstvertex 取目标 vertex 之后的 vertex，再经 vertexpoint 转成 point 求平均位置。",
+          "code": "// Primitive Wrangle（Run Over: Primitive）\n// 遍历该 prim 的所有 half-edge，累加“目标 vertex 之后那个 vertex”的位置\nint h = primhedge(0, @primnum);\nint nv = primvertexcount(0, @primnum);\nvector acc = {0, 0, 0};\nint n = 0;\nfor (int i = 0; i < nv && h >= 0; i++) {\n    int v = hedge_postdstvertex(0, h);        // 目标 vertex 之后的 vertex\n    if (v >= 0) { acc += point(0, \"P\", vertexpoint(0, v)); n++; }\n    h = hedge_next(0, h);                     // 沿多边形到下一条边\n}\nif (n > 0) v@avg_postdst_pos = acc / n;       // 写入 prim 属性便于检查"
+        }
+      ]
+    },
+    {
+      "id": "hedge_presrcpoint",
+      "summary_zh": "返回 half-edge 的源 vertex 之前的 vertex 所连接的 point。",
+      "description_zh": [],
+      "arguments_zh": [
+        "在节点（例如 wrangle SOP）上下文中运行时，该参数可以是一个整数，表示要读取几何体的输入编号（从 0 开始）。\n\n该参数也可以是一个指定几何体文件（例如 .bgeo）的字符串。在 Houdini 内部运行时，还可以是 op:/path/to/sop 引用。",
+        "输入的 half-edge。"
+      ],
+      "returns_zh": "返回在包含 hedge 的 prim 中、位于该 half-edge 源 vertex 之前的 vertex 所连接的 point 编号。如果 half-edge 无效，则返回 -1。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "求源 vertex 之前那个 point 的平均位置",
+          "note_zh": "hedge_presrcpoint 直接返回 point 编号，示例用它取每个源 vertex 前一个顶点的位置并求平均，输出到 prim 属性。",
+          "code": "// Primitive Wrangle（Run Over: Primitive）\n// 收集每条 half-edge 源 vertex 之前的 point，输出它们的平均位置\nint h = primhedge(0, @primnum);\nint nv = primvertexcount(0, @primnum);\nvector acc = {0, 0, 0};\nint n = 0;\nfor (int i = 0; i < nv && h >= 0; i++) {\n    int pt = hedge_presrcpoint(0, h);          // 直接得到 point 编号\n    if (pt >= 0) { acc += point(0, \"P\", pt); n++; }\n    h = hedge_next(0, h);\n}\nif (n > 0) v@avg_presrc_pt = acc / n;"
+        }
+      ]
+    },
+    {
+      "id": "hedge_presrcvertex",
+      "summary_zh": "返回 half-edge 的源 vertex 在其 prim 中的前一个 vertex。",
+      "description_zh": [],
+      "arguments_zh": [
+        "在节点（例如 wrangle SOP）上下文中运行时，该参数可以是一个整数，表示要读取几何体的输入编号（从 0 开始）。\n\n该参数也可以是一个指定几何体文件（例如 .bgeo）的字符串。在 Houdini 内部运行时，还可以是 op:/path/to/sop 引用。",
+        "输入的 half-edge。"
+      ],
+      "returns_zh": "返回在包含 hedge 的 prim 中、位于该 half-edge 源 vertex 之前的 vertex 编号。如果 half-edge 无效，则返回 -1。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "累加源 vertex 之前那个 vertex 的位置",
+          "note_zh": "示例沿 prim 遍历 half-edge，用 hedge_presrcvertex 取得前一个 vertex，再通过 vertexpoint 换算成 point 位置求平均。",
+          "code": "// Primitive Wrangle（Run Over: Primitive）\n// 取“源 vertex 之前”的 vertex，累加其位置以观察顶点顺序\nint h = primhedge(0, @primnum);\nint nv = primvertexcount(0, @primnum);\nvector acc = {0, 0, 0};\nint n = 0;\nfor (int i = 0; i < nv && h >= 0; i++) {\n    int v = hedge_presrcvertex(0, h);          // 源 vertex 之前的 vertex\n    if (v >= 0) { acc += point(0, \"P\", vertexpoint(0, v)); n++; }\n    h = hedge_next(0, h);\n}\nif (n > 0) v@avg_presrc_pos = acc / n;"
+        }
+      ]
+    },
+    {
+      "id": "hedge_prev",
+      "summary_zh": "返回给定 half-edge 在其多边形中的前一条 half-edge。",
+      "description_zh": [
+        "如果 hedge 无效则返回 -1。否则，返回包含它的多边形中位于 hedge 之前（即其目标正是 hedge 的源）的 half-edge 编号。"
+      ],
+      "arguments_zh": [
+        "在节点（例如 wrangle SOP）上下文中运行时，该参数可以是一个整数，表示要读取几何体的输入编号（从 0 开始）。\n\n该参数也可以是一个指定几何体文件（例如 .bgeo）的字符串。在 Houdini 内部运行时，还可以是 op:/path/to/sop 引用。",
+        "输入的 half-edge。"
+      ],
+      "returns_zh": "返回包含 hedge 的多边形中位于 hedge 之前（其目标是 hedge 的源）的 half-edge 编号。如果 half-edge 无效，则返回 -1。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "沿多边形反向遍历 half-edge",
+          "note_zh": "用 hedge_prev 从 prim 的任意一条 half-edge 出发逆序走一圈，统计步数；正常情况下步数等于该 prim 的 vertex 数。",
+          "code": "// Primitive Wrangle（Run Over: Primitive）\n// 沿多边形反向遍历，用 hedge_prev 找到每条边的上一条边\nint h = primhedge(0, @primnum);\nint nv = primvertexcount(0, @primnum);\nint steps = 0;\nfor (int i = 0; i < nv; i++) {\n    h = hedge_prev(0, h);            // 目标是当前边的源\n    if (h < 0) break;\n    steps++;\n}\ni@prev_steps = steps;                // 正常情况下等于该 prim 的 vertex 数"
+        }
+      ]
+    },
+    {
+      "id": "hedge_prim",
+      "summary_zh": "返回包含指定 half-edge 的 prim。",
+      "description_zh": [],
+      "arguments_zh": [
+        "在节点（例如 wrangle SOP）上下文中运行时，该参数可以是一个整数，表示要读取几何体的输入编号（从 0 开始）。\n\n该参数也可以是一个指定几何体文件（例如 .bgeo）的字符串。在 Houdini 内部运行时，还可以是 op:/path/to/sop 引用。",
+        "输入的 half-edge。"
+      ],
+      "returns_zh": "返回包含 hedge（的源 vertex 与目标 vertex）的 prim 编号。如果 half-edge 无效，则返回 -1。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "校验 half-edge 所属的 prim",
+          "note_zh": "对 prim 上的每条 half-edge 调用 hedge_prim，统计返回值等于当前 @primnum 的边数，用来验证拓扑归属。",
+          "code": "// Primitive Wrangle（Run Over: Primitive）\n// 检查每条 half-edge 所属的 prim，统计属于当前 prim 的边数\nint h = primhedge(0, @primnum);\nint nv = primvertexcount(0, @primnum);\nint same = 0;\nfor (int i = 0; i < nv && h >= 0; i++) {\n    if (hedge_prim(0, h) == @primnum) same++;   // 返回包含该边的 prim\n    h = hedge_next(0, h);\n}\ni@same_prim_hedges = same;"
+        }
+      ]
+    },
+    {
+      "id": "hedge_primary",
+      "summary_zh": "返回与给定 half-edge 等价的 primary half-edge。",
+      "description_zh": [
+        "每一类等价的 half-edge 中恰好有一个 primary half-edge。特别地，不与任何其他 half-edge 等价的 half-edge 总是 primary。每条边可能由任意多个等价的 half-edge 表示，因此 primary half-edge 可用于让每条边只被统计一次。"
+      ],
+      "arguments_zh": [
+        "在节点（例如 wrangle SOP）上下文中运行时，该参数可以是一个整数，表示要读取几何体的输入编号（从 0 开始）。\n\n该参数也可以是一个指定几何体文件（例如 .bgeo）的字符串。在 Houdini 内部运行时，还可以是 op:/path/to/sop 引用。",
+        "输入的 half-edge。"
+      ],
+      "returns_zh": "返回与 hedge 共享源和目标（顺序可能相反）的 primary half-edge。如果 half-edge 无效，则返回 -1。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "只统计每类等价边中的 primary half-edge",
+          "note_zh": "判断 hedge_primary 的返回值是否等于自身，即可在同一条边的多条等价 half-edge 中只保留一条，避免重复计数。",
+          "code": "// Primitive Wrangle（Run Over: Primitive）\n// 只统计 primary half-edge，从而每条边只计一次\nint h = primhedge(0, @primnum);\nint nv = primvertexcount(0, @primnum);\nint primary = 0;\nfor (int i = 0; i < nv && h >= 0; i++) {\n    if (hedge_primary(0, h) == h) primary++;    // 自身就是 primary\n    h = hedge_next(0, h);\n}\ni@primary_hedges = primary;"
+        }
+      ]
+    },
+    {
+      "id": "hedge_srcpoint",
+      "summary_zh": "返回 half-edge 的源 point。",
+      "description_zh": [],
+      "arguments_zh": [
+        "在节点（例如 wrangle SOP）上下文中运行时，该参数可以是一个整数，表示要读取几何体的输入编号（从 0 开始）。\n\n该参数也可以是一个指定几何体文件（例如 .bgeo）的字符串。在 Houdini 内部运行时，还可以是 op:/path/to/sop 引用。",
+        "输入的 half-edge。"
+      ],
+      "returns_zh": "返回该 half-edge 源 point 的 point 编号。如果 half-edge 无效，则返回 -1。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "用源/目标 point 累加多边形周长",
+          "note_zh": "遍历 prim 的 half-edge，分别取源 point 与目标 point，再用它们的位置累加边长，得到该 prim 的周长。",
+          "code": "// Primitive Wrangle（Run Over: Primitive）\n// 用每条 half-edge 的源 point 与目标 point 计算边长之和\nint h = primhedge(0, @primnum);\nint nv = primvertexcount(0, @primnum);\nfloat perimeter = 0;\nfor (int i = 0; i < nv && h >= 0; i++) {\n    int a = hedge_srcpoint(0, h);              // 源 point\n    int b = hedge_dstpoint(0, h);              // 目标 point\n    if (a >= 0 && b >= 0)\n        perimeter += distance(point(0, \"P\", a), point(0, \"P\", b));\n    h = hedge_next(0, h);\n}\nf@perimeter = perimeter;"
+        }
+      ]
+    },
+    {
+      "id": "hedge_srcvertex",
+      "summary_zh": "返回 half-edge 的源 vertex。",
+      "description_zh": [],
+      "arguments_zh": [
+        "在节点（例如 wrangle SOP）上下文中运行时，该参数可以是一个整数，表示要读取几何体的输入编号（从 0 开始）。\n\n该参数也可以是一个指定几何体文件（例如 .bgeo）的字符串。在 Houdini 内部运行时，还可以是 op:/path/to/sop 引用。",
+        "输入的 half-edge。"
+      ],
+      "returns_zh": "返回该 half-edge 源 vertex 的 vertex 编号。如果 half-edge 无效，则返回 -1。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "经源 vertex 反查 point 并做条件统计",
+          "note_zh": "hedge_srcvertex 给出 vertex 编号，示例用 vertexpoint 把它换成 point，再统计位置在正半轴上的源点数量。",
+          "code": "// Primitive Wrangle（Run Over: Primitive）\n// 用源 vertex 反查 point，统计源 point 位于正半轴的数量\nint h = primhedge(0, @primnum);\nint nv = primvertexcount(0, @primnum);\nint positive = 0;\nfor (int i = 0; i < nv && h >= 0; i++) {\n    int v = hedge_srcvertex(0, h);             // 源 vertex 编号\n    if (v >= 0) {\n        int pt = vertexpoint(0, v);            // vertex -> point\n        if (point(0, \"P\", pt).y > 0) positive++;\n    }\n    h = hedge_next(0, h);\n}\ni@pos_src_points = positive;"
+        }
+      ]
+    },
+    {
+      "id": "pointedge",
+      "summary_zh": "查找并返回具有给定两个端点的 half-edge。",
+      "description_zh": [
+        "如果不存在这样的 half-edge，则返回 -1。否则返回一条 half-edge 的编号：它要么以 point1 为源、point2 为目标，要么反过来以 point2 为源、point1 为目标。"
+      ],
+      "arguments_zh": [
+        "在节点（例如 wrangle SOP）上下文中运行时，该参数可以是一个整数，表示要读取几何体的输入编号（从 0 开始）。\n\n该参数也可以是一个指定几何体文件（例如 .bgeo）的字符串。在 Houdini 内部运行时，还可以是 op:/path/to/sop 引用。",
+        "返回的 half-edge 两个端点的 point 编号。0 表示第一个 point。"
+      ],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "查找连接 prim 前两个 point 的 half-edge",
+          "note_zh": "先从 prim 上取两个相邻 vertex 对应的 point，再用 pointedge 查它们之间的 half-edge，并输出该边的源/目标 point。",
+          "code": "// Primitive Wrangle（Run Over: Primitive）\n// 取该 prim 的前两个 point，查找连接它们的 half-edge\nint p0 = vertexpoint(0, primvertex(0, @primnum, 0));\nint p1 = vertexpoint(0, primvertex(0, @primnum, 1));\nint h = pointedge(0, p0, p1);        // 端点匹配，方向不限\ni@found_edge = h;\nif (h >= 0) {\n    i@edge_src = hedge_srcpoint(0, h);\n    i@edge_dst = hedge_dstpoint(0, h);\n}"
+        }
+      ]
+    },
+    {
+      "id": "pointhedge",
+      "summary_zh": "查找并返回具有给定源 point、或给定源与目标 point 的 half-edge。",
+      "description_zh": [],
+      "arguments_zh": [
+        "在节点（例如 wrangle SOP）上下文中运行时，该参数可以是一个整数，表示要读取几何体的输入编号（从 0 开始）。\n\n该参数也可以是一个指定几何体文件（例如 .bgeo）的字符串。在 Houdini 内部运行时，还可以是 op:/path/to/sop 引用。",
+        "返回的 half-edge 源 point 在几何体中的编号。0 表示第一个 point。",
+        "返回的 half-edge 的源与目标 point 编号。0 表示第一个 point。"
+      ],
+      "returns_zh": "返回一条以 point 为源、或以 srcpoint 为源且 dstpoint 为目标的 half-edge 编号。对于前一种情况，可以用 pointhedgenext 枚举所有以 point 为源的 half-edge。如果 half-edge 无效，则返回 -1。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "统计一个 point 的出度",
+          "note_zh": "在 Point Wrangle 中用 pointhedge 取该 point 的第一条出边，再借 pointhedgenext 遍历所有出边并计数。",
+          "code": "// Point Wrangle（Run Over: Point）\n// 统计从该 point 出发的 half-edge 数量（即出度）\nint h = pointhedge(0, @ptnum);\nint n = 0;\nwhile (h >= 0) {\n    n++;\n    h = pointhedgenext(0, h);       // 换到同一源 point 的下一条边\n}\ni@out_degree = n;"
+        }
+      ]
+    },
+    {
+      "id": "pointhedgenext",
+      "summary_zh": "返回与给定 half-edge 具有相同源的 next half-edge。",
+      "description_zh": [],
+      "arguments_zh": [
+        "在节点（例如 wrangle SOP）上下文中运行时，该参数可以是一个整数，表示要读取几何体的输入编号（从 0 开始）。\n\n该参数也可以是一个指定几何体文件（例如 .bgeo）的字符串。在 Houdini 内部运行时，还可以是 op:/path/to/sop 引用。",
+        "输入的 half-edge。"
+      ],
+      "returns_zh": "返回与 hedge 具有相同源的 next half-edge。\n\n连续调用该函数可以遍历从同一个 point 出发的所有 half-edge。迭代顺序不一定与流形情况下 point 周围边的顺序一致。\n\n如果 hedge 无效，或与该 half-edge 的源 vertex 共享顶点的边已经遍历完（与 vertexnext 相同），则返回 -1。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "求 point 所有出边的平均方向",
+          "note_zh": "示例沿 pointhedgenext 链遍历出边，用每条边的目标 point 位置减去当前 @P 得到方向，最后求平均并归一化。",
+          "code": "// Point Wrangle（Run Over: Point）\n// 遍历该 point 的所有出边，求平均方向\nint h = pointhedge(0, @ptnum);\nvector dir = {0, 0, 0};\nint n = 0;\nwhile (h >= 0) {\n    int dst = hedge_dstpoint(0, h);\n    if (dst >= 0) {\n        dir += normalize(point(0, \"P\", dst) - @P);\n        n++;\n    }\n    h = pointhedgenext(0, h);       // 同源的下一条 half-edge\n}\nif (n > 0) v@avg_dir = dir / n;"
+        }
+      ]
+    },
+    {
+      "id": "primhedge",
+      "summary_zh": "返回 prim 中包含的任意一条 half-edge。",
+      "description_zh": [],
+      "arguments_zh": [
+        "在节点（例如 wrangle SOP）上下文中运行时，该参数可以是一个整数，表示要读取几何体的输入编号（从 0 开始）。\n\n该参数也可以是一个指定几何体文件（例如 .bgeo）的字符串。在 Houdini 内部运行时，还可以是 op:/path/to/sop 引用。",
+        "几何体中的 prim 编号。0 表示第一个 prim。"
+      ],
+      "returns_zh": "返回 prim 中包含的任意一条 half-edge 编号。如果 prim 编号无效，则返回 -1。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "由 prim 取得一条 half-edge 并读取其端点",
+          "note_zh": "primhedge 是遍历一个面所有边的入口；示例取出该 prim 的一条 half-edge，并输出它的源与目标 point。",
+          "code": "// Primitive Wrangle（Run Over: Primitive）\n// 取该 prim 的一条 half-edge，输出它的源与目标 point\nint h = primhedge(0, @primnum);\nif (h >= 0) {\n    i@first_src = hedge_srcpoint(0, h);\n    i@first_dst = hedge_dstpoint(0, h);\n}"
+        }
+      ]
+    },
+    {
+      "id": "vertexhedge",
+      "summary_zh": "返回以指定 vertex 为源的 half-edge。",
+      "description_zh": [],
+      "arguments_zh": [
+        "在节点（例如 wrangle SOP）上下文中运行时，该参数可以是一个整数，表示要读取几何体的输入编号（从 0 开始）。\n\n该参数也可以是一个指定几何体文件（例如 .bgeo）的字符串。在 Houdini 内部运行时，还可以是 op:/path/to/sop 引用。",
+        "几何体中的线性 vertex 编号。0 表示第一个 vertex。"
+      ],
+      "returns_zh": "返回以 vertex 为源、以 vertex 在所属 prim 中的后一个 vertex 为目标的 half-edge 编号。如果找不到对应的 vertex，则返回 -1。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "由 vertex 找到下一条边的目标 point",
+          "note_zh": "在 Vertex Wrangle 中用 @vtxnum 调用 vertexhedge，得到以当前 vertex 为源的 half-edge，再读取它指向的目标 point 位置。",
+          "code": "// Vertex Wrangle（Run Over: Vertex）\n// 由当前 vertex 找到以它为源的 half-edge，并取其目标 point\nint h = vertexhedge(0, @vtxnum);\nif (h >= 0) {\n    int dst = hedge_dstpoint(0, h);\n    if (dst >= 0) v@next_pos = point(0, \"P\", dst);\n}"
+        }
+      ]
+    },
+    {
+      "id": "ckspline",
+      "summary_zh": "按位置/取值 key 采样 Catmull-Rom（Cardinal）样条。",
+      "description_zh": [
+        "如果要使用均匀间隔的 value key 来定义曲线，请使用 cspline。",
+        "在指定的关键点之间计算 Catmull-Rom（Cardinal）样条。取值按给定的 key 位置分布。插值变量 t 的定义域应位于第二个和倒数第二个 key 之间。key 必须按升序指定，否则结果不可预测。",
+        "由于 Cardinal 样条的特性，第一个和最后一个 key 对应的值永远不会被返回。不过，这两个 key 用于确定曲线在进入和退出时的形状。例如："
+      ],
+      "arguments_zh": [
+        "沿样条要采样的位置。",
+        "一系列成对的 key 取值与位置，用于定义要采样的曲线。"
+      ],
+      "returns_zh": "返回沿曲线在位置 t 处的插值。",
+      "example_notes_zh": [
+        "由上述 key 定义的 Catmull-Rom 样条适用于 0 到 1 范围内的插值。第一个和最后一个 key 仅用于确定曲线在第二个和倒数第二个 key 处的斜率。"
+      ],
+      "generated_examples": []
+    },
+    {
+      "id": "clamp",
+      "summary_zh": "返回被限制在 min 与 max 之间的 value。",
+      "description_zh": [],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "把点位置限制在给定范围内",
+          "note_zh": "分别对 x、y、z 分量调用 clamp，把超出范围的坐标夹回边界值，是位移后防止越界最常见的安全写法。",
+          "code": "// Point Wrangle（Run Over: Point）\n// 把位置限制在给定盒范围内，超出部分被夹到边界\nvector p = @P;\np.x = clamp(p.x, -0.5, 0.5);\np.y = clamp(p.y, 0.0, 1.0);\np.z = clamp(p.z, -0.5, 0.5);\n@P = p;"
+        }
+      ]
+    },
+    {
+      "id": "cspline",
+      "summary_zh": "按均匀间隔的 key 采样 Catmull-Rom（Cardinal）样条。",
+      "description_zh": [
+        "如果要使用不均匀间隔的 key 来定义曲线，请使用 ckspline。",
+        "在指定的关键点之间计算 Catmull-Rom（Cardinal）样条。",
+        "由于 Cardinal 样条的特性，第一个和最后一个 key 对应的值永远不会被返回。不过，这两个 key 用于确定曲线在进入和退出时的形状。"
+      ],
+      "arguments_zh": [
+        "沿样条要采样的位置。",
+        "一系列 key 取值。这些 key 被假定在 0 到 1 的范围内均匀分布。"
+      ],
+      "returns_zh": "返回沿曲线在位置 t 处的插值。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "用均匀 key 采样四段颜色渐变",
+          "note_zh": "cspline 假定 key 均匀分布在 0 到 1 上，因此 4 个 key 的有效域是 1/3 到 2/3；示例先用 fit 把高度映射进该区间再采样。",
+          "code": "// Point Wrangle（Run Over: Point）\n// 用均匀间隔的 key 采样颜色渐变\nfloat t = fit(@P.y, 0.0, 1.0, 1.0/3.0, 2.0/3.0);   // 有效域在中间两个 key 之间\nvector c = cspline(t,\n    {0.0, 0.0, 0.2},    // 第一个 key：仅决定入口斜率\n    {0.2, 0.4, 0.9},    // 第二个 key\n    {0.9, 0.8, 0.2},    // 第三个 key\n    {1.0, 0.2, 0.1}     // 最后一个 key：仅决定出口斜率\n);\nv@Cd = c;"
+        }
+      ]
+    },
+    {
+      "id": "efit",
+      "summary_zh": "把一个区间中的值映射到新区间中对应的值（允许外推）。",
+      "description_zh": [],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "用 efit 对超出源区间的值继续外推",
+          "note_zh": "efit 与 fit 的区别在于不截断：源区间外的输入会继续按比例映射，示例把 0..1 的高度放大到 0..4 并保留外推结果。",
+          "code": "// Point Wrangle（Run Over: Point）\n// efit 不截断：源区间外的输入继续按比例外推，而 fit 会夹到目标区间\nfloat y = efit(@P.y, 0.0, 1.0, 0.0, 4.0);      // 0..1 映射到 0..4\n@P.y = y;\n// 也可以对 vector 的每个分量分别做外推映射\nvector p = efit(@P, {0.0, 0.0, 0.0}, {1.0, 1.0, 1.0}, 0.0, 10.0);\nv@efit_pos = p;                                 // 写入属性便于查看结果"
+        }
+      ]
+    },
+    {
+      "id": "fit",
+      "summary_zh": "把一个区间中的值映射到新区间中对应的值。",
+      "description_zh": [],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "把高度从 0..1 重映射到 -1..1",
+          "note_zh": "fit 在映射的同时会把超出源区间的值截断到目标区间，示例把点的高度重新映射到 -1..1。",
+          "code": "// Point Wrangle（Run Over: Point）\n// fit 在映射的同时把超出源区间的值截断到目标区间\nfloat y = fit(@P.y, 0.0, 1.0, -1.0, 1.0);      // 0..1 -> -1..1\n@P.y = y;\n// 向量版本对每个分量分别映射，常用于重映射颜色或位置\nvector c = fit(v@Cd, {0, 0, 0}, {1, 1, 1}, {0.2, 0.2, 0.2}, {1, 1, 1});\nv@Cd = c;"
+        }
+      ]
+    }
+  ]
+}

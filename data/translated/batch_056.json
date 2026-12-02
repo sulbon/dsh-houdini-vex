@@ -1,0 +1,159 @@
+{
+ "batch_id": "batch_056",
+ "functions": [
+  {
+   "id": "usd_pointinstance_getbbox_center",
+   "summary_zh": "返回 point instancer primitive 中某个实例包围盒的中心。",
+   "description_zh": [
+    "计算实例几何体包围盒的中心。"
+   ],
+   "arguments_zh": [
+    "在节点上下文（例如 wrangle LOP）中运行时，此参数可以是整数，表示从哪个输入读取 stage（从 0 开始）。该整数等价于引用特定输入的字符串写法，例如 “opinput:0”。\n\n也可以用该参数引用 USD 文件（例如 “/path/to/file.usd”），或用 op: 前缀引用另一个 LOP 节点已烹饪的 stage（例如 “op:/stage/lop_node”）。",
+    "primitive 的路径。",
+    "要返回其包围盒的实例索引。",
+    "要据以返回包围盒中心的 primitive purpose（例如 “render”）。"
+   ],
+   "returns_zh": "实例包围盒的中心。",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "读取点实例包围盒中心",
+     "code": "// LOP Wrangle（Run Over: Detail）：读取点实例包围盒的中心\nstring primpath = \"/instances/crowd\";   // PointInstancer primitive 路径，按实际场景修改\nint count = 4;                          // 实例数量\nfor (int i = 0; i < count; ++i)\n{\n    // 第 i 个实例几何体包围盒的中心（stage 空间）\n    vector center = usd_pointinstance_getbbox_center(0, primpath, i, \"render\");\n    printf(\"instance %d center = %g\\n\", i, center);\n}",
+     "note_zh": "遍历 PointInstancer 中的所有实例，逐个读取其几何体包围盒的中心并打印，可用于检查实例分布是否超出预期范围。"
+    }
+   ]
+  },
+  {
+   "id": "usd_pointinstance_getbbox_max",
+   "summary_zh": "返回 point instancer primitive 中某个实例包围盒的最大位置。",
+   "description_zh": [
+    "计算实例几何体包围盒的最大位置。"
+   ],
+   "arguments_zh": [
+    "在节点上下文（例如 wrangle LOP）中运行时，此参数可以是整数，表示从哪个输入读取 stage（从 0 开始）。该整数等价于引用特定输入的字符串写法，例如 “opinput:0”。\n\n也可以用该参数引用 USD 文件（例如 “/path/to/file.usd”），或用 op: 前缀引用另一个 LOP 节点已烹饪的 stage（例如 “op:/stage/lop_node”）。",
+    "primitive 的路径。",
+    "要返回其包围盒的实例索引。",
+    "要据以返回包围盒最大位置的 primitive purpose（例如 “render”）。"
+   ],
+   "returns_zh": "实例包围盒的最大位置。",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "取实例包围盒最大角点",
+     "code": "// LOP Wrangle（Run Over: Detail）：取实例包围盒的最大角点\nstring primpath = \"/instances/crowd\";   // PointInstancer primitive 路径\nvector bmax = usd_pointinstance_getbbox_max(0, primpath, 0, \"render\");\n// bmax 是第 0 个实例包围盒在 stage 空间中的最大角点\nprintf(\"instance 0 bbox max = %g\\n\", bmax);\n// 最大角点的各分量可用于估算实例占据的右上范围\nfloat top = bmax.y;\nprintf(\"estimated top = %g\\n\", top);",
+     "note_zh": "读取第 0 个实例包围盒的最大角点，并用其 y 分量估算该实例在世界空间中的顶部位置。"
+    }
+   ]
+  },
+  {
+   "id": "usd_pointinstance_getbbox_min",
+   "summary_zh": "返回 point instancer primitive 中某个实例包围盒的最小位置。",
+   "description_zh": [
+    "计算实例几何体包围盒的最小位置。"
+   ],
+   "arguments_zh": [
+    "在节点上下文（例如 wrangle LOP）中运行时，此参数可以是整数，表示从哪个输入读取 stage（从 0 开始）。该整数等价于引用特定输入的字符串写法，例如 “opinput:0”。\n\n也可以用该参数引用 USD 文件（例如 “/path/to/file.usd”），或用 op: 前缀引用另一个 LOP 节点已烹饪的 stage（例如 “op:/stage/lop_node”）。",
+    "primitive 的路径。",
+    "要返回其包围盒的实例索引。",
+    "要据以返回包围盒最小位置的 primitive purpose（例如 “render”）。"
+   ],
+   "returns_zh": "实例包围盒的最小位置。",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "取实例包围盒最小角点",
+     "code": "// LOP Wrangle（Run Over: Detail）：取实例包围盒的最小角点\nstring primpath = \"/instances/crowd\";   // PointInstancer primitive 路径\nint count = 4;                          // 实例数量\nfor (int i = 0; i < count; ++i)\n{\n    // 第 i 个实例包围盒在 stage 空间中的最小角点\n    vector bmin = usd_pointinstance_getbbox_min(0, primpath, i, \"render\");\n    printf(\"instance %d bbox min = %g\\n\", i, bmin);\n}",
+     "note_zh": "循环读取每个实例包围盒的最小角点并打印，配合最大角点即可得到实例在 stage 空间中的实际范围。"
+    }
+   ]
+  },
+  {
+   "id": "usd_pointinstance_getbbox_size",
+   "summary_zh": "返回 point instancer primitive 中某个实例包围盒的尺寸。",
+   "description_zh": [
+    "计算实例几何体包围盒的尺寸（最大位置与最小位置之差）。"
+   ],
+   "arguments_zh": [
+    "在节点上下文（例如 wrangle LOP）中运行时，此参数可以是整数，表示从哪个输入读取 stage（从 0 开始）。该整数等价于引用特定输入的字符串写法，例如 “opinput:0”。\n\n也可以用该参数引用 USD 文件（例如 “/path/to/file.usd”），或用 op: 前缀引用另一个 LOP 节点已烹饪的 stage（例如 “op:/stage/lop_node”）。",
+    "primitive 的路径。",
+    "要返回其包围盒的实例索引。",
+    "要据以返回包围盒尺寸的 primitive purpose（例如 “render”）。"
+   ],
+   "returns_zh": "实例包围盒的尺寸。",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "计算实例包围盒尺寸与体积",
+     "code": "// LOP Wrangle（Run Over: Detail）：计算实例包围盒的尺寸\nstring primpath = \"/instances/crowd\";   // PointInstancer primitive 路径\n// 返回包围盒沿 x/y/z 的尺寸（max - min），即实例的世界空间大小\nvector size = usd_pointinstance_getbbox_size(0, primpath, 0, \"render\");\nfloat volume = size.x * size.y * size.z;\nprintf(\"instance 0 size = %g, volume = %g\\n\", size, volume);",
+     "note_zh": "读取实例包围盒沿 x/y/z 的尺寸，并相乘得到粗略体积，可用于按实例大小做筛选或 LOD 判断。"
+    }
+   ]
+  },
+  {
+   "id": "usd_pointinstance_relbbox",
+   "summary_zh": "返回给定点相对于几何体包围盒的相对位置。",
+   "description_zh": [
+    "返回给定点相对于 point instancer 中实例包围盒的相对位置。"
+   ],
+   "arguments_zh": [
+    "在节点上下文（例如 wrangle LOP）中运行时，此参数可以是整数，表示从哪个输入读取 stage（从 0 开始）。该整数等价于引用特定输入的字符串写法，例如 “opinput:0”。\n\n也可以用该参数引用 USD 文件（例如 “/path/to/file.usd”），或用 op: 前缀引用另一个 LOP 节点已烹饪的 stage（例如 “op:/stage/lop_node”）。",
+    "primitive 的路径。",
+    "要使用其包围盒的实例索引。",
+    "要使用其包围盒的 primitive purpose（例如 “render”）。"
+   ],
+   "returns_zh": "给定点相对于该 primitive 包围盒的相对位置。",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "把点换算为实例包围盒内的相对坐标",
+     "code": "// LOP Wrangle（Run Over: Detail）：把点换算到实例包围盒的相对坐标\nstring primpath = \"/instances/crowd\";            // PointInstancer primitive 路径\nvector pos = {1.0, 0.0, 0.5};                    // 待换算的 stage 空间位置\n// 返回值在 0~1 之间：{0,0,0} 对应包围盒最小角，{1,1,1} 对应最大角\nvector rel = usd_pointinstance_relbbox(0, primpath, 0, \"render\", pos);\nprintf(\"rel position = %g\\n\", rel);",
+     "note_zh": "把一个 stage 空间位置换算成实例包围盒内的归一化坐标，结果在 0~1 之间，常用于判断点落在实例的哪个部位。"
+    }
+   ]
+  },
+  {
+   "id": "usd_pointinstancetransform",
+   "summary_zh": "获取指定 point instance 的变换矩阵。",
+   "description_zh": [
+    "该函数返回 point instance 的变换矩阵。"
+   ],
+   "arguments_zh": [
+    "在节点上下文（例如 wrangle LOP）中运行时，此参数可以是整数，表示从哪个输入读取 stage（从 0 开始）。该整数等价于引用特定输入的字符串写法，例如 “opinput:0”。\n\n也可以用该参数引用 USD 文件（例如 “/path/to/file.usd”），或用 op: 前缀引用另一个 LOP 节点已烹饪的 stage（例如 “op:/stage/lop_node”）。",
+    "primitive 的路径。",
+    "实例在 point instancer 中的索引。",
+    "用于求值属性的 USD 时间码。USD 时间码大致相当于 Houdini 中的一帧。若未指定，则使用当前帧对应的时间码。"
+   ],
+   "returns_zh": "point instance 的变换矩阵。",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "用实例变换矩阵求世界空间原点",
+     "code": "// LOP Wrangle（Run Over: Detail）：读取点实例的变换矩阵\nstring primpath = \"/instances/crowd\";   // PointInstancer primitive 路径\nint idx = 0;                            // 实例索引\n// 第四个参数可指定 USD timecode；省略时使用当前帧\nmatrix xform = usd_pointinstancetransform(0, primpath, idx);\n// 用该矩阵把实例局部空间的原点变换到 stage 空间\nvector world_origin = {0, 0, 0} * xform;\nprintf(\"instance %d origin = %g\\n\", idx, world_origin);",
+     "note_zh": "读取第 0 个实例的变换矩阵，并把实例局部空间的原点变换到 stage 空间，得到该实例的世界空间位置。"
+    }
+   ]
+  },
+  {
+   "id": "usd_primvar",
+   "summary_zh": "直接从 USD primitive 读取 primvar 的值。",
+   "description_zh": [
+    "该函数返回指定 primitive 上某个 primvar 的值。"
+   ],
+   "arguments_zh": [
+    "在节点上下文（例如 wrangle LOP）中运行时，此参数可以是整数，表示从哪个输入读取 stage（从 0 开始）。该整数等价于引用特定输入的字符串写法，例如 “opinput:0”。\n\n也可以用该参数引用 USD 文件（例如 “/path/to/file.usd”），或用 op: 前缀引用另一个 LOP 节点已烹饪的 stage（例如 “op:/stage/lop_node”）。",
+    "primitive 的路径。",
+    "primvar 名称（不带命名空间）。",
+    "用于求值属性的 USD 时间码。USD 时间码大致相当于 Houdini 中的一帧。若未指定，则使用当前帧对应的时间码。"
+   ],
+   "returns_zh": "已有 primvar 的值；若 primvar 不存在则返回零值或空值。若需先确认 primvar 是否存在，可使用 usd_isprimvar。",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "读取 primitive 上的 primvar",
+     "code": "// LOP Wrangle（Run Over: Detail）：读取 primitive 上的 primvar\nstring primpath = \"/geo/torus1\";        // 目标 primitive 路径\nstring name = \"my_color\";               // primvar 名称（不带命名空间）\n// 按 vector 类型读取；primvar 不存在时返回零值\nvector color = usd_primvar(0, primpath, name);\n// 也可传入 timecode，采样该时刻的属性值\nvector color_at_1 = usd_primvar(0, primpath, name, 1.0);\nprintf(\"color = %g, color@1 = %g\\n\", color, color_at_1);",
+     "note_zh": "按 vector 类型读取 torus1 上的 my_color primvar，并分别在当前帧和时间码 1.0 处取值，用于检查属性是否存在动画。"
+    }
+   ]
+  }
+ ]
+}

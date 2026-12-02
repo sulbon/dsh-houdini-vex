@@ -1,0 +1,171 @@
+{
+  "batch_id": "batch_047",
+  "functions": [
+    {
+      "id": "usd_collectioncomputedpaths",
+      "summary_zh": "获取属于该 collection 的全部对象路径列表。",
+      "description_zh": [
+        "此函数返回属于给定 collection 的所有对象的列表。"
+      ],
+      "arguments_zh": [
+        "在节点（例如 wrangle LOP）的上下文中运行时，此参数可以是一个整数，表示要读取的输入编号（从 0 开始）。整数等价于引用特定输入的字符串形式，例如 “opinput:0”。\n\n也可以用此参数引用一个 USD 文件（例如 “/path/to/file.usd”），或用 op: 前缀引用另一个 LOP 节点 cooked 出的 stage（例如 “op:/stage/lop_node”）。",
+        "collection 的路径。"
+      ],
+      "returns_zh": "属于给定 collection 的所有对象的列表。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "列出 collection 里展开后的所有对象",
+          "code": "// LOP Wrangle（Run Over: Detail）\n// 先拼出 /World/set 上名为 buildings 的 collection 路径\nstring cpath = usd_makecollectionpath(0, \"/World/set\", \"buildings\");\n// 计算该 collection 展开后的全部对象路径\nstring paths[] = usd_collectioncomputedpaths(0, cpath);\nprintf(\"%s 包含 %d 个对象:\\n\", cpath, len(paths));\nforeach (string p; paths)\n    printf(\"  %s\\n\", p);\n",
+          "note_zh": "用 usd_makecollectionpath 得到 collection 路径，再由 usd_collectioncomputedpaths 取回展开后的对象列表并逐个打印；列表长度受 expansion rule 影响。"
+        }
+      ]
+    },
+    {
+      "id": "usd_collectioncontains",
+      "summary_zh": "检查某个对象路径是否属于该 collection。",
+      "description_zh": [
+        "如果给定对象属于该 collection，此函数返回 1，否则返回 0。"
+      ],
+      "arguments_zh": [
+        "在节点（例如 wrangle LOP）的上下文中运行时，此参数可以是一个整数，表示要读取的输入编号（从 0 开始）。整数等价于引用特定输入的字符串形式，例如 “opinput:0”。\n\n也可以用此参数引用一个 USD 文件（例如 “/path/to/file.usd”），或用 op: 前缀引用另一个 LOP 节点 cooked 出的 stage（例如 “op:/stage/lop_node”）。",
+        "collection 的路径。",
+        "对象的路径，即 primitive、attribute 或 relationship。"
+      ],
+      "returns_zh": "如果给定对象属于该 collection 返回 1，否则返回 0。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "判断 primitive 是否被 collection 包含",
+          "code": "// LOP Wrangle（Run Over: Detail）\nstring cpath = usd_makecollectionpath(0, \"/World/set\", \"buildings\");\n// 判断某个 primitive 是否属于该 collection\nstring primpath = \"/World/geo/box1\";\nint inside = usd_collectioncontains(0, cpath, primpath);\nif (inside)\n    printf(\"%s 属于 collection %s\\n\", primpath, cpath);\nelse\n    printf(\"%s 不属于 collection %s\\n\", primpath, cpath);\n",
+          "note_zh": "对 /World/geo/box1 调用 usd_collectioncontains，返回 1 表示它落在该 collection 的展开结果里，返回 0 表示不在。"
+        }
+      ]
+    },
+    {
+      "id": "usd_collectionexcludes",
+      "summary_zh": "获取该 collection exclude 列表中的对象路径。",
+      "description_zh": [
+        "此函数返回该 collection 的 exclude 列表。"
+      ],
+      "arguments_zh": [
+        "在节点（例如 wrangle LOP）的上下文中运行时，此参数可以是一个整数，表示要读取的输入编号（从 0 开始）。整数等价于引用特定输入的字符串形式，例如 “opinput:0”。\n\n也可以用此参数引用一个 USD 文件（例如 “/path/to/file.usd”），或用 op: 前缀引用另一个 LOP 节点 cooked 出的 stage（例如 “op:/stage/lop_node”）。",
+        "collection 的路径。"
+      ],
+      "returns_zh": "该 collection 的 exclude 列表。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "打印 collection 的 exclude 列表",
+          "code": "// LOP Wrangle（Run Over: Detail）\nstring cpath = usd_makecollectionpath(0, \"/World/set\", \"buildings\");\n// exclude 列表里的路径不会属于该 collection\nstring excluded[] = usd_collectionexcludes(0, cpath);\nprintf(\"exclude 列表共 %d 项:\\n\", len(excluded));\nforeach (string p; excluded)\n    printf(\"  %s\\n\", p);\n",
+          "note_zh": "读取 collection 的 exclude 列表并逐项打印；这些路径即使出现在 include 的展开范围内也会被排除。"
+        }
+      ]
+    },
+    {
+      "id": "usd_collectionexpansionrule",
+      "summary_zh": "获取该 collection 的 expansion rule（展开规则）。",
+      "description_zh": [
+        "此函数返回该 collection 的 expansion rule。",
+        "USD 支持几种标准的 expansion rule：\n\n• explicitOnly —— 只有位于 include 列表、且不在 exclude 列表中的路径属于该 collection\n• expandPrims —— include 中（但不在 exclude 中）的 primitive 及其下所有 primitive 都属于该 collection\n• expanPrimsAndProperties —— 与 expandPrims 相同，但还会包含匹配 primitive 的 property"
+      ],
+      "arguments_zh": [
+        "在节点（例如 wrangle LOP）的上下文中运行时，此参数可以是一个整数，表示要读取的输入编号（从 0 开始）。整数等价于引用特定输入的字符串形式，例如 “opinput:0”。\n\n也可以用此参数引用一个 USD 文件（例如 “/path/to/file.usd”），或用 op: 前缀引用另一个 LOP 节点 cooked 出的 stage（例如 “op:/stage/lop_node”）。",
+        "collection 的路径。"
+      ],
+      "returns_zh": "该 collection 的 expansion rule。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "读取 collection 的 expansion rule",
+          "code": "// LOP Wrangle（Run Over: Detail）\nstring cpath = usd_makecollectionpath(0, \"/World/set\", \"buildings\");\n// expansion rule 决定 includes 中的路径如何展开成实际对象\nstring rule = usd_collectionexpansionrule(0, cpath);\nif (rule == \"\")\n    printf(\"collection %s 不存在或没有 expansion rule\\n\", cpath);\nelse\n    printf(\"%s 的 expansion rule 为 %s\\n\", cpath, rule);\n",
+          "note_zh": "读取 collection 的 expansion rule 并打印，常见取值为 explicitOnly、expandPrims、expanPrimsAndProperties。"
+        }
+      ]
+    },
+    {
+      "id": "usd_collectionincludes",
+      "summary_zh": "获取该 collection include 列表中的对象路径。",
+      "description_zh": [
+        "此函数返回该 collection 的 include 列表。"
+      ],
+      "arguments_zh": [
+        "在节点（例如 wrangle LOP）的上下文中运行时，此参数可以是一个整数，表示要读取的输入编号（从 0 开始）。整数等价于引用特定输入的字符串形式，例如 “opinput:0”。\n\n也可以用此参数引用一个 USD 文件（例如 “/path/to/file.usd”），或用 op: 前缀引用另一个 LOP 节点 cooked 出的 stage（例如 “op:/stage/lop_node”）。",
+        "collection 的路径。"
+      ],
+      "returns_zh": "该 collection 的 include 列表。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "打印 collection 的 include 列表",
+          "code": "// LOP Wrangle（Run Over: Detail）\nstring cpath = usd_makecollectionpath(0, \"/World/set\", \"buildings\");\n// includes 是 collection 定义的入口路径列表\nstring included[] = usd_collectionincludes(0, cpath);\nprintf(\"include 列表共 %d 项:\\n\", len(included));\nforeach (string p; included)\n    printf(\"  %s\\n\", p);\n",
+          "note_zh": "读取 collection 的 include 列表并逐项打印；与 usd_collectioncomputedpaths 不同，这里返回的是未展开的原始路径。"
+        }
+      ]
+    },
+    {
+      "id": "usd_drawmode",
+      "summary_zh": "返回 primitive 的 draw mode（绘制模式）。",
+      "description_zh": [
+        "此函数返回给定 primitive 的 draw mode，例如 “default”、“origin”、“bounds” 等。"
+      ],
+      "arguments_zh": [
+        "在节点（例如 wrangle LOP）的上下文中运行时，此参数可以是一个整数，表示要读取的输入编号（从 0 开始）。整数等价于引用特定输入的字符串形式，例如 “opinput:0”。\n\n也可以用此参数引用一个 USD 文件（例如 “/path/to/file.usd”），或用 op: 前缀引用另一个 LOP 节点 cooked 出的 stage（例如 “op:/stage/lop_node”）。",
+        "primitive 的路径。"
+      ],
+      "returns_zh": "给定 primitive 的 draw mode。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "读取 primitive 的 draw mode",
+          "code": "// LOP Wrangle（Run Over: Detail）\nstring primpath = \"/World/geo\";\n// draw mode 常见取值：default、origin、bounds、cards\nstring mode = usd_drawmode(0, primpath);\nif (mode == \"\")\n    printf(\"%s 没有设置 draw mode\\n\", primpath);\nelse\n    printf(\"%s 的 draw mode 为 %s\\n\", primpath, mode);\n",
+          "note_zh": "对 /World/geo 调用 usd_drawmode，返回空字符串表示该 primitive 未设置 drawMode，否则打印它当前的模式。"
+        }
+      ]
+    },
+    {
+      "id": "usd_findtransformname",
+      "summary_zh": "按 suffix 找出 primitive 上 transform 操作的完整名称。",
+      "description_zh": [
+        "如果给定 primitive 上存在对应的 transform 操作 attribute，此函数会返回该操作的完整名称。"
+      ],
+      "arguments_zh": [
+        "在节点（例如 wrangle LOP）的上下文中运行时，此参数可以是一个整数，表示要读取的输入编号（从 0 开始）。整数等价于引用特定输入的字符串形式，例如 “opinput:0”。\n\n也可以用此参数引用一个 USD 文件（例如 “/path/to/file.usd”），或用 op: 前缀引用另一个 LOP 节点 cooked 出的 stage（例如 “op:/stage/lop_node”）。",
+        "primitive 的路径。",
+        "transform 操作的 suffix。\n\nUSD primitive 通过一系列 transform 操作在空间中变换，这些操作的完整名称按顺序列在 xformOpOrder attribute 中。完整名称带 namespace，编码了操作的类型（例如平移或旋转），也可以包含 suffix。如果 primitive 上有多个同类型的操作，就需要用 suffix 区分它们，此参数用于指定这样的 suffix。"
+      ],
+      "returns_zh": "具有给定 suffix 的 transform 操作的完整名称；如果找不到这样的操作，则返回空字符串。\n\n同一 suffix 可能对应多个 transform 操作（例如一个平移和一个旋转），此时返回最先遇到的那个。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "查找带 pivot suffix 的 transform 操作",
+          "code": "// LOP Wrangle（Run Over: Detail）\nstring primpath = \"/World/geo\";\n// 在 xformOpOrder 里查找带 pivot suffix 的操作全名\nstring opname = usd_findtransformname(0, primpath, \"pivot\");\nif (opname == \"\")\n    printf(\"%s 没有带 pivot suffix 的 transform 操作\\n\", primpath);\nelse\n    printf(\"找到 transform 操作：%s\\n\", opname);\n",
+          "note_zh": "按 suffix “pivot” 查询 transform 操作，返回例如 xformOp:translate:pivot 这样的完整名称；没有匹配时返回空字符串。"
+        }
+      ]
+    },
+    {
+      "id": "usd_flattenediprimvar",
+      "summary_zh": "读取 primitive 或其祖先上 flatten 后的 primvar 值。",
+      "description_zh": [
+        "此函数返回给定 primitive 上、或从其祖先继承的 flatten primvar 值。",
+        "有些 primvar 是 indexed 的：primvar 本身是由唯一值组成的紧凑数组，另有一个 index 数组把实体映射到值元素。此函数会用 index 数组展开这个紧凑数组，返回展开后的值数组。"
+      ],
+      "arguments_zh": [
+        "在节点（例如 wrangle LOP）的上下文中运行时，此参数可以是一个整数，表示要读取的输入编号（从 0 开始）。整数等价于引用特定输入的字符串形式，例如 “opinput:0”。\n\n也可以用此参数引用一个 USD 文件（例如 “/path/to/file.usd”），或用 op: 前缀引用另一个 LOP 节点 cooked 出的 stage（例如 “op:/stage/lop_node”）。",
+        "primitive 的路径。",
+        "Primvar 名称（不带 namespace）。",
+        "评估该 attribute 所用的 USD time code。USD time code 大致相当于 Houdini 中的一帧。如果不指定，则使用当前帧对应的 time code。"
+      ],
+      "returns_zh": "已有 primvar 的 flatten 后的值；如果该 primvar 不存在，则返回零值/空值。若想检查 primvar 是否存在，请使用 usd_isiprimvar。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "展开 displayColor 的索引读取颜色",
+          "code": "// LOP Wrangle（Run Over: Detail）\nstring primpath = \"/World/geo\";\n// indexed primvar 会被展开成逐元素一个值的数组\nvector colors[] = usd_flattenediprimvar(0, primpath, \"displayColor\");\n// 需要特定时刻的值时，传入 USD time code（约等于 Houdini 的帧）\nvector colors_at_1[] = usd_flattenediprimvar(0, primpath, \"displayColor\", 1.0);\nif (len(colors) == 0)\n    printf(\"%s 上没有可读的 displayColor primvar\\n\", primpath);\nelse\n    printf(\"%s 的 displayColor 展开后有 %d 个值\\n\", primpath, len(colors));\n",
+          "note_zh": "读取 /World/geo 的 displayColor primvar，indexed 数据会被展开成每个元素一个颜色；第二个调用演示用 time code 参数取第 1 帧的值。"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,192 @@
+{
+ "batch_id": "batch_040",
+ "functions": [
+  {
+   "id": "solveconstraint",
+   "summary_zh": "对骨架应用反向运动学（IK）求解算法。",
+   "description_zh": [
+    "返回一组以度为单位的局部骨骼旋转。"
+   ],
+   "arguments_zh": [
+    "要求解的所有骨骼的长度。",
+    "世界空间中的目标位置。",
+    "容差。",
+    "用于把目标位置和 twist 位置相对原点变换的相对矩阵。通常取骨骼链根节点的逆矩阵。",
+    "这是一个 vector 数组，用于定义每根骨骼的静止角度（restangles）、阻尼（dampening）、最小/最大角度、最小/最大阻尼以及 rolloff。数组为空时，使用骨骼对象自带的默认值。数组长度等于输入骨骼数量时，定义静止角度；长度等于输入骨骼数的 2 倍时，定义静止角度和阻尼；长度等于输入骨骼数的 3 倍时，定义静止角度、阻尼和最小/最大角度，此时最小角与最大角取相同值；长度等于输入骨骼数的 4 倍时，定义静止角度、阻尼和最小/最大角度，此时最小角与最大角可取不同值；长度等于输入骨骼数的 5 倍时，定义静止角度、阻尼、最小/最大角度以及阻尼角度；长度等于输入骨骼数的 6 倍时，定义静止角度、阻尼、最小/最大角度以及最小/最大阻尼角度；长度等于输入骨骼数的 7 倍时，定义静止角度、阻尼、最小/最大角度、最小/最大阻尼角度以及 rolloff。"
+   ],
+   "returns_zh": "",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "用 solveconstraint 求解三节骨骼链",
+     "note_zh": "在手写骨骼链上调用 solveconstraint，得到每根骨骼的局部旋转（度）。constraints 留空即沿用骨骼默认约束。",
+     "code": "// Detail Wrangle（Run Over: Detail）\n// 三节骨骼链，每节长 1.2，尝试让末端伸到世界空间 (2, 1, 0)\nfloat lengths[] = {1.2, 1.2, 1.2};\nvector targetpos = {2.0, 1.0, 0.0};\nmatrix relmat = ident();        // 通常传骨骼链根的逆矩阵\nvector constraints[];           // 留空 => 使用骨骼自带的默认约束\nvector rots[] = solveconstraint(lengths, targetpos, 1e-5, relmat, constraints);\n// rots 中每一项是相应骨骼的局部旋转（度）\nforeach (int i; rots) {\n    printf(\"bone %d rotation = %g, %g, %g\\n\", i, rots[i].x, rots[i].y, rots[i].z);\n}"
+    }
+   ]
+  },
+  {
+   "id": "solvecurve",
+   "summary_zh": "对骨架应用曲线反向运动学（IK）算法。",
+   "description_zh": [
+    "返回表示局部骨骼旋转的 vector 数组或 matrix3 数组，角度单位为度。"
+   ],
+   "arguments_zh": [
+    "要求值的曲线 SOP 路径。",
+    "返回解算结束时曲线上的长度。它与 lengths 数组所有元素之和不相同。",
+    "返回计算出的最后一个关节的位置。",
+    "要求解的所有骨骼的长度。",
+    "是否闭合曲线。",
+    "是否使用曲线上的法线来确定骨骼的朝向。",
+    "定义如何从控制点计算法线/twist。\n\n使用 $HH/vex/include/math.h 中定义的常量。",
+    "一个切线向量，用于确定曲线末端尖端的朝向。",
+    "一个 vector 数组，其中的点用于定义曲线。",
+    "一个 vector 数组，其中的法线用于定义曲线。",
+    "可选，一个 float 数组，用作定义曲线的 twist 角度（度）。",
+    "可选，一个 float 数组，用作定义曲线的初始 twist 角度（度）。",
+    "使用 SOP 求值时的法线计算方法。（0 为默认，1 为不计算，2 用四元数插值，3 用 0–180 度范围内的 twist 角插值，4 用任意范围的 twist 角插值。）",
+    "用于把点、法线和切线相对原点变换的相对矩阵。通常取骨骼链根节点的逆矩阵。",
+    "要创建的曲线类型。使用 $HH/vex/include/math.h 中定义的常量，或 0 表示创建多边形曲线，1 表示创建 Bezier 曲线，2 表示创建 NURBS 曲线。",
+    "NURBS 或 Bezier 曲线的阶数。多边形曲线会忽略该参数。"
+   ],
+   "returns_zh": "",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "用 solvecurve 沿折线求解骨骼链",
+     "note_zh": "用 points/normals 组成的折线定义曲线，求解四节骨骼链的局部旋转，并用 curve 的法线控制骨骼朝向。",
+     "code": "// Detail Wrangle（Run Over: Detail）\n// 沿一条手工给出的折线求解 4 节骨骼链的局部旋转\nfloat lengths[] = {0.5, 0.5, 0.5, 0.5};\nvector pts[] = {{0,0,0}, {0.5,0,0}, {1,0.4,0}, {1.5,0.4,0}, {2,0,0}};\nvector nrm[] = {{0,1,0}, {0,1,0}, {0,1,0}, {0,1,0}, {0,1,0}};\n// closed=0 不闭合；orienttonormal=1 用法线确定骨骼朝向\nvector rots[] = solvecurve(lengths, 0, 1, {1,0,0}, pts, nrm);\nforeach (int i; rots) {\n    printf(\"joint %d: %g %g %g\\n\", i, rots[i].x, rots[i].y, rots[i].z);\n}"
+    }
+   ]
+  },
+  {
+   "id": "solvefbik",
+   "summary_zh": "对骨架应用全身反向运动学（IK）算法。",
+   "description_zh": [
+    "以下情况会返回空数组：",
+    "• xforms 与 parents 长度不一致\n• targets 与 targetxforms 长度不一致\n• goalxforms、constrainedxforms 和 jointlimits 数组非空，但与 xforms 长度不一致",
+    "goalxforms、constrainedxforms 和 jointlimits 参数应使用 Agent Configure Joints SOP 生成的格式。"
+   ],
+   "arguments_zh": [
+    "正在求解的 rig 中所有变换的世界变换。",
+    "每个变换的父变换索引。值为 -1 表示根节点。",
+    "指定关节的可选参数。可用的键有：\n\nlimit_goalxform\n\n一个 matrix，指定锥体（cone）在父变换空间中的位置和朝向。可由 Agent Configure Joints 生成的属性设置。\n\nlimit_constrainedxform\n\n一个 vector4（四元数），指定 twist 轴、up 轴和 out 轴在子变换空间中的朝向。可由 Agent Configure Joints 生成的属性设置。\n\nlimit_angles\n\n一个 vector，指定各轴上的最大旋转角度（度）。可由 Agent Configure Joints 生成的属性设置。",
+    "骨架中末端执行器的变换索引列表。",
+    "末端执行器的目标世界变换列表，顺序与 targets 一致。",
+    "指定目标的可选参数。可用的键有：\n\nweight\n\n一个 float，指定目标的重要程度。多个目标处于同一优先级时，相对权重更高的目标更容易被满足。默认值为 1.0。\n\npriority\n\n一个 int，指定目标的优先级。低优先级的目标不能干扰高优先级的目标。例如，可以用优先级保证在操作骨架上半身时双脚仍固定不动。默认值为 0。\n\ndepth\n\n一个 int，指定为达成目标变换可以调整的父关节数量。负值表示可以影响整条骨骼链。默认值为 -1。\n\ntarget_type\n\n一个 int，指定末端执行器如何匹配目标变换的位置或朝向。值为 0（默认）表示仅位置目标，1 表示仅朝向目标，2 表示同时匹配位置和朝向，3 表示控制骨架质心的目标（此时不使用 targets 中的变换索引）。质心目标只能提供一个。\n\njoint_offset\n\n一个 matrix，指定一个局部空间变换，它会与关节变换组合，得到求解器尝试与目标变换对齐的变换。可用于把目标放在关节的偏移处（例如骨骼末端）。",
+    "最大迭代次数。如果使用了 tolerance 参数，求解器可能提前结束。",
+    "判断收敛时使用的容差，默认 1e-5。位置收敛到该容差之内时算法停止；若为 0，求解器总是精确执行 iters 次迭代。",
+    "是否把根节点固定在其起始位置而不允许平移。例如在只求解 agent 骨架的一部分时很有用。默认 0（关闭）。",
+    "每个末端执行器的权重列表，顺序与 targets 一致。对于有多个子关节的关节，会用归一化后的权重决定其位置——也就是说，权重高于其它目标的目标更容易被满足。默认权重为 1.0。",
+    "每个末端执行器的优先级列表，顺序与 targets 一致。低优先级的目标不会影响高优先级的目标。例如，可以用优先级保证脚部目标始终被满足，同时仍控制上半身目标之间的相对权重。默认优先级为 0（即所有目标优先级相同）。",
+    "对每个末端执行器，指定为达成目标变换可以调整其上方多少个关节。负值表示目标上方的所有关节都会参与。默认深度为 -1。",
+    "每个末端执行器的目标类型列表，顺序与 targets 一致。目标类型用于指定末端执行器如何匹配其目标变换（来自 targetxforms）的位置或朝向：0 表示仅位置目标，1 表示仅朝向目标，2 表示同时匹配位置和朝向（默认）。",
+    "每个末端执行器的附加局部空间变换列表，顺序与 targets 一致。该变换会与末端执行器的关节变换组合，得到求解器尝试与目标变换对齐的变换。可用于把目标放在关节的偏移处（例如骨骼末端）。",
+    "关节限制的一部分，由 Agent Configure Joints 生成。空数组表示没有关节限制。",
+    "关节限制的一部分，由 Agent Configure Joints 生成。空数组表示没有关节限制。",
+    "关节限制的一部分，由 Agent Configure Joints 生成。空数组表示没有关节限制。"
+   ],
+   "returns_zh": "",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "用 solvefbik 把骨骼链末端拉向目标",
+     "note_zh": "构造两节骨骼的 rig（0 为根、1 为子骨骼），用 targets/targetxforms 指定末端执行器及其目标世界变换，再交给 solvefbik 迭代求解。",
+     "code": "// Detail Wrangle（Run Over: Detail）\n// 两节骨骼链（0 为根，1 为子骨骼），用全身 IK 把末端拉向目标\nmatrix root = ident();\nmatrix child = ident();\ntranslate(child, {0, 2, 0});          // 子骨骼的初始世界变换\nmatrix xforms[] = {root, child};\nint parents[] = {-1, 0};\nint targets[] = {1};                  // 索引 1 的变换作为末端执行器\nmatrix tm = ident();\ntranslate(tm, {1.0, 1.5, 0.0});       // 目标世界变换\nmatrix targetxforms[] = {tm};\nmatrix solved[] = solvefbik(xforms, parents, targets, targetxforms, 20);\nprintf(\"solved %d transforms\\n\", len(solved));"
+    }
+   ]
+  },
+  {
+   "id": "solveik",
+   "summary_zh": "对骨架应用反向运动学（IK）求解算法。",
+   "description_zh": [
+    "返回一组以度为单位的局部骨骼旋转。"
+   ],
+   "arguments_zh": [
+    "要求解的所有骨骼的长度。",
+    "世界空间中的目标位置。",
+    "世界空间中的 twist 影响位置。",
+    "以度为单位的 twist 角度。",
+    "是否使用 twist 影响器来施加 twist。",
+    "整条骨骼链的阻尼系数。",
+    "对伸直的抵抗程度。",
+    "跟踪阈值（tracking threshold）。",
+    "用于把目标位置和 twist 位置相对原点变换的相对矩阵。通常取骨骼链根节点的逆矩阵。",
+    "这是一个 vector 数组，用于定义每根骨骼的静止角度（restangles）、阻尼（dampening）、最小/最大角度、最小/最大阻尼以及 rolloff。数组为空时，使用骨骼对象自带的默认值。数组长度等于输入骨骼数量时，定义静止角度；长度等于输入骨骼数的 2 倍时，定义静止角度和阻尼；长度等于输入骨骼数的 3 倍时，定义静止角度、阻尼和最小/最大角度，此时最小角与最大角取相同值；长度等于输入骨骼数的 4 倍时，定义静止角度、阻尼和最小/最大角度，此时最小角与最大角可取不同值；长度等于输入骨骼数的 5 倍时，定义静止角度、阻尼、最小/最大角度以及阻尼角度；长度等于输入骨骼数的 6 倍时，定义静止角度、阻尼、最小/最大角度以及最小/最大阻尼角度；长度等于输入骨骼数的 7 倍时，定义静止角度、阻尼、最小/最大角度、最小/最大阻尼角度以及 rolloff。"
+   ],
+   "returns_zh": "",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "用 solveik 求解带 twist 的骨骼链",
+     "note_zh": "三节等长骨骼链伸向目标点，twistpos 与 twist 角度控制末端的扭转，dampen 提高稳定性。",
+     "code": "// Detail Wrangle（Run Over: Detail）\n// 三节骨骼链，末端伸向目标点；twistpos 决定扭转参考方向\nfloat lengths[] = {1.0, 1.0, 1.0};\nvector targetpos = {1.5, 1.5, 0.0};\nvector twistpos = {0.0, 0.5, 1.0};\nvector constraints[];                 // 留空 => 使用骨骼默认约束\n// twist=30 度，twistflag=1 启用 twist 影响器，dampen=0.5\nvector rots[] = solveik(lengths, targetpos, twistpos, 30.0, 1, 0.5, 0, 0.01, ident(), constraints);\nforeach (int i; rots) {\n    printf(\"bone %d rotation = %g, %g, %g\\n\", i, rots[i].x, rots[i].y, rots[i].z);\n}"
+    }
+   ]
+  },
+  {
+   "id": "solvephysfbik",
+   "summary_zh": "对骨架应用全身反向运动学（IK）算法，并可选择控制质心。",
+   "description_zh": [
+    "该求解器使用的算法与 solvefbik 不同——通常速度稍慢，但对骨架行为的控制更强，结果质量也更高。求解器还可以利用可选的每关节质量（mass）和质心（center of mass）位置来把骨架的质心解算到目标位置，从而实现保持平衡等基于物理的行为。",
+    "与 solvefbik 相比，该求解器在启用关节限制时行为更稳定，在存在不同优先级的目标时结果也更准确。它还倾向于把关节角度变化更均匀地分摊到整条骨骼链上（在使用朝向目标时尤其明显），而不是让一两个关节产生很大的角度变化。",
+    "旋转和位移权重参数用于控制求解过程中每个关节轴的行为。可以用它让某些关节比其它关节旋转更多、锁定某个关节轴，或启用可位移（拉伸）的关节。",
+    "以下情况会返回空数组：",
+    "• xforms 或 jointoptions 与 parents 长度不一致。\n• targetxforms 或 targetoptions 与 targets 长度不一致。"
+   ],
+   "arguments_zh": [
+    "正在求解的 rig 中所有变换的世界变换。",
+    "每个变换的父变换索引。值为 -1 表示根节点。",
+    "指定关节的可选参数。可用的键有：\n\nrotation_weights\n\n一个 vector，指定关节各旋转轴的权重。相对权重越大，解算越倾向于通过绕该轴旋转来达成。权重为 0 会禁用该旋转轴。默认值为 {1,1,1}。\n\ntranslation_weights\n\n一个 vector，指定关节各位移轴的权重。相对权重越大，解算越倾向于通过沿该轴平移来达成。权重为 0 会禁用该位移轴。要让根关节不受固定地平移，根关节的位移权重应非零（例如 {1,1,1}）。默认值为 {0,0,0}。\n\nrotation_order\n\n一个 int，指定关节的旋转顺序。\n\n取下面列出的旋转顺序常量之一，这些常量可从 $HFS/houdini/vex/include/math.h 导入。\n\n常量名及其旋转顺序：XFORM_XYZ 依次绕 X、Y、Z 旋转；XFORM_XZY 依次绕 X、Z、Y 旋转；XFORM_YXZ 依次绕 Y、X、Z 旋转；XFORM_YZX 依次绕 Y、Z、X 旋转；XFORM_ZXY 依次绕 Z、X、Y 旋转；XFORM_ZYX 依次绕 Z、Y、X 旋转。\n\nrotation_lower_limits\n\n一个 vector，指定关节各旋转轴的旋转下限（弧度）。若指定了关节的局部静止变换，旋转限制相对于它生效。\n\n注意\n\n要阻止某个轴旋转，把它的权重设为 0 比把旋转限制设为 0 高效得多。\n\nrotation_upper_limits\n\n一个 vector，指定关节各旋转轴的旋转上限（弧度）。\n\ntranslation_lower_limits\n\n一个 vector，指定关节各位移轴的位移下限。\n\ntranslation_upper_limits\n\n一个 vector，指定关节各位移轴的位移上限。\n\nrest_xform\n\n一个局部空间 matrix，指定关节的静止姿态。默认值为单位矩阵。\n\nrest_rotation_weights\n\n一个 vector，指定求解器对旋转轴匹配静止变换的强度。其优先级低于任何末端执行器目标。启用静止变换约束时，0.1 通常是合适的值；值为 0 表示禁用。默认值为 {0,0,0}。\n\nrest_translation_weights\n\n一个 vector，指定求解器对位移轴匹配静止变换的强度。其优先级低于任何末端执行器目标。启用静止变换约束时，0.1 通常是合适的值；值为 0 表示禁用。默认值为 {0,0,0}。\n\nmass\n\n一个 float，指定与关节关联的身体质量。该参数只在提供质心目标时使用。默认值为 1.0。\n\nlocal_com\n\n一个 vector，指定关节质心在局部空间中的位置。值为 {0,0,0}（默认）时质心位于关节位置。",
+    "骨架中末端执行器的变换索引列表。",
+    "末端执行器的目标世界变换列表，顺序与 targets 一致。",
+    "指定目标的可选参数。可用的键有：\n\nweight\n\n一个 float，指定目标的重要程度。多个目标处于同一优先级时，相对权重更高的目标更容易被满足。默认值为 1.0。\n\npriority\n\n一个 int，指定目标的优先级。低优先级的目标不能干扰高优先级的目标。例如，可以用优先级保证在操作骨架上半身时双脚仍固定不动。默认值为 0。\n\ndepth\n\n一个 int，指定为达成目标变换可以调整的父关节数量。负值表示可以影响整条骨骼链。默认值为 -1。\n\ntarget_type\n\n一个 int，指定末端执行器如何匹配目标变换的位置或朝向。值为 0（默认）表示仅位置目标，1 表示仅朝向目标，2 表示同时匹配位置和朝向，3 表示控制骨架质心的目标（此时不使用 targets 中的变换索引）。质心目标只能提供一个。\n\njoint_offset\n\n一个 matrix，指定一个局部空间变换，它会与关节变换组合，得到求解器尝试与目标变换对齐的变换。可用于把目标放在关节的偏移处（例如骨骼末端）。",
+    "最大迭代次数。如果使用了 tolerance 参数，求解器可能提前结束。",
+    "求解器的阻尼系数。例如目标不可达时，较大的值会让结果更稳定；但值过大会需要更多迭代才能收敛。0.5 左右通常是合适的初始值。",
+    "判断收敛时使用的容差，默认 1e-5。位置收敛到该容差之内时算法停止；若为 0，求解器总是精确执行 iters 次迭代。"
+   ],
+   "returns_zh": "",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "用 solvephysfbik 求解两节骨骼并加阻尼",
+     "note_zh": "与 solvefbik 相同的调用方式，但用 jointoptions/targetoptions 字典暴露旋转与位移权重，并显式给出阻尼 0.5。",
+     "code": "// Detail Wrangle（Run Over: Detail）\n// 物理全身 IK：两节骨骼，末端拉向目标，并给出阻尼以稳定结果\nmatrix root = ident();\nmatrix child = ident();\ntranslate(child, {0, 2, 0});\nmatrix xforms[] = {root, child};\nint parents[] = {-1, 0};\ndict jointoptions[] = {{}, {}};       // 每个关节留空 => 使用默认参数\nint targets[] = {1};\nmatrix tm = ident();\ntranslate(tm, {1.0, 1.5, 0.0});\ndict targetoptions[] = {{}};\nmatrix targetxforms[] = {tm};         // 顺序与 targets 一致\nmatrix solved[] = solvephysfbik(xforms, parents, jointoptions, targetxforms, targets, targetoptions, 20, 0.5, 1e-5);\nprintf(\"solved %d transforms\\n\", len(solved));"
+    }
+   ]
+  },
+  {
+   "id": "toNDC",
+   "summary_zh": "把位置变换到标准设备坐标（NDC）。",
+   "description_zh": [
+    "把位置变换到相机的标准设备坐标（NDC）。point 应位于对象的局部空间（即不在相机空间中）。",
+    "当位置位于相机或灯光视野之外时，toNDC() 会返回超出 0–1 范围的值：相机右侧为 1 以上，左侧为 0 以下；相机或灯光上方和下方同理。",
+    "把位置变换到标准设备坐标。该空间只在 shading 上下文中才有明确定义。"
+   ],
+   "arguments_zh": [],
+   "returns_zh": "",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "用 toNDC 判断点是否在相机视野内",
+     "note_zh": "在 shading 上下文中把着色位置投影到相机 NDC，落在 0–1 之外即表示在相机视野外。",
+     "code": "// Shading 上下文（如 Surface Shader 的 Snippet）\n// 把着色位置投影到相机的 NDC 空间\nvector ndc = toNDC(\"cam1\", v@P);      // 也可用 toNDC(v@P) 取当前渲染相机\n// NDC 的 x、y 落在 0-1 之外表示该点在相机视野外\nfloat inside = (ndc.x >= 0 && ndc.x <= 1 && ndc.y >= 0 && ndc.y <= 1) ? 1.0 : 0.0;\n// 视野内用 NDC 拼一个渐变颜色，方便观察投影结果\nvector col = set(ndc.x, ndc.y, 0.0) * inside;\nprintf(\"ndc = %g, %g, %g\\n\", ndc.x, ndc.y, ndc.z);"
+    }
+   ]
+  },
+  {
+   "id": "translate",
+   "summary_zh": "按向量平移矩阵（原地修改）。",
+   "description_zh": [],
+   "arguments_zh": [],
+   "returns_zh": "",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "用 translate 平移矩阵并作用到几何体",
+     "note_zh": "从单位矩阵出发用 translate 累加平移，再按 VEX 的行向量约定把点右乘该矩阵。演示 vector 与 vector4 两种重载。",
+     "code": "// Detail Wrangle（Run Over: Detail）\n// 构造单位矩阵，再用 translate 累加平移，最后作用到所有点上\nmatrix m = ident();\ntranslate(m, {1.0, 2.0, 0.0});      // 原地平移矩阵\n@P = @P * m;                        // VEX 为行向量约定：点右乘矩阵\n// 矩阵第 3 行保存平移量，可读回来验证\nvector t = m[3];\nprintf(\"translation = %g, %g, %g\\n\", t.x, t.y, t.z);\n// vector4 重载：translate(m, set(0, 1, 0, 0));"
+    }
+   ]
+  }
+ ]
+}

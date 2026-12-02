@@ -1,0 +1,4 @@
+# Registers the offline Houdini VEX reference as a sidebar page.
+- insert:
+    - id: houdini-vex
+      name: dsh-houdini-vex

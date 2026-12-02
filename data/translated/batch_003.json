@@ -1,0 +1,293 @@
+{
+  "batch_id": "batch_003",
+  "functions": [
+    {
+      "id": "curvearclen",
+      "summary_zh": "使用参数化 uv 坐标计算由点数组定义的图元上某段弧的长度。",
+      "description_zh": [
+        "返回给定图元上两个参数化 uv 坐标之间的弧长，可用于测量多边形面或曲线上的距离。"
+      ],
+      "arguments_zh": [
+        "指定要读取的几何体文件（例如 .bgeo）。在 Houdini 内部运行时，可以是 op:/path/to/sop 形式的引用。",
+        "定义曲线的控制点数组。",
+        "要测量的起始位置在图元参数空间中的坐标。",
+        "要测量的结束位置在图元参数空间中的坐标。",
+        "曲线可以闭合或开放。闭合曲线会把最后一个控制点连接到第一个控制点。",
+        "要创建的曲线类型。可以使用 math.h 中定义的常量，或用 0 表示多边形曲线、1 表示 Bezier 曲线、2 表示 NURBS 曲线。",
+        "NURBS 或 Bezier 曲线的阶数。对多边形曲线此参数被忽略。",
+        "每段使用的细分数，未提供时默认为 10。",
+        "定义 uv1 与 uv2 的坐标单位。模式列表参见 primuvconvert。",
+        "计算曲线长度时进行 uv 坐标转换所用的容差。"
+      ],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "测量多边形曲线的弧长",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 用控制点数组描述一条开放多边形曲线\nvector pts[] = {\n    {0, 0, 0},\n    {0, 1, 0},\n    {0, 2, 0},\n    {0, 3, 0}\n};\n// uv 0..1 覆盖整条曲线；closedflag=0（开放），fmt=0（多边形）\nfloat len = curvearclen(pts, 0.0, 1.0, 0, 0, 2);\nf@arclen = len;\nprintf(\"arc length = %g\\n\", len);\n",
+          "note_zh": "控制点全部位于 y 轴上，相邻点间距为 1，因此整条曲线的弧长应为 3。结果写入 detail attribute arclen 便于在后续节点查看。"
+        }
+      ]
+    },
+    {
+      "id": "detail",
+      "summary_zh": "从几何体上读取一个 detail attribute 的值。",
+      "description_zh": [],
+      "arguments_zh": [
+        "在节点上下文（例如 wrangle SOP）中运行时，此参数可以是一个整数，表示要读取的输入编号（从 0 开始）。\n\n也可以是一个字符串，指定要读取的几何体文件（例如 .bgeo）。在 Houdini 内部运行时，可以是 op:/path/to/sop 形式的引用。",
+        "要读取的 attribute（或 intrinsic）名称。",
+        "最后一个参数总会被忽略。它的存在只是为了让你可以把 prim/point/vertex 调用（各自带有元素编号参数）改成 detail 调用时，只需改函数名而不必同时改动参数。"
+      ],
+      "returns_zh": "导入 attribute 失败时返回 0，成功时返回该 attribute 的值。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "读取 detail attribute",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 假设上游已写入 detail attribute：clip_name（string）与 frame_count（int）\nstring clip = detail(0, \"clip_name\");\nint count = detail(0, \"frame_count\");\nprintf(\"clip=%s frame_count=%d\\n\", clip, count);\n// 读取失败时函数返回 0，可据此做兜底判断\nif (count == 0) {\n    printf(\"frame_count 缺失或为 0\\n\");\n}\n",
+          "note_zh": "detail() 按赋值的变量类型解释返回值，因此同一个函数可以读取 string 或 int 属性。第三个参数仅为与 prim/point/vertex 版本保持签名一致而存在，可以省略。"
+        }
+      ]
+    },
+    {
+      "id": "detailattrib",
+      "summary_zh": "从几何体上读取一个 detail attribute 的值，并通过引用参数报告是否成功。",
+      "description_zh": [],
+      "arguments_zh": [
+        "在节点上下文（例如 wrangle SOP）中运行时，此参数可以是一个整数，表示要读取的输入编号（从 0 开始）。\n\n也可以是一个字符串，指定要读取的几何体文件（例如 .bgeo）。在 Houdini 内部运行时，可以是 op:/path/to/sop 形式的引用。",
+        "要读取的 attribute（或 intrinsic）名称。",
+        "此参数传入 0。",
+        "若成功读取 attribute，函数会把此变量设为 1，否则设为 0。"
+      ],
+      "returns_zh": "导入 attribute 失败时返回 0，成功时返回该 attribute 的值。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "带成功标志地读取 detail attribute",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 读取输入 0 上的 version detail attribute，并检查是否读取成功\nint ok = 0;\nint version = detailattrib(0, \"version\", 0, ok);\nif (ok) {\n    printf(\"version = %d\\n\", version);\n} else {\n    printf(\"没有 version attribute\\n\");\n}\n",
+          "note_zh": "detailattrib 与 detail 的区别在于多了一个 int &success 输出参数，可以在读取前不依赖 hasdetailattrib 就判断成功与否。"
+        }
+      ]
+    },
+    {
+      "id": "detailattribsize",
+      "summary_zh": "返回几何体 detail attribute 的大小（分量个数）。",
+      "description_zh": [
+        "更多信息参见 attribsize。",
+        "如果找不到该 attribute 则返回 0。"
+      ],
+      "arguments_zh": [
+        "在节点上下文（例如 wrangle SOP）中运行时，此参数可以是一个整数，表示要读取的输入编号（从 0 开始）。\n\n也可以是一个字符串，指定要读取的几何体文件（例如 .bgeo）。在 Houdini 内部运行时，可以是 op:/path/to/sop 形式的引用。"
+      ],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "查询 detail attribute 的分量个数",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 先写入一个 vector 类型的 detail attribute，再查询它的 size\nvector v = {1, 2, 3};\nsetdetailattrib(geoself(), \"scale_vec\", v);\nint sz = detailattribsize(geoself(), \"scale_vec\");\nprintf(\"scale_vec size = %d\\n\", sz);\n// 不存在的 attribute 返回 0\nprintf(\"missing size = %d\\n\", detailattribsize(geoself(), \"missing\"));\n",
+          "note_zh": "vector 类型的分量个数为 3，float/int 为 1；若 attribute 不存在则返回 0，因此可以配合 hasdetailattrib 判断后再使用。"
+        }
+      ]
+    },
+    {
+      "id": "detailattribtype",
+      "summary_zh": "返回几何体 detail attribute 的类型编号。",
+      "description_zh": [
+        "更多信息参见 attribtype。"
+      ],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "查询 detail attribute 的类型",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 写入一个整型 detail attribute\nsetdetailattrib(geoself(), \"piece\", 3);\nint type_code = detailattribtype(geoself(), \"piece\");\nprintf(\"piece 的类型编号 = %d\\n\", type_code);\n",
+          "note_zh": "返回值是 Houdini 的类型编号，配合 attribtypeinfo 可以进一步得到可读的类型信息字符串。"
+        }
+      ]
+    },
+    {
+      "id": "detailattribtypeinfo",
+      "summary_zh": "返回几何体 detail attribute 的类型信息字符串。",
+      "description_zh": [
+        "更多信息参见 attribtypeinfo。"
+      ],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "读取 detail attribute 的类型信息",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 类型信息用于描述 attribute 的语义，例如 none、vector、color、normal\nvector tint = {1, 0, 0};\nsetdetailattrib(geoself(), \"tint\", tint);\nstring info = detailattribtypeinfo(geoself(), \"tint\");\nprintf(\"tint typeinfo = %s\\n\", info);\n",
+          "note_zh": "返回的是字符串，常见值有 none、vector、color、normal、uv、quaternion 等，常用于在工具中判断数据含义。"
+        }
+      ]
+    },
+    {
+      "id": "detailintrinsic",
+      "summary_zh": "从几何体上读取一个 detail intrinsic 的值。",
+      "description_zh": [
+        "intrinsic 值与 attribute 类似，但由 Houdini 按需计算，而不是存储下来。"
+      ],
+      "arguments_zh": [
+        "在节点上下文（例如 wrangle SOP）中运行时，此参数可以是一个整数，表示要读取的输入编号（从 0 开始）。\n\n也可以是一个字符串，指定要读取的几何体文件（例如 .bgeo）。在 Houdini 内部运行时，可以是 op:/path/to/sop 形式的引用。",
+        "要读取的 intrinsic 名称。例如 \"pointattributes\"、\"pointcount\" 或 \"bounds\"。"
+      ],
+      "returns_zh": "intrinsic 的值；如果指定的 intrinsic 不存在则返回 0。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "读取点数量与 point attribute 列表",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// pointcount 是计算型 intrinsic，无需事先存储\nint npt = detailintrinsic(0, \"pointcount\");\n// pointattributes 返回字符串数组，列出所有 point attribute 名称\nstring attrs[] = detailintrinsic(0, \"pointattributes\");\nprintf(\"points = %d, point attributes = %d\\n\", npt, len(attrs));\n",
+          "note_zh": "数组签名与标量签名的选择由接收变量的类型决定；pointcount、pointattributes 都不需要上游节点预先创建 attribute。"
+        }
+      ]
+    },
+    {
+      "id": "findattribval",
+      "summary_zh": "查找具有指定 attribute 值的 primitive/point/vertex。",
+      "description_zh": [
+        "提示\n\n最常见的用法（按 name 或 id attribute 查找 point/primitive）有更易用的专用包装函数：nametopoint、nametoprim、idtopoint 和 idtoprim。",
+        "• 只能搜索整数或字符串值。"
+      ],
+      "arguments_zh": [
+        "在节点上下文（例如 wrangle SOP）中运行时，此参数可以是一个整数，表示要读取的输入编号（从 0 开始）。\n\n也可以是一个字符串，指定要读取的几何体文件（例如 .bgeo）。在 Houdini 内部运行时，可以是 op:/path/to/sop 形式的引用。",
+        "取 \"detail\"（或 \"global\"）、\"point\"、\"prim\"（或 \"primitive\"）或 \"vertex\" 之一。",
+        "要读取的 attribute 名称。",
+        "要在 attribute 中查找的值。",
+        "如果有多个元素在该 attribute 上具有给定值，此参数控制返回哪一个匹配。\n\n如果要查找具有相同 attribute 值的多个元素，可以用 findattribvalcount 取得匹配总数，然后在循环中递增此函数的 which 参数逐个遍历。参见下面的示例。数组签名也可以返回所有匹配元素的列表。"
+      ],
+      "returns_zh": "返回第一个在指定 attribute 上匹配给定值的 point/primitive/vertex 编号；如果没有元素具有该值则返回 -1。数组签名返回所有匹配的 point/primitive/vertex 编号。",
+      "example_notes_zh": [
+        "",
+        "",
+        ""
+      ],
+      "generated_examples": []
+    },
+    {
+      "id": "findattribvalcount",
+      "summary_zh": "返回某个整数或字符串 attribute 取指定值的元素数量。",
+      "description_zh": [
+        "返回在指定 attribute 名称上被设为该整数或字符串值的元素数量。"
+      ],
+      "arguments_zh": [
+        "在节点上下文（例如 wrangle SOP）中运行时，此参数可以是一个整数，表示要读取的输入编号（从 0 开始）。\n\n也可以是一个字符串，指定要读取的几何体文件（例如 .bgeo）。在 Houdini 内部运行时，可以是 op:/path/to/sop 形式的引用。",
+        "取 \"detail\"（或 \"global\"）、\"point\"、\"prim\"（或 \"primitive\"）或 \"vertex\" 之一。",
+        "要读取的 attribute 名称。",
+        "要匹配的值。类型必须与该 attribute 相同。"
+      ],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "统计匹配的 point 数量并遍历它们",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 统计输入 0 中 group_id 等于 2 的 point 数量\nint count = findattribvalcount(0, \"point\", \"group_id\", 2);\nprintf(\"group_id == 2 的 point 数 = %d\\n\", count);\n// 配合数组签名的 findattribval 可以直接遍历这些 point\nforeach (int pt; findattribval(0, \"point\", \"group_id\", 2)) {\n    printf(\"point %d\\n\", pt);\n}\n",
+          "note_zh": "常与 findattribval 一起使用：先用 count 取得总数，再按 which 参数逐个取回元素编号。"
+        }
+      ]
+    },
+    {
+      "id": "getattrib",
+      "summary_zh": "从几何体读取 attribute 值，并带有有效性检查。",
+      "description_zh": [],
+      "arguments_zh": [
+        "在节点上下文（例如 wrangle SOP）中运行时，此参数可以是一个整数，表示要读取的输入编号（从 0 开始）。\n\n也可以是一个字符串，指定要读取的几何体文件（例如 .bgeo）。在 Houdini 内部运行时，可以是 op:/path/to/sop 形式的引用。",
+        "取 \"detail\"（或 \"global\"）、\"point\"、\"prim\"（或 \"primitive\"）或 \"vertex\" 之一。\n\n也可以使用 \"primgroup\"、\"pointgroup\" 或 \"vertexgroup\" 来读取 group。",
+        "要读取的 attribute（或 intrinsic）名称。",
+        "要读取 attribute 值的 point/primitive/vertex 编号。对于 detail attribute，这里传 0（detail attribute 会忽略此参数）。\n\n若已有 primitive 编号和该 primitive 上的 vertex 编号，想得到线性 vertex 编号，请使用 primvertex 函数。",
+        "如果给定 attribute 存在且可读取，函数会把此变量设为 1，否则设为 0。"
+      ],
+      "returns_zh": "该 attribute 的值。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "安全读取 point attribute",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 读取输入 0 中第一个 point 的 age attribute，并用 ok 判断是否成功\nint ok = 0;\nint age = getattrib(0, \"point\", \"age\", 0, ok);\nif (ok == 1) {\n    printf(\"age = %d\\n\", age);\n} else {\n    printf(\"没有 age attribute\\n\");\n}\n",
+          "note_zh": "int &success 是引用参数，会在函数调用后被写入 0 或 1，因此不需要额外调用 hasattrib 就能安全处理缺失的 attribute。"
+        }
+      ]
+    },
+    {
+      "id": "getattribute",
+      "summary_zh": "把几何体 attribute 的值拷贝到变量中，并返回成功标志。",
+      "description_zh": [
+        "警告\n\n此函数不允许在节点上下文中从输入读取，而且比其他 attribute 函数更难使用。你大概应该改用其他 attribute 函数之一，例如 getattrib。",
+        "如果 attribute 不存在或无法读取则返回 0，成功返回 1。如果函数返回 0（失败），给定的变量可能仍未初始化。"
+      ],
+      "arguments_zh": [
+        "在节点上下文（例如 wrangle SOP）中运行时，此参数可以是一个整数，表示要读取的输入编号（从 0 开始）。\n\n也可以是一个字符串，指定要读取的几何体文件（例如 .bgeo）。在 Houdini 内部运行时，可以是 op:/path/to/sop 形式的引用。",
+        "用于接收 attribute 值的变量，其内容会被覆盖。",
+        "取 \"detail\"（或 \"global\"）、\"point\"、\"prim\"（或 \"primitive\"）或 \"vertex\" 之一。\n\n也可以使用 \"primgroup\"、\"pointgroup\" 或 \"vertexgroup\" 来读取 group。",
+        "要读取的 attribute（或 intrinsic）名称。",
+        "point 或 primitive 编号。如果要读取 detail attribute，这里传 0。",
+        "• 读取 vertex attribute 时，可以在 element_number 中指定 primitive 编号，并在此处指定该 primitive 上的 vertex 编号。\n• 若要使用线性 vertex 索引，请把 element_number 设为 -1，并在此处传入 vertex 索引。\n• 如果不是在读取 vertex attribute，此参数会被忽略。"
+      ],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "从 op: 引用读取 point attribute",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// getattribute 的 geometry 参数必须是字符串，不能直接传输入编号\nstring geo = \"op:/obj/geo1/OUT\";\nvector c = {0, 0, 0};\nint ok = getattribute(geo, c, \"point\", \"Cd\", 0, 0);\nif (ok) {\n    printf(\"point 0 Cd = %g %g %g\\n\", c.x, c.y, c.z);\n} else {\n    printf(\"读取失败\\n\");\n}\n",
+          "note_zh": "此函数把结果写入引用参数 value 而不是直接返回，并用返回值表示成败。由于不支持节点输入编号，示例使用 op: 路径引用上游 SOP。"
+        }
+      ]
+    },
+    {
+      "id": "hasattrib",
+      "summary_zh": "检查几何体上是否存在指定 attribute。",
+      "description_zh": [
+        "如果事先知道 attribute 的类别，使用 hasdetailattrib、hasprimattrib、haspointattrib 或 hasvertexattrib 可能更快。",
+        "如果 attribute 存在则返回 1，否则返回 0。"
+      ],
+      "arguments_zh": [
+        "在节点上下文（例如 wrangle SOP）中运行时，此参数可以是一个整数，表示要读取的输入编号（从 0 开始）。\n\n也可以是一个字符串，指定要读取的几何体文件（例如 .bgeo）。在 Houdini 内部运行时，可以是 op:/path/to/sop 形式的引用。",
+        "取 \"detail\"（或 \"global\"）、\"point\"、\"prim\"（或 \"primitive\"）或 \"vertex\" 之一。\n\n也可以使用 \"primgroup\"、\"pointgroup\" 或 \"vertexgroup\" 来读取 group。"
+      ],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "检查不同类别的 attribute",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// hasattrib 需要同时给出 attribute 名称与类别\nif (hasattrib(0, \"point\", \"Cd\")) {\n    printf(\"输入 0 有 point 类别 attribute Cd\\n\");\n}\nif (hasattrib(0, \"prim\", \"name\")) {\n    printf(\"输入 0 有 prim 类别 attribute name\\n\");\n}\n",
+          "note_zh": "类别字符串支持 detail/point/prim/vertex 的别名（如 global、primitive），也支持读取 group。"
+        }
+      ]
+    },
+    {
+      "id": "hasdetailattrib",
+      "summary_zh": "返回几何体上是否存在指定的 detail attribute。",
+      "description_zh": [
+        "如果给定 attribute 存在则返回 1，否则返回 0。"
+      ],
+      "arguments_zh": [
+        "在节点上下文（例如 wrangle SOP）中运行时，此参数可以是一个整数，表示要读取的输入编号（从 0 开始）。\n\n也可以是一个字符串，指定要读取的几何体文件（例如 .bgeo）。在 Houdini 内部运行时，可以是 op:/path/to/sop 形式的引用。"
+      ],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "存在时才读取 detail attribute",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 先用 hasdetailattrib 判断，再读取，避免拿到无意义的默认值\nif (hasdetailattrib(0, \"cache_path\")) {\n    string path = detail(0, \"cache_path\");\n    printf(\"cache = %s\\n\", path);\n} else {\n    printf(\"没有 cache_path\\n\");\n}\n",
+          "note_zh": "相比通用的 hasattrib，该函数类别固定，语义更明确，通常也更快。"
+        }
+      ]
+    },
+    {
+      "id": "haspointattrib",
+      "summary_zh": "返回几何体上是否存在指定的 point attribute。",
+      "description_zh": [],
+      "arguments_zh": [
+        "在节点上下文（例如 wrangle SOP）中运行时，此参数可以是一个整数，表示要读取的输入编号（从 0 开始）。\n\n也可以是一个字符串，指定要读取的几何体文件（例如 .bgeo）。在 Houdini 内部运行时，可以是 op:/path/to/sop 形式的引用。"
+      ],
+      "returns_zh": "如果 attribute 存在则返回 1，否则返回 0。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "按条件传递 point attribute",
+          "code": "// Point Wrangle（Run Over: Points）\n// 判断输入 0 上是否存在 point attribute temperature\nif (haspointattrib(0, \"temperature\")) {\n    @temp_out = f@temperature;\n} else {\n    @temp_out = 0.0;\n}\n",
+          "note_zh": "存在性检查可以避免在缺少 attribute 时读到未定义的数据；f@temperature 是读取输入 0 上同名 point attribute 的简写。"
+        }
+      ]
+    }
+  ]
+}

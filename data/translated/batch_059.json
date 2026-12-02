@@ -1,0 +1,175 @@
+{
+  "batch_id": "batch_059",
+  "functions": [
+    {
+      "id": "usd_removerelationshiptarget",
+      "summary_zh": "从 primitive 的 relationship 中移除一个 target",
+      "description_zh": [
+        "该函数从 primitive 的 relationship 中移除一个 target。"
+      ],
+      "arguments_zh": [
+        "要写入的 stage 的 handle。目前唯一合法的值是 0，表示节点中的当前 stage。（该参数将来可能用于写入其他 stage。）",
+        "primitive 的路径。",
+        "relationship 名称。",
+        "要移除的 target 路径。"
+      ],
+      "returns_zh": "成功时返回 stagehandle 的值，失败时返回 -1。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "从 relationship 中移除一个 target",
+          "code": "// Detail Wrangle（Run Over: Detail），在持有 USD stage 的节点中运行\nstring primpath = \"/World/geo\";\nstring relname = \"material:binding\";\n// relationship 必须已存在，且该 target 已在其中，才能被移除\nif (usd_isrelationship(0, primpath, relname))\n{\n    int h = usd_removerelationshiptarget(0, primpath, relname, \"/World/materials/metal\");\n    if (h < 0) warning(\"failed to remove target from %s\", relname);\n}",
+          "note_zh": "先用 usd_isrelationship 确认 relationship 存在，再用 usd_removerelationshiptarget 把 material:binding 中的一个 target 移出，并用返回值判断是否成功。"
+        }
+      ]
+    },
+    {
+      "id": "usd_setactive",
+      "summary_zh": "设置 primitive 的 active 状态。",
+      "description_zh": [
+        "该函数设置 primitive 的 active 状态。"
+      ],
+      "arguments_zh": [
+        "要写入的 stage 的 handle。目前唯一合法的值是 0，表示节点中的当前 stage。（该参数将来可能用于写入其他 stage。）",
+        "primitive 的路径。",
+        "非 0 使 primitive 变为 active，0 使其变为 inactive。"
+      ],
+      "returns_zh": "成功时返回 stagehandle 的值，失败时返回 -1。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "把 primitive 设为 inactive 并读回状态",
+          "code": "// Detail Wrangle（Run Over: Detail），在持有 USD stage 的节点中运行\nstring primpath = \"/World/geo/proxy\";\n// flag 非 0 表示 active，0 表示 inactive\nint h = usd_setactive(0, primpath, 0);\nif (h < 0) warning(\"failed to set active state on %s\", primpath);\n// 读回确认当前状态\nprintf(\"%s active = %d\\n\", primpath, usd_isactive(0, primpath));",
+          "note_zh": "把 /World/geo/proxy 设为 inactive，随后用 usd_isactive 读回状态，确认写入是否生效。"
+        }
+      ]
+    },
+    {
+      "id": "usd_setattrib",
+      "summary_zh": "设置 attribute 的值。",
+      "description_zh": [
+        "该函数设置 attribute 的值。"
+      ],
+      "arguments_zh": [
+        "要写入的 stage 的 handle。目前唯一合法的值是 0，表示节点中的当前 stage。（该参数将来可能用于写入其他 stage。）",
+        "primitive 的路径。",
+        "attribute 名称。"
+      ],
+      "returns_zh": "成功时返回 stagehandle 的值，失败时返回 -1。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "写入标量与数组 attribute 的值",
+          "code": "// Detail Wrangle（Run Over: Detail），在持有 USD stage 的节点中运行\nstring primpath = \"/World/geo\";\n// attribute 需先存在，这里先建一个 float attribute 再写入标量值\nusd_addattrib(0, primpath, \"myFloatAttr\", \"float\");\nint h = usd_setattrib(0, primpath, \"myFloatAttr\", 2.5);\n// 数组重载可以一次覆盖整个数组 attribute\nfloat weights[] = {0.25, 0.5, 0.25};\nusd_addattrib(0, primpath, \"myWeights\", \"float[]\");\nint h2 = usd_setattrib(0, primpath, \"myWeights\", weights);\nif (h < 0 || h2 < 0) warning(\"failed to set attribute on %s\", primpath);",
+          "note_zh": "先用 usd_addattrib 建好 float 与 float[] 两种 attribute，再分别用 usd_setattrib 的标量、数组重载写入值。"
+        }
+      ]
+    },
+    {
+      "id": "usd_setattribelement",
+      "summary_zh": "设置数组 attribute 中某个元素的值。",
+      "description_zh": [
+        "该函数设置数组 attribute 中某个元素的值。"
+      ],
+      "arguments_zh": [
+        "要写入的 stage 的 handle。目前唯一合法的值是 0，表示节点中的当前 stage。（该参数将来可能用于写入其他 stage。）",
+        "primitive 的路径。",
+        "attribute 名称。",
+        "数组 attribute 中元素的索引。"
+      ],
+      "returns_zh": "成功时返回 stagehandle 的值，失败时返回 -1。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "只修改数组 attribute 的一个元素",
+          "code": "// Detail Wrangle（Run Over: Detail），在持有 USD stage 的节点中运行\nstring primpath = \"/World/geo\";\n// 数组 attribute 需要先存在，这里建好并写入初值\nusd_addattrib(0, primpath, \"myWeights\", \"float[]\");\nfloat weights[] = {0.25, 0.5, 0.25};\nusd_setattrib(0, primpath, \"myWeights\", weights);\n// 只把索引 1 的元素改成 1.0，其余元素保持不变\nint h = usd_setattribelement(0, primpath, \"myWeights\", 1, 1.0);\nif (h < 0) warning(\"failed to set element 1 on myWeights\");",
+          "note_zh": "先建立 float[] attribute 并写入初值，再用 usd_setattribelement 单独改写索引 1 处的元素，其他元素不动。"
+        }
+      ]
+    },
+    {
+      "id": "usd_setcollectionexcludes",
+      "summary_zh": "设置 collection 的 excludes 列表",
+      "description_zh": [
+        "该函数设置 collection 的 excludes 列表。"
+      ],
+      "arguments_zh": [
+        "要写入的 stage 的 handle。目前唯一合法的值是 0，表示节点中的当前 stage。（该参数将来可能用于写入其他 stage。）",
+        "collection 的路径。",
+        "要设为 collection 排除列表的一组对象路径。"
+      ],
+      "returns_zh": "成功时返回 stagehandle 的值，失败时返回 -1。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "整体覆盖 collection 的 excludes 列表",
+          "code": "// Detail Wrangle（Run Over: Detail），在持有 USD stage 的节点中运行\nstring primpath = \"/World/geo\";\nstring collpath = usd_makecollectionpath(0, primpath, \"proxy_set\");\n// 用新列表整体覆盖 collection 原有的 exclude 内容\nstring excludes[] = {\"/World/geo/proxy\", \"/World/geo/box\"};\nint h = usd_setcollectionexcludes(0, collpath, excludes);\nif (h < 0) warning(\"failed to set excludes on %s\", collpath);",
+          "note_zh": "先用 usd_makecollectionpath 拼出集合路径，再用 usd_setcollectionexcludes 用新数组整体替换该集合的排除列表。"
+        }
+      ]
+    },
+    {
+      "id": "usd_setcollectionexpansionrule",
+      "summary_zh": "设置 collection 的 expansion rule",
+      "description_zh": [
+        "该函数设置 collection 的 expansion rule。"
+      ],
+      "arguments_zh": [
+        "要写入的 stage 的 handle。目前唯一合法的值是 0，表示节点中的当前 stage。（该参数将来可能用于写入其他 stage。）",
+        "collection 的路径。",
+        "要为 collection 设置的 expansion rule。\n\nUSD 支持几种标准的 expansion rule：\n\n• explicitOnly - 只有位于 include 列表且不在 exclude 列表中的路径属于该 collection\n• expandPrims - include 中的路径本身及其下层级的所有 primitive（不含 exclude）都属于该 collection\n• expanPrimsAndProperties - 与 expandPrims 相同，但还会包含匹配到的 primitive 的 property"
+      ],
+      "returns_zh": "成功时返回 stagehandle 的值，失败时返回 -1。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "为 collection 设置 expandPrims 规则",
+          "code": "// Detail Wrangle（Run Over: Detail），在持有 USD stage 的节点中运行\nstring primpath = \"/World/geo\";\nstring collpath = usd_makecollectionpath(0, primpath, \"render_set\");\nstring includes[] = {\"/World/geo\"};\nusd_setcollectionincludes(0, collpath, includes);\n// expandPrims：include 之下（不含 exclude）的所有 prim 都属于集合\nint h = usd_setcollectionexpansionrule(0, collpath, \"expandPrims\");\nif (h < 0) warning(\"failed to set expansion rule on %s\", collpath);",
+          "note_zh": "先给集合写入 include 列表，再把 expansion rule 设为 expandPrims，使其包含 include 之下所有 primitive。"
+        }
+      ]
+    },
+    {
+      "id": "usd_setcollectionincludes",
+      "summary_zh": "设置 collection 的 includes 列表",
+      "description_zh": [
+        "该函数设置 collection 的 includes 列表。"
+      ],
+      "arguments_zh": [
+        "要写入的 stage 的 handle。目前唯一合法的值是 0，表示节点中的当前 stage。（该参数将来可能用于写入其他 stage。）",
+        "collection 的路径。",
+        "要设为 collection 包含列表的一组对象路径。"
+      ],
+      "returns_zh": "成功时返回 stagehandle 的值，失败时返回 -1。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "整体覆盖 collection 的 includes 列表",
+          "code": "// Detail Wrangle（Run Over: Detail），在持有 USD stage 的节点中运行\nstring primpath = \"/World/geo\";\nstring collpath = usd_makecollectionpath(0, primpath, \"render_set\");\n// 用新列表整体覆盖 collection 原有的 include 内容\nstring includes[] = {\"/World/geo\", \"/World/lights\"};\nint h = usd_setcollectionincludes(0, collpath, includes);\nif (h < 0) warning(\"failed to set includes on %s\", collpath);",
+          "note_zh": "先用 usd_makecollectionpath 拼出集合路径，再用 usd_setcollectionincludes 用新数组整体替换该集合的包含列表。"
+        }
+      ]
+    },
+    {
+      "id": "usd_setdrawmode",
+      "summary_zh": "设置 primitive 的 draw mode。",
+      "description_zh": [
+        "该函数设置 primitive 的 draw mode。"
+      ],
+      "arguments_zh": [
+        "要写入的 stage 的 handle。目前唯一合法的值是 0，表示节点中的当前 stage。（该参数将来可能用于写入其他 stage。）",
+        "primitive 的路径。",
+        "要设置给 primitive 的 draw mode。"
+      ],
+      "returns_zh": "成功时返回 stagehandle 的值，失败时返回 -1。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "把 primitive 的 draw mode 设为 bounds",
+          "code": "// Detail Wrangle（Run Over: Detail），在持有 USD stage 的节点中运行\nstring primpath = \"/World/geo\";\n// 常用 draw mode：default、origin、bounds、cards\nint h = usd_setdrawmode(0, primpath, \"bounds\");\nif (h < 0) warning(\"failed to set draw mode on %s\", primpath);\n// 读回确认写入结果\nprintf(\"draw mode = %s\\n\", usd_drawmode(0, primpath));",
+          "note_zh": "把 /World/geo 的 draw mode 设为 bounds，让视口只显示包围盒；随后用 usd_drawmode 读回确认。"
+        }
+      ]
+    }
+  ]
+}

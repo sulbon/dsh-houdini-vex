@@ -1,0 +1,466 @@
+{
+ "batch_id": "batch_037",
+ "count": 5,
+ "functions": [
+  {
+   "id": "ocean_sample",
+   "name": "ocean_sample",
+   "category": "Texturing",
+   "summary_en": "Evaluates an ocean spectrum and samples the result at a given time and location.",
+   "signatures": [
+    "vector ocean_sample(string geometry, int phase, int frequency, int amplitude, float hscale, float time, int mode, int downsample, vector pos)"
+   ],
+   "description_en": [
+    "Evaluates the input ocean spectrum at the given time and position and returns the value specified by mode. The input is typically the output of the Ocean Spectrum SOP."
+   ],
+   "arguments": [
+    {
+     "name": "geometry",
+     "description_en": "The name of the geometry file to reference. Inside Houdini, this may be op:full_path_to_sop to reference a SOP."
+    },
+    {
+     "name": "phase",
+     "description_en": "The primitive number of the volume representing wave phase."
+    },
+    {
+     "name": "frequency",
+     "description_en": "The primitive number of the volume representing wave frequency."
+    },
+    {
+     "name": "amplitude",
+     "description_en": "The primitive number of the volume representing wave amplitude."
+    },
+    {
+     "name": "hscale",
+     "description_en": "The amount to scale any horizontal motion in the ocean waves."
+    },
+    {
+     "name": "mode",
+     "description_en": "The type of value to sample from the ocean spectrum, where 0 means displacement, 1 means velocity, and 2 means horizontal spatial derivatives."
+    },
+    {
+     "name": "downsample",
+     "description_en": "The number of times to downsample the input spectrum before evaluation. Each downsample level halves the resolution of the input."
+    },
+    {
+     "name": "pos",
+     "description_en": "The position in object space at which to sample the evaluated ocean."
+    }
+   ],
+   "returns_en": "",
+   "related": [
+    "Ocean Spectrum"
+   ],
+   "official_examples": []
+  },
+  {
+   "id": "rawcolormap",
+   "name": "rawcolormap",
+   "category": "Texturing",
+   "summary_en": "Looks up an unfiltered color from a texture file.",
+   "signatures": [
+    "vector|vector4 rawcolormap(string filename, vector uvw, ...)",
+    "vector|vector4 rawcolormap(string filename, float u, float v, ...)",
+    "vector|vector4 rawcolormap(string filename, vector uv, vector du, vector dv, int samples, ...)",
+    "vector|vector4 rawcolormap(string filename, vector uv0, vector uv1, vector uv2, vector uv3, ...)",
+    "vector|vector4 rawcolormap(string filename, vector uv0, vector uv1, vector uv2, vector uv3, int samples, ...)",
+    "vector|vector4 rawcolormap(string filename, float u0, float v0, float u1, float v1, float u2, float v2, float u3, float v3, int samples, ...)"
+   ],
+   "description_en": [
+    "This function has the same arguments as colormap, but does not do bilinear interpolation of the pixel values. See colormap for information on the arguments.",
+    "If you call the function with a vector4 return type, the fourth component is the alpha channel of the texture. If the image does not have alpha, the fourth component is always 1.",
+    "To get the raw pixel values, you’ll want to change the wrangle function call to:",
+    "rawcolormap(texture, v@uv, \"srccolorspace\", \"raw\");",
+    "Or:",
+    "rawcolormap(texture, v@uv, \"srccolorspace\", \"linear\");",
+    "• If you don’t specify srccolorspace, the texture color will be converted to scene_linear color space (OCIO).\n• If you use \"srccolorspace\", \"raw\", you get the raw, linearized colors without a gamma curve for sRGB formats."
+   ],
+   "arguments": [],
+   "returns_en": "",
+   "related": [
+    "colormap",
+    "texture",
+    "blackbody",
+    "ctransform",
+    "environment",
+    "hsvtorgb",
+    "integratehoseksky",
+    "luminance",
+    "ocio_activedisplays",
+    "ocio_activeviews",
+    "ocio_aliases",
+    "ocio_bestname",
+    "ocio_import",
+    "ocio_nanocolorname",
+    "ocio_openusdname",
+    "ocio_parsecolorspace",
+    "ocio_roles",
+    "ocio_spaces",
+    "ocio_transform",
+    "ocio_transformview",
+    "ocio_transformviewreverse",
+    "rgbtohsv",
+    "rgbtoxyz",
+    "xyztorgb",
+    "depthmap",
+    "dsmpixel",
+    "filter_remap",
+    "importance_remap",
+    "pcclose",
+    "pcexport",
+    "pcopen",
+    "pcopenlod",
+    "pcsampleleaf",
+    "pcwrite",
+    "ptexture",
+    "shadowmap",
+    "teximport",
+    "texture3d",
+    "writepixel",
+    "tw_nspace",
+    "tw_space",
+    "tw_vspace",
+    "wt_nspace",
+    "wt_space",
+    "wt_vspace",
+    "expand_udim",
+    "has_udim",
+    "photonmap",
+    "texprintf",
+    "uvdist"
+   ],
+   "official_examples": []
+  },
+  {
+   "id": "shadowmap",
+   "name": "shadowmap",
+   "category": "Texturing",
+   "summary_en": "The shadowmap function will treat the shadow map as if the image were rendered from a light source.",
+   "signatures": [
+    "float|vector shadowmap(string filename, vector Pndc, float spread, float bias, float quality, ...)",
+    "vector shadowmap(string filename, vector Pndc1, vector Pndc2, vector Pndc3, vector Pndc4, float spread, float bias, float quality, ...)"
+   ],
+   "description_en": [
+    "The shadowmap function will treat the shadow map as if the image were rendered from a light source. You use this to access both depth maps and deep shadow maps. In both cases it returns a vector where each color component has the visibility of the light source to the point for that color.",
+    "The shadowmap() VEX function takes the same variadic arguments as texture(). For additional information, see texture.",
+    "Deep camera map channels",
+    "If the shadow map is a Deep camera map, shadowmap takes an optional extra argument \"channel\", followed by the string name of the channel in the map evaluate.\n\nshadowmap(mapname, pz, spread, bias, quality, \"channel\", channel);\n\nThis uses the same opacity semantics, so the function will return the complement of the actual color. So, to get accurate results, you will usually want to evaluate:\n\n{1,1,1} - shadowmap(...);"
+   ],
+   "arguments": [
+    {
+     "name": "filename",
+     "description_en": "A path to the shadow or depth map."
+    },
+    {
+     "name": "Pndc",
+     "description_en": "The position of the point being shaded in the NDC space of the light’s projection."
+    },
+    {
+     "name": "spread",
+     "description_en": "A softness control on the shadow."
+    },
+    {
+     "name": "bias",
+     "description_en": "Controls how accurate the depth samples need to be."
+    },
+    {
+     "name": "quality",
+     "description_en": "A general control to increase/decrease sampling, where 1 is default quality."
+    }
+   ],
+   "returns_en": "The fractional amount of illumination which reaches the sample point. For example, if the point is fully in shadow, the return value will be 0, if it is fully illuminated, the return value will be 1.",
+   "related": [
+    "depthmap",
+    "colormap",
+    "dsmpixel",
+    "environment",
+    "filter_remap",
+    "importance_remap",
+    "pcclose",
+    "pcexport",
+    "pcopen",
+    "pcopenlod",
+    "pcsampleleaf",
+    "pcwrite",
+    "ptexture",
+    "rawcolormap",
+    "teximport",
+    "texture",
+    "texture3d",
+    "writepixel",
+    "tw_nspace",
+    "tw_space",
+    "tw_vspace",
+    "wt_nspace",
+    "wt_space",
+    "wt_vspace",
+    "fastshadow",
+    "filtershadow",
+    "islpeactive",
+    "isshadowray",
+    "limport"
+   ],
+   "official_examples": []
+  },
+  {
+   "id": "teximport",
+   "name": "teximport",
+   "category": "Texturing",
+   "summary_en": "Imports attributes from texture files.",
+   "signatures": [
+    "int teximport(string map, string attribute, <type>&value)",
+    "int teximport(string map, string token, int|string&values[])"
+   ],
+   "description_en": [
+    "This function queries metadata stored in an image file, and works with most texture formats.",
+    "You can choose what properties are stored using the vm_saveoptions Houdini property on a camera or light (image:saveoptions in IFD). However, the defaults probably contain all the information you'd want. See rendering properties.",
+    "Queryable attributes",
+    "There are several generic attributes you can always query:\n\nint texture:xres\n\nX resolution of the texture map.\n\nint texture:yres\n\nY resolution of the texture map.\n\nint texture:channels\n\nNumber of channels in the texture map.\n\nvector texture:resolution\n\nResolution of the texture as the vector (xres, yres, channels).\n\nfloat|vector2|vector|vector4 texture:mincolor\n\nThe minimum color value stored in the texture. If the minimum and maximum colors are the same value, the texture is a constant color.\n\nfloat|vector2|vector|vector4 texture:maxcolor\n\nThe maximum color value stored in the texture. If the minimum and maximum colors are the same value, the texture is a constant color.\n\nmatrix texture:worldtoview\n\nThe transform matrix that will take world space points into the camera space used to generate the image.\n\nmatrix texture:projection\n\nThe transform matrix representing the projection matrix of the camera used to generate the image.\n\nmatrix texture:worldtondc\n\nThe transform matrix that will transform world spaced points into the NDC (Normalized Device Coordinates) space of the camera used to make the image. The points are generated in homogeneous coordinates. That is, to get the values in the range 0 to 1:\n\nmatrix ndc;\nif (teximport(map, \"texture:worldtoNDC\", ndc))\n{\n    vector P_ndc = pos * ndc;\n    // If the camera is a perspective camera,\n    // dehomogenize the point\n    if (getcomp(ndc, 2, 3) != 0)\n    {\n        P_ndc.x = P_ndc.x / P_ndc.z;\n        P_ndc.y = P_ndc.y / P_ndc.z;\n    }\n    // Finally, scale and offset XY\n    // from [-1,1] to [0,1]\n    P_ndc *= {.5, .5, 1};\n    P_ndc += {.5, .5, 0};\n}\n\nstring texture:tokens\n\nA space separated list of all attribute names you can query.\n\nThe string &values[] version can query the following\n\ntexture:channelnames\n\nList of all the raster plane channel names.\n\ntexture:channelsize\n\nThis returns an array of the number of floats in each image channel.\n\ntexture:channelstorage\n\nThis returns an array with a string for the underlying storage type for each channel (i.e. uint8 or real16).\n\ntexture:channelcolorspace\n\nAn array of the color space associated with each channel.\n\ntexture:tokens\n\nList of all the built-in tokens understood by teximport().\n\nstring texture:device\n\nThe device that’s used to evaluate the texture. Possible values are:\n\n• native - Evaluated using the built-in Houdini texture engine\n• oiio - Evaluated using OpenImageIO\n• ptex - Evaluated using Ptex\n\nstring: texture:colorspace\n\nThis is the color space the texture library will use by default. That is, when the srccolorspace keyword argument isn’t provided.\n\nstring: texture:swrap\n\nSome texture formats store metadata that provides the default wrap mode for texture coordinates. This key will lookup the value in the metadata for wrapping in s (or an empty string).\n\nstring: texture:twrap\n\nSome texture formats store metadata that provides the default wrap mode for texture coordinates. This key will lookup the value in the metadata for wrapping in t (or an empty string)."
+   ],
+   "arguments": [
+    {
+     "name": "int texture:xres",
+     "description_en": "X resolution of the texture map."
+    },
+    {
+     "name": "int texture:yres",
+     "description_en": "Y resolution of the texture map."
+    },
+    {
+     "name": "int texture:channels",
+     "description_en": "Number of channels in the texture map."
+    },
+    {
+     "name": "vector texture:resolution",
+     "description_en": "Resolution of the texture as the vector (xres, yres, channels)."
+    },
+    {
+     "name": "float|vector2|vector|vector4 texture:mincolor",
+     "description_en": "The minimum color value stored in the texture. If the minimum and maximum colors are the same value, the texture is a constant color."
+    },
+    {
+     "name": "float|vector2|vector|vector4 texture:maxcolor",
+     "description_en": "The maximum color value stored in the texture. If the minimum and maximum colors are the same value, the texture is a constant color."
+    },
+    {
+     "name": "matrix texture:worldtoview",
+     "description_en": "The transform matrix that will take world space points into the camera space used to generate the image."
+    },
+    {
+     "name": "matrix texture:projection",
+     "description_en": "The transform matrix representing the projection matrix of the camera used to generate the image."
+    },
+    {
+     "name": "matrix texture:worldtondc",
+     "description_en": "The transform matrix that will transform world spaced points into the NDC (Normalized Device Coordinates) space of the camera used to make the image. The points are generated in homogeneous coordinates. That is, to get the values in the range 0 to 1:\n\nmatrix ndc;\nif (teximport(map, \"texture:worldtoNDC\", ndc))\n{\n    vector P_ndc = pos * ndc;\n    // If the camera is a perspective camera,\n    // dehomogenize the point\n    if (getcomp(ndc, 2, 3) != 0)\n    {\n        P_ndc.x = P_ndc.x / P_ndc.z;\n        P_ndc.y = P_ndc.y / P_ndc.z;\n    }\n    // Finally, scale and offset XY\n    // from [-1,1] to [0,1]\n    P_ndc *= {.5, .5, 1};\n    P_ndc += {.5, .5, 0};\n}"
+    },
+    {
+     "name": "string texture:tokens",
+     "description_en": "A space separated list of all attribute names you can query."
+    },
+    {
+     "name": "string texture:device",
+     "description_en": "The device that’s used to evaluate the texture. Possible values are:\n\n• native - Evaluated using the built-in Houdini texture engine\n• oiio - Evaluated using OpenImageIO\n• ptex - Evaluated using Ptex"
+    },
+    {
+     "name": "string: texture:colorspace",
+     "description_en": "This is the color space the texture library will use by default. That is, when the srccolorspace keyword argument isn’t provided."
+    },
+    {
+     "name": "string: texture:swrap",
+     "description_en": "Some texture formats store metadata that provides the default wrap mode for texture coordinates. This key will lookup the value in the metadata for wrapping in s (or an empty string)."
+    },
+    {
+     "name": "string: texture:twrap",
+     "description_en": "Some texture formats store metadata that provides the default wrap mode for texture coordinates. This key will lookup the value in the metadata for wrapping in t (or an empty string)."
+    }
+   ],
+   "returns_en": "",
+   "related": [
+    "dsmpixel",
+    "colormap",
+    "depthmap",
+    "environment",
+    "filter_remap",
+    "importance_remap",
+    "pcclose",
+    "pcexport",
+    "pcopen",
+    "pcopenlod",
+    "pcsampleleaf",
+    "pcwrite",
+    "ptexture",
+    "rawcolormap",
+    "shadowmap",
+    "texture",
+    "texture3d",
+    "writepixel",
+    "tw_nspace",
+    "tw_space",
+    "tw_vspace",
+    "wt_nspace",
+    "wt_space",
+    "wt_vspace",
+    "Du",
+    "Dv",
+    "Dw",
+    "area",
+    "ashikhmin",
+    "atten",
+    "blinn",
+    "blinnBRDF",
+    "chiang",
+    "chiang_fur",
+    "computenormal",
+    "cone",
+    "cvex_bsdf",
+    "diffuse",
+    "diffuseBRDF",
+    "fastshadow",
+    "filtershadow",
+    "filterstep",
+    "fresnel",
+    "frontface",
+    "getderiv",
+    "getfogname",
+    "getglobalraylevel",
+    "getgroupid",
+    "getlocalcurvature",
+    "getmaterialid",
+    "getobjectid",
+    "getobjectname",
+    "getprimid",
+    "getptextureid",
+    "getraylevel",
+    "getrayweight",
+    "getsamplestore",
+    "getsmoothP",
+    "getuvtangents",
+    "ggx",
+    "gradient",
+    "hair",
+    "henyeygreenstein",
+    "isotropic",
+    "israytracing",
+    "isshadingRHS",
+    "lightstate",
+    "matchvex_blinn",
+    "matchvex_specular",
+    "medulla_diffuse",
+    "medulla_henyeygreenstein",
+    "objectstate",
+    "phong",
+    "phongBRDF",
+    "phonglobe",
+    "rayhittest",
+    "rayimport",
+    "reflect",
+    "refract",
+    "renderstate",
+    "resolvemissedray",
+    "sample_geometry",
+    "scatter",
+    "setsamplestore",
+    "sheen",
+    "specular",
+    "specularBRDF",
+    "sssapprox",
+    "trace",
+    "translucent",
+    "uvunwrap",
+    "volume",
+    "wireblinn",
+    "wirediffuse"
+   ],
+   "official_examples": []
+  },
+  {
+   "id": "texprintf",
+   "name": "texprintf",
+   "category": "Texturing",
+   "summary_en": "Similar to sprintf, but does expansion of UDIM or UVTILE texture filename expansion.",
+   "signatures": [
+    "string texprintf(float u, float v, string format, ...)"
+   ],
+   "description_en": [
+    "Formats a string like sprintf, but scans for special conversion characters to perform either UDIM or UVTILE style filename expansion.",
+    "This can be significantly more efficient than calling sprintf() directly.",
+    "The special conversion sequences are:",
+    "<UDIM>\n\nThe UDIM coordinate, as computed by 1000 + int(u)+1 + int(v)*10\n\n%(U)d\n\nThe UVTILE style u-coordinate (int(u)+1)\n\n%(V)d\n\nThe UVTILE style v-coordinate (int(v)+1)\n\n%(UVTILE)d\n\nExpands to both u and v coordinates in the form u%d_v%d.",
+    "The d conversion specifier for texture identification can be modified with field modifiers. For example %(U)02d or %(V)04d."
+   ],
+   "arguments": [],
+   "returns_en": "",
+   "related": [
+    "sprintf",
+    "expand_udim",
+    "texture",
+    "atof",
+    "atoi",
+    "concat",
+    "decode",
+    "decodeattrib",
+    "decodeparm",
+    "decodeutf8",
+    "encode",
+    "encodeattrib",
+    "encodeparm",
+    "encodeutf8",
+    "error",
+    "find",
+    "has_udim",
+    "insert",
+    "isvalidindex",
+    "itoa",
+    "join",
+    "lstrip",
+    "makevalidvarname",
+    "match",
+    "pluralize",
+    "print_once",
+    "printf",
+    "relativepath",
+    "replace",
+    "replace_match",
+    "rstrip",
+    "split",
+    "splitpath",
+    "strip",
+    "strlen",
+    "warning",
+    "colormap",
+    "environment",
+    "photonmap",
+    "rawcolormap",
+    "uvdist",
+    "assert_enabled",
+    "ch",
+    "ch2",
+    "ch3",
+    "ch4",
+    "chdict",
+    "chexpr",
+    "chexprf",
+    "chexprt",
+    "chf",
+    "chi",
+    "chid",
+    "chp",
+    "chramp",
+    "chrampderiv",
+    "chs",
+    "chsop",
+    "chsraw",
+    "chu",
+    "chv",
+    "isbound",
+    "isconnected",
+    "ninputs",
+    "opid",
+    "select",
+    "sleep"
+   ],
+   "official_examples": []
+  }
+ ]
+}

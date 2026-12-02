@@ -1,0 +1,154 @@
+{
+ "batch_id": "batch_055",
+ "functions": [
+  {
+   "id": "usd_metadata",
+   "summary_zh": "读取 USD 对象上指定 metadata 的值。",
+   "description_zh": [
+    "该函数返回给定对象上指定 metadata 的值。"
+   ],
+   "arguments_zh": [
+    "在节点上下文中运行时（例如 wrangle LOP），该参数可以是一个整数，代表要读取 stage 的输入编号（从 0 开始）。该整数等价于引用某个输入的字符串写法，例如 “opinput:0”。\n\n也可以用该参数引用一个 USD 文件（例如 “/path/to/file.usd”），或用 op: 作为路径前缀引用另一个 LOP 节点已 cook 的 stage（例如 “op:/stage/lop_node”）。",
+    "对象路径，即 primitive、attribute 或 relationship。",
+    "metadata 名称。\n\n名称可以带命名空间，用来访问（可能嵌套的）VtDictionary 中的值，例如 custom data 字典：“customData:name” 或 “customData:name:subname”。对于不带命名空间的名称，对象 schema 必须声明该 metadata 才能访问，例如 “active” 或 “documentation”。"
+   ],
+   "returns_zh": "已存在 metadata 的值；若 metadata 不存在则返回零值或空值。若想确认 metadata 是否存在，请使用 usd_ismetadata。",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "读取 prim 的字符串型 metadata",
+     "note_zh": "演示读取 documentation 这类非数组 metadata，以及用命名空间访问 customData 字典里的条目；返回值按接收变量推断类型。",
+     "code": "// Detail Wrangle（Run Over: Detail），在 LOP 中读取 stage\n// 0 表示当前节点的第 0 个输入\nstring primpath = \"/World/geo/cube1\";\n// 非数组 metadata：对象 schema 必须声明过该名称\nstring doc = usd_metadata(0, primpath, \"documentation\");\n// 带命名空间：访问 customData 字典中的 assetName 条目\nstring asset = usd_metadata(0, primpath, \"customData:assetName\");\nprintf(\"documentation: %s\\n\", doc);\nprintf(\"customData:assetName: %s\\n\", asset);\n"
+    }
+   ]
+  },
+  {
+   "id": "usd_metadataelement",
+   "summary_zh": "读取数组型 metadata 中指定索引处的元素值。",
+   "description_zh": [
+    "该函数返回给定数组 metadata 在指定索引处的元素值。"
+   ],
+   "arguments_zh": [
+    "在节点上下文中运行时（例如 wrangle LOP），该参数可以是一个整数，代表要读取 stage 的输入编号（从 0 开始）。该整数等价于引用某个输入的字符串写法，例如 “opinput:0”。\n\n也可以用该参数引用一个 USD 文件（例如 “/path/to/file.usd”），或用 op: 作为路径前缀引用另一个 LOP 节点已 cook 的 stage（例如 “op:/stage/lop_node”）。",
+    "对象路径，即 primitive、attribute 或 relationship。",
+    "metadata 名称。\n\n名称可以带命名空间，用来访问（可能嵌套的）VtDictionary 中的值，例如 custom data 字典：“customData:name” 或 “customData:name:subname”。对于不带命名空间的名称，对象 schema 必须声明该 metadata 才能访问，例如 “active” 或 “documentation”。",
+    "数组中的索引。"
+   ],
+   "returns_zh": "已存在数组 metadata 中该元素的值；若 metadata 不存在则返回零值或空值。若想确认 metadata 是否存在，请使用 usd_ismetadata。",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "读取数组 metadata 的首个元素",
+     "note_zh": "以 prim 的 apiSchemas 数组为例取索引 0 的元素，并配合 usd_metadatalen 打印数组长度以确认索引范围。",
+     "code": "// Detail Wrangle（Run Over: Detail），在 LOP 中读取 stage\nstring primpath = \"/World/geo\";\n// apiSchemas 是 token 数组型 metadata\nint len = usd_metadatalen(0, primpath, \"apiSchemas\");\n// 取第 0 个元素；索引越界会得到零值/空值\nstring schema0 = usd_metadataelement(0, primpath, \"apiSchemas\", 0);\nprintf(\"apiSchemas length: %d\\n\", len);\nprintf(\"apiSchemas[0]: %s\\n\", schema0);\n"
+    }
+   ]
+  },
+  {
+   "id": "usd_metadatalen",
+   "summary_zh": "返回数组型 metadata 的长度。",
+   "description_zh": [
+    "该函数返回给定 metadata 的长度。",
+    "对数组型 metadata 就是数组的元素个数，对非数组 metadata 则返回 1。"
+   ],
+   "arguments_zh": [
+    "在节点上下文中运行时（例如 wrangle LOP），该参数可以是一个整数，代表要读取 stage 的输入编号（从 0 开始）。该整数等价于引用某个输入的字符串写法，例如 “opinput:0”。\n\n也可以用该参数引用一个 USD 文件（例如 “/path/to/file.usd”），或用 op: 作为路径前缀引用另一个 LOP 节点已 cook 的 stage（例如 “op:/stage/lop_node”）。",
+    "对象路径，即 primitive、attribute 或 relationship。",
+    "metadata 名称。\n\n名称可以带命名空间，用来访问（可能嵌套的）VtDictionary 中的值，例如 custom data 字典：“customData:name” 或 “customData:name:subname”。对于不带命名空间的名称，对象 schema 必须声明该 metadata 才能访问，例如 “active” 或 “documentation”。"
+   ],
+   "returns_zh": "数组 metadata 的长度；若 metadata 不是数组则返回 1。若想确认 metadata 是否为数组，请使用 usd_isarraymetadata。",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "比较数组与非数组 metadata 的长度",
+     "note_zh": "对 apiSchemas 这类数组 metadata 返回元素个数，对 documentation 这类非数组 metadata 返回 1，可据此决定是否按下标遍历。",
+     "code": "// Detail Wrangle（Run Over: Detail），在 LOP 中读取 stage\nstring primpath = \"/World/geo\";\n// 数组型 metadata：返回元素个数\nint arraylen = usd_metadatalen(0, primpath, \"apiSchemas\");\n// 非数组 metadata：长度固定为 1\nint scalarlen = usd_metadatalen(0, primpath, \"documentation\");\nprintf(\"apiSchemas: %d entries, documentation: %d entry\\n\", arraylen, scalarlen);\n// 只有长度大于 0 时按下标访问才安全\nif (arraylen > 0)\n{\n    // 先赋给 string 变量，避免重载函数直接作为 printf 参数产生歧义\n    string first = usd_metadataelement(0, primpath, \"apiSchemas\", 0);\n    printf(\"first schema: %s\\n\", first);\n}\n"
+    }
+   ]
+  },
+  {
+   "id": "usd_metadatanames",
+   "summary_zh": "返回对象上可用的 metadata 名称。",
+   "description_zh": [
+    "该函数返回给定 USD 对象上可用的 metadata 名称。"
+   ],
+   "arguments_zh": [
+    "在节点上下文中运行时（例如 wrangle LOP），该参数可以是一个整数，代表要读取 stage 的输入编号（从 0 开始）。该整数等价于引用某个输入的字符串写法，例如 “opinput:0”。\n\n也可以用该参数引用一个 USD 文件（例如 “/path/to/file.usd”），或用 op: 作为路径前缀引用另一个 LOP 节点已 cook 的 stage（例如 “op:/stage/lop_node”）。",
+    "对象路径，即 primitive、attribute 或 relationship。"
+   ],
+   "returns_zh": "字符串数组，包含该对象 metadata 的名称。",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "遍历 prim 上可用的 metadata 名称",
+     "note_zh": "返回的字符串数组可直接用 foreach 遍历，便于排查某个 prim 上声明了哪些 metadata。",
+     "code": "// Detail Wrangle（Run Over: Detail），在 LOP 中读取 stage\nstring primpath = \"/World/geo/cube1\";\n// 取得该对象上可用的 metadata 名称\nstring names[] = usd_metadatanames(0, primpath);\nprintf(\"metadata count: %d\\n\", len(names));\n// 逐个打印名称，便于检查 schema 已声明哪些 metadata\nforeach (string n; names)\n{\n    printf(\"  %s\\n\", n);\n}\n"
+    }
+   ]
+  },
+  {
+   "id": "usd_name",
+   "summary_zh": "返回 primitive 的名称。",
+   "description_zh": [
+    "该函数返回给定 primitive 的名称。",
+    "注意：为保持接口一致，该函数仍接收 stage 参数，但它并不访问 stage，而是直接从路径中提取名称。"
+   ],
+   "arguments_zh": [
+    "在节点上下文中运行时（例如 wrangle LOP），该参数可以是一个整数，代表要读取 stage 的输入编号（从 0 开始）。该整数等价于引用某个输入的字符串写法，例如 “opinput:0”。\n\n也可以用该参数引用一个 USD 文件（例如 “/path/to/file.usd”），或用 op: 作为路径前缀引用另一个 LOP 节点已 cook 的 stage（例如 “op:/stage/lop_node”）。",
+    "primitive 的路径。"
+   ],
+   "returns_zh": "primitive 的名称。",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "从 prim 路径中取出名称",
+     "note_zh": "usd_name 只做路径解析、不查询 stage，因此即使路径对应的 prim 尚不存在也能得到末段名称。",
+     "code": "// Detail Wrangle（Run Over: Detail），在 LOP 中读取 stage\nstring primpath = \"/World/geo/cube1\";\n// 直接由路径得到末段名称\nstring primname = usd_name(0, primpath);\nprintf(\"prim name: %s\\n\", primname);\n// 与父路径组合，可验证名称确实取自路径末段\nstring parent = usd_parentpath(0, primpath);\nprintf(\"%s + %s\\n\", parent, primname);\n"
+    }
+   ]
+  },
+  {
+   "id": "usd_parentpath",
+   "summary_zh": "返回 primitive 父级的路径。",
+   "description_zh": [
+    "该函数返回给定 primitive 父级的路径。",
+    "注意：为保持接口一致，该函数仍接收 stage 参数，但它并不访问 stage，而是直接从路径中提取父级。"
+   ],
+   "arguments_zh": [
+    "在节点上下文中运行时（例如 wrangle LOP），该参数可以是一个整数，代表要读取 stage 的输入编号（从 0 开始）。该整数等价于引用某个输入的字符串写法，例如 “opinput:0”。\n\n也可以用该参数引用一个 USD 文件（例如 “/path/to/file.usd”），或用 op: 作为路径前缀引用另一个 LOP 节点已 cook 的 stage（例如 “op:/stage/lop_node”）。",
+    "primitive 的路径。"
+   ],
+   "returns_zh": "primitive 父级的路径。",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "沿路径逐级向上回溯",
+     "note_zh": "用 usd_parentpath 反复取父路径，直到只剩根路径 “/”，可用于统计层级深度或做路径匹配。",
+     "code": "// Detail Wrangle（Run Over: Detail），在 LOP 中读取 stage\nstring primpath = \"/World/geo/cube1\";\nstring current = primpath;\nint depth = 0;\n// 不断取父路径，直到根路径 \"/\" 为止\nwhile (current != \"/\" && depth < 16)\n{\n    current = usd_parentpath(0, current);\n    depth++;\n    printf(\"level %d: %s\\n\", depth, current);\n}\n"
+    }
+   ]
+  },
+  {
+   "id": "usd_pointinstance_getbbox",
+   "summary_zh": "把 point instancer 中指定 instance 包围盒的最小、最大角点写入两个向量。",
+   "description_zh": [
+    "该函数返回指定 instance 的轴对齐包围盒。包围盒最小角点对应的点写入 min，最大角点写入 max。始终返回 1。"
+   ],
+   "arguments_zh": [
+    "在节点上下文中运行时（例如 wrangle LOP），该参数可以是一个整数，代表要读取 stage 的输入编号（从 0 开始）。该整数等价于引用某个输入的字符串写法，例如 “opinput:0”。\n\n也可以用该参数引用一个 USD 文件（例如 “/path/to/file.usd”），或用 op: 作为路径前缀引用另一个 LOP 节点已 cook 的 stage（例如 “op:/stage/lop_node”）。",
+    "primitive 的路径（应为 point instancer）。",
+    "要返回其包围盒的 instance 索引。",
+    "要返回包围盒所用的 primitive purpose（例如 “render”）。"
+   ],
+   "returns_zh": "始终返回 1。",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "读取 point instancer 中某个 instance 的包围盒",
+     "note_zh": "min、max 以引用方式传入并由函数写入；示例用角点算出中心与尺寸，注意这里的索引是 instance 索引而不是 point 编号。",
+     "code": "// Detail Wrangle（Run Over: Detail），在 LOP 中读取 stage\n// primpath 必须指向一个 point instancer\nstring primpath = \"/World/instancer1\";\nvector bmin, bmax;\n// purpose 常用 \"render\"；函数始终返回 1\nint ok = usd_pointinstance_getbbox(0, primpath, 0, \"render\", bmin, bmax);\nvector center = (bmin + bmax) * 0.5;\nvector size = bmax - bmin;\nprintf(\"ok: %d\\n\", ok);\nprintf(\"min: %g %g %g\\n\", bmin.x, bmin.y, bmin.z);\nprintf(\"max: %g %g %g\\n\", bmax.x, bmax.y, bmax.z);\nprintf(\"size: %g %g %g\\n\", size.x, size.y, size.z);\n"
+    }
+   ]
+  }
+ ]
+}

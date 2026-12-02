@@ -1,0 +1,859 @@
+{
+  "batch_id": "batch_028",
+  "count": 14,
+  "functions": [
+    {
+      "id": "sample_circle_uniform",
+      "name": "sample_circle_uniform",
+      "category": "Sampling",
+      "summary_en": "Generates a uniform vector2 with length < 1, given a vector2 of uniform numbers between 0 and 1.",
+      "signatures": [
+        "vector2 sample_circle_uniform(vector2 u)"
+      ],
+      "description_en": [
+        "Returns a vector2 of length < 1, based on u. Given uniform random u pairs of values in [0,1), the returned vectors will be uniform random and continuous with respect to u inside the unit circle. Specifically, it returns scale*(cos(angle),sin(angle)), where angle is 2*pi*u.x and scale is sqrt(u.y)."
+      ],
+      "arguments": [
+        {
+          "name": "u",
+          "description_en": "Pair of numbers between 0 and 1."
+        }
+      ],
+      "returns_en": "",
+      "related": [
+        "sample_circle_edge_uniform",
+        "sample_direction_uniform",
+        "sample_orientation_uniform",
+        "sample_sphere_uniform",
+        "sample_hypersphere_uniform",
+        "sample_circle_arc",
+        "sample_direction_cone",
+        "sample_orientation_cone",
+        "sample_circle_slice",
+        "sample_sphere_cone",
+        "sample_hypersphere_cone"
+      ],
+      "official_examples": []
+    },
+    {
+      "id": "sample_direction_cone",
+      "name": "sample_direction_cone",
+      "category": "Sampling",
+      "summary_en": "Generates a uniform unit vector, within maxangle of center, given a vector2 of uniform numbers between 0 and 1.",
+      "signatures": [
+        "vector sample_direction_cone(vector center, float maxangle, vector2 u)"
+      ],
+      "description_en": [
+        "Returns a unit vector, i.e. a vector of length 1, based on u. Given uniform random u pairs of values in [0,1), the returned unit vectors will be uniform random and continuous with respect to u on the surface of the unit sphere, in the area within maxangle of the direction indicated by center."
+      ],
+      "arguments": [
+        {
+          "name": "center",
+          "description_en": "Direction in the center of the cone. This does not need to be normalized."
+        },
+        {
+          "name": "maxangle",
+          "description_en": "Maximum angle, in radians, away from center that any sample of the cone will be, so long as all u values are between 0 and 1."
+        },
+        {
+          "name": "u",
+          "description_en": "Pair of numbers between 0 and 1."
+        }
+      ],
+      "returns_en": "",
+      "related": [
+        "sample_circle_edge_uniform",
+        "sample_direction_uniform",
+        "sample_orientation_uniform",
+        "sample_circle_uniform",
+        "sample_sphere_uniform",
+        "sample_hypersphere_uniform",
+        "sample_circle_arc",
+        "sample_orientation_cone",
+        "sample_circle_slice",
+        "sample_sphere_cone",
+        "sample_hypersphere_cone"
+      ],
+      "official_examples": []
+    },
+    {
+      "id": "sample_direction_uniform",
+      "name": "sample_direction_uniform",
+      "category": "Sampling",
+      "summary_en": "Generates a uniform unit vector, given a vector2 of uniform numbers between 0 and 1.",
+      "signatures": [
+        "vector sample_direction_uniform(vector2 u)"
+      ],
+      "description_en": [
+        "Returns a unit vector, i.e. a vector of length 1, based on u. Given uniform random u pairs of values in [0,1), the returned unit vectors will be uniform random and continuous with respect to u on the surface of the unit sphere."
+      ],
+      "arguments": [
+        {
+          "name": "u",
+          "description_en": "Pair of numbers between 0 and 1."
+        }
+      ],
+      "returns_en": "",
+      "related": [
+        "sample_circle_edge_uniform",
+        "sample_orientation_uniform",
+        "sample_circle_uniform",
+        "sample_sphere_uniform",
+        "sample_hypersphere_uniform",
+        "sample_circle_arc",
+        "sample_direction_cone",
+        "sample_orientation_cone",
+        "sample_circle_slice",
+        "sample_sphere_cone",
+        "sample_hypersphere_cone"
+      ],
+      "official_examples": []
+    },
+    {
+      "id": "sample_discrete",
+      "name": "sample_discrete",
+      "category": "Sampling",
+      "summary_en": "Returns an integer, either uniform or weighted, given a uniform number between 0 and 1.",
+      "signatures": [
+        "int sample_discrete(int nvalues, float u)",
+        "int sample_discrete(float weights[], float u)"
+      ],
+      "description_en": [
+        "Returns an integer, based on u, either uniformly weighted from 0 to nvalues-1, or weighted based on the weights array from 0 to len(weights)-1. Given uniform random u values in [0,1), the version taking nvalues will return uniform random integers in [0,nvalues-1], and the version taking weights will return random integers in [0,len(weights)-1], where the probability of i is weights[i]/sum_of_weights."
+      ],
+      "arguments": [
+        {
+          "name": "nvalues",
+          "description_en": "The returned integer will be uniform in the range [0,nvalues-1], returning 0 if u==0, and returning nvalues-1 if u==1. The output will be clamped to that range in case u is out of the range [0,1), to reduce the risk of roundoff on u causing problems."
+        },
+        {
+          "name": "weights",
+          "description_en": "Relative weights, (the sum does not need to be 1), of each integer value in the range [0,len(weights)-1]."
+        },
+        {
+          "name": "u",
+          "description_en": "A number between 0 and 1."
+        }
+      ],
+      "returns_en": "",
+      "related": [
+        "rand",
+        "sample_normal",
+        "sample_exponential",
+        "sample_cauchy",
+        "sample_lognormal",
+        "sample_lognormal_by_median"
+      ],
+      "official_examples": []
+    },
+    {
+      "id": "sample_exponential",
+      "name": "sample_exponential",
+      "category": "Sampling",
+      "summary_en": "Samples the exponential distribution.",
+      "signatures": [
+        "float sample_exponential(float u)",
+        "float sample_exponential(float mean, float u)",
+        "float sample_exponential(float origmean, float maxvalue, float u)"
+      ],
+      "description_en": [
+        "Samples the exponential distribution with the specified mean, optionally with a maxvalue. Given uniform random u values in [0,1), this will return exponentially distributed random numbers. The return value will be monotone increasing with respect to u."
+      ],
+      "arguments": [
+        {
+          "name": "u",
+          "description_en": "A number in the range [0,1)."
+        },
+        {
+          "name": "mean",
+          "description_en": "The mean of the distribution, or 1 if not specified."
+        },
+        {
+          "name": "origmean",
+          "description_en": "The mean the distribution would have, were it not for maxvalue, limiting the range."
+        },
+        {
+          "name": "maxvalue",
+          "description_en": "When given, instead of sampling the full exponential distribution, the distribution with its range limited to [0,maxvalue] will be sampled."
+        }
+      ],
+      "returns_en": "",
+      "related": [
+        "rand",
+        "sample_normal",
+        "sample_cauchy",
+        "sample_lognormal",
+        "sample_lognormal_by_median",
+        "sample_discrete"
+      ],
+      "official_examples": []
+    },
+    {
+      "id": "sample_geometry",
+      "name": "sample_geometry",
+      "category": "Sampling",
+      "summary_en": "Samples geometry in the scene and returns information from the shaders of surfaces that were sampled.",
+      "signatures": [
+        "int sample_geometry(vector origin, vector sample, float time, ...)"
+      ],
+      "description_en": [
+        "The sample_geometry operation in VEX is used to distribute a single sample point on geometry objects in the scene, and to execute the surface shader at that point. The operation is similar to the trace and gather functions in that it accepts a variadic argument list of shader outputs to be exported by the operation. However, sample_geometry is different from raytracing functions in that it does not actually send a ray into the scene to determine where shaders should be run. The ‹origin› and ‹sample› parameters have different meanings depending on the type of distribution. ‹time› can be used with motion blur to distribute sample points in time as well as in space.",
+        "Area Distribution",
+        "In this mode, points will be distributed over multiple primitives according to their area. More samples will be placed on primitives with large surface areas than on primitives with small surface areas. The ‹sample› parameter should contain uniform random variables in the range of 0 to 1. The ‹origin› parameter has no effect.",
+        "Parametric Distribution",
+        "In this mode, primitive and subdivision IDs along with parametric surface coordinates are mapped to surface positions. This mode is useful when trying to maintain a coherent set of surface positions (for example, in a point cloud) across multiple frames because the same primitive ID, subdivision ID, s, and t coordinates map to similar surface positions even when a mesh is deforming. The ‹sample› parameter contains the s and t coordinates (in the first and second components), while the ‹origin› parameter contains the primitive and subdivision IDs (again, in the first and second components).",
+        "Solid Angle Distribution",
+        "This mode is similar to the “area” mode, except that points on a particular primitive are distributed according to solid angle rather than area. More specifically, samples will be distributed according to hemispherical coverage relative to ‹origin›. The ‹sample› parameter should contain uniform random variables in the range of 0 to 1.",
+        "Details"
+      ],
+      "arguments": [
+        {
+          "name": "\"categories\", string =\"*\"",
+          "description_en": "Specifies lights to include/exclude by their “category” tags. This is the preferred include/exclude lights rather than pattern matching light names with the \"lightmask\" keyword argument.\n\nFor example:\n\ndiff = diffuse(nml, \"lightmask\", \"hero | fill\");\n\nSee light categories for more information."
+        },
+        {
+          "name": "\"lightmask\", string =\"*\"",
+          "description_en": "When evaluating light and shadow shaders, objects have pre-defined light masks. This mask is usually specified in the geometry object and specifies a list of lights which are used to illuminate a surface or fog shader. It is possible to override the default light mask by specifying a “lightmask” argument.\n\nFor example:\n\ndiff = diffuse(nml, \"lightmask\", \"light*,^light2\");\n\n…will cause all lights whose names begin with “light” except for a light named “light2” to be considered for diffuse illumination.\n\nAll Houdini scoping patterns, excepting group expansion, are supported:\n\n• * - wild-card match\n• ? - single character match\n• ^ - exclusion operator\n• [list] - character list match"
+        },
+        {
+          "name": "\"scope\", string",
+          "description_en": "A list of objects which can be hit by the rays. When specified, scope overrides the default scope that would have been selected for the given raystyle. The \"scope:default\" value will cause the scope argument to use the default scope for the current context - as if the argument were not specified.\n\nAllows an override of the scope for ray-intersections. A special scope argument, scope:self, will match the currently shading object."
+        },
+        {
+          "name": "\"currentobject\", material",
+          "description_en": "Used to specify what the current shading object is. For example, when used with the scope argument, scope:self will match the object passed in by this argument."
+        },
+        {
+          "name": "\"maxdist\", float =-1",
+          "description_en": "The maximum distance to search for objects. This can be used to limit the search of objects to nearby objects only. If the maxdist given is negative, then it will act as if there is no maximum distance.\n\nAllows an override of the maximum distance the ray can travel when testing for intersections. Some functions (such as fastshadow) have the maximum distance implicitly defined (by the length of the ray) and should probably avoid using this option. However, this option can be used effectively when computing reflections, global illumination, refraction etc."
+        },
+        {
+          "name": "\"variancevar\", string",
+          "description_en": "The name of a VEX export variable to use for variance anti-aliasing. The renderer compares the value with adjacent micropolygons in micropolygon rendering to decide what shading points need additional samples (using vm_variance property as a threshold). If more samples are required, the algorithm takes samples up to the specified maximum ray samples.\n\nThis variable must be imported from the hit surface, so it must be in the list of imported names (see “importing information back from the ray” below). If the named variable is not imported, this option will be ignored.\n\nVariance antialiasing puts more samples in areas of the image with high variance, for example a sharp shadow edge. It is only used when vm_dorayvariance is enabled. Otherwise, only the min ray samples (or an explicitly supplied \"samples\" value) are used for antialiasing of the gather loop.\n\nOverrides the global variance control (mantra’s -v option) which is used to determine anti-aliasing quality of ray tracing. For more information please refer to the documentation on mantra."
+        },
+        {
+          "name": "\"angle\", float =0",
+          "description_en": "The distribution angle (specified in radians). For gather(), rays will be distributed over this angle. For trace(), the angle is used to indicate the rate at which the filter width should increase with increasing intersection distance. Larger angles will cause farther hit surfaces to use larger derivatives, leading to improved texturing and displacement performance.\n\nTo be effective, the samples parameter should also be specified."
+        },
+        {
+          "name": "\"samples\", int|float =1",
+          "description_en": "How many samples should be sent out to filter rays. For the irradiance and occlusion functions, specifying a samples parameter will override the default irradiance sampling."
+        },
+        {
+          "name": "\"environment\", string",
+          "description_en": "If the ray sent out to the scene misses everything, then it’s possible to specify an environment map to evaluate.\n\nUsing the ray’s direction, the environment map specified will be evaluated and the resulting color will be returned. Most likely, it will be necessary to specify a transform space for the environment map evaluations.\n\nIn the case of refractlight and trace the Of and Af variables will be set to 0 regardless of the background color specified. the resulting color.\n\nWhen an environment map is specified, the filtering options from texture() are also supported.\n\nSee how to create an environment/reflection map."
+        },
+        {
+          "name": "\"envobject\", string",
+          "description_en": "If an environment map is used, the orientation of the environment map can be specified by transforming the ray into the space of another object, light or fog object in the scene. In Houdini, null objects can be used to specify the orientation. For example:\n\nCf = R*reflectlight(bias, max(R), \"environment\", \"map.rat\", \"envobject\", \"null_object_name\");"
+        },
+        {
+          "name": "\"envlight\", string",
+          "description_en": "If an environment map is used, the orientation of the environment map can be specified by transforming the ray into the space of a light in the scene."
+        },
+        {
+          "name": "\"envtint\", vector",
+          "description_en": "If an environment map is used, tint it with this color."
+        },
+        {
+          "name": "\"background\", vector",
+          "description_en": "If a ray misses all objects, use this as the background color of the scene. In the case of refractlight and trace the Of and Af variables will be set to 0 regardless of the background color specified."
+        },
+        {
+          "name": "\"distribution\", string",
+          "description_en": "Functions: irradiance, occlusion\n\nDistribution for computing irradiance. The default is to use a cosine distribution (diffuse illumination). The possible values for the style are \"nonweighted\" for uniform sampling or \"cosine\" for cosine weighted sampling."
+        },
+        {
+          "name": "\"width\", float =-1",
+          "description_en": "Specifies the filter width at the source of the ray. If angle is also specified, the filter width will become larger with increasing distance along the ray. By default, the filter width will be initialized from the current shading context, so it’s normally not necessary to specify width directly. Negative values are ignored and will also cause the filter width to be initialized from the current shading context."
+        },
+        {
+          "name": "\"distribution\", string =\"cosine\"",
+          "description_en": "Determines the sampling distribution.\n\nFor gather:\n\n• cosine – Rays are distributed by the cosine (diffuse) function over the hemisphere.\n• uniform – Rays are distributed uniformly over the hemisphere\n\nFor sample_geometry:\n\n• area – Samples are distributed by primitive area\n• parametric – Samples are distributed by primitive ID, subdivision ID, and parametric surface coordinates (s, t).\n• solidangle – Samples are distributed either by primitive area or by primitive area and solid angle subtended by the primitive."
+        },
+        {
+          "name": "\"biasdir\", vector =Ng",
+          "description_en": "Overrides the bias direction when Bias Along Normal is enabled. When no biasdir is specified, the geometric normal Ng is used. When bias along normal is disabled, this option has no effect."
+        },
+        {
+          "name": "\"SID\", int =0",
+          "description_en": "Sample identifier to be passed to the called shader. If the calling shader has used SID to generate samples, it can be useful to pass the modified sample identifier to the called shader so that it can begin sampling at the specified offset. This value will be used to initialize the SID global in the hit surface."
+        },
+        {
+          "name": "\"rayweight\", float =1",
+          "description_en": "A hint to mantra to indicate the relative contribution of this ray to the final shading. This value is used by the ray clip threshold to limit sending of rays (similar to ray bounce)."
+        },
+        {
+          "name": "\"raystyle\", string =\"refract\"",
+          "description_en": "The type of rays you are sending. Mantra will use raystyle to determine both the default raytracing mask and bounce limit used for ray termination.\n\n• reflect – Sending reflection rays. Mantra will use the reflection mask and reflection limit to terminate raytracing.\n• refract – (default) Sending refraction rays. Mantra will use the refraction mask and refraction limit to terminate raytracing.\n• diffuse – Sending diffuse rays. Mantra will use the diffuse limit for diffuse rays.\n• shadow – Sending shadow rays. Mantra will not modify the raytracing level and will trace against shadowmask if inside a shadow or light shader.\n• primary – Sending primary rays. This style can be used when a shader needs to change the direction of a primary ray without affecting the behavior of render settings that apply only to directly visible objects (such as matte and phantom). Mantra will still increment the raytracing level when sending primary rays.\n• nolimit – Sending reflection rays with no limit on the number of raytracing bounces. Mantra will still increment the raytracing level when sending nolimit rays."
+        },
+        {
+          "name": "\"categories\", string",
+          "description_en": "A category expression used to select the objects which can be hit by rays. When specified, this overrides the existing reflectcategories and refractcategories parameters.\n\nFor example, ^hidden will hit all objects which do not have the hidden category, and shiny|happy will hit all objects with either the shiny or happy category.\n\nThe intersection of the scope and categories parameters are used to choose the objects which can be hit by rays."
+        },
+        {
+          "name": "\"samplebase\", float =0",
+          "description_en": "Typically, rays are distributed over the surface of the micro-polygon being shaded. This argument can be used to control the area. A value of 0 will force all rays to be sent from the same point. A value of 1 will cover the entire micro-polygon. (Gather only)"
+        },
+        {
+          "name": "\"transparentsamples\", int =1",
+          "description_en": "The number of transparent samples to take for stochastic transparency with array outputs. Normally this value should be set to 1 unless you have requested exports in array variables - in which case the ray tracer will insert an entry in the array for each sample along the ray.\n\nNote\n\ntransparentsamples must be 1 when importing F or ray:material using screendoor samplefilter."
+        },
+        {
+          "name": "\"ray:origin\", &vector",
+          "description_en": "The origin of the ray (defined in else clause also)."
+        },
+        {
+          "name": "\"ray:direction\", &vector",
+          "description_en": "The direction of the ray (defined in else clause also)."
+        },
+        {
+          "name": "\"ray:length\", &float",
+          "description_en": "The distance to the first surface which was hit by the ray."
+        },
+        {
+          "name": "\"ray:area\", &float",
+          "description_en": "The total surface area of all the geometry in the raytracing scope."
+        },
+        {
+          "name": "\"ray:solidangle\", &float",
+          "description_en": "The estimated solid angle subtended by all geometry in the raytracing scope. For large objects close to or enclosing the ray origin, this may be a very poor estimate while for individual primitives the estimate can be very good."
+        },
+        {
+          "name": "\"samplefilter\", string",
+          "description_en": "When the samplefilter keyword is encountered in the argument list, all following import variables will use the specified filtering mode. You can specify multiple samplefilter arguments in a single gather statement to filter different variables in different ways.\n\nThe current types of allowed for samplefilter are\n\nminimum\n\nTake the minimum value of all the samples. Note that with tuple values, the minimum value of each component will be used.\n\nmaximum\n\nTake the maximum value of all the samples. Note that with tuple values, the maximum value of each component will be used.\n\nopacity\n\nComposite samples using the over operation.\n\nclosest\n\nThis is the default behavior, returning only the closest surface.\n\nscreendoor\n\nUse stochastic compositing of the samples.\n\nsum\n\nReturn the sum of the values for all samples.\n\nsum_square\n\nReturn the sum of the squares of the values of all samples.\n\nsum_reciprocal\n\nReturn the sum of the reciprocals of each sample."
+        },
+        {
+          "name": "\"pipeline\", string",
+          "description_en": "As you specify variables, you can intersperse pipeline keyword options to control where in the pipeline to fill out read/write variables. The value can be one of surface, atmosphere, or displacement. You can specify the pipeline option multiple times. Each use of the option affects any variables specified after it (up to the next usage of pipeline if any).\n\ngather(p, d, \"pipeline\", \"surface\", \"Cf\", surfCf,\n             \"pipeline\", \"atmosphere\" \"Cf\", fogCf, \"P\", hitP)"
+        }
+      ],
+      "returns_en": "",
+      "related": [
+        "gather",
+        "trace",
+        "newsampler",
+        "nextsample",
+        "ambient",
+        "atten",
+        "fastshadow",
+        "filtershadow",
+        "getlight",
+        "getlightid",
+        "getlightname",
+        "getlights",
+        "getlightscope",
+        "getmaterial",
+        "getphotonlight",
+        "getscope",
+        "haslight",
+        "integratehoseksky",
+        "interpolate",
+        "intersect_lights",
+        "irradiance",
+        "lightbounces",
+        "lightid",
+        "occlusion",
+        "sample_light",
+        "sample_photon",
+        "setcurrentlight",
+        "shadow_light",
+        "storelightexport",
+        "albedo",
+        "ashikhmin",
+        "blinn",
+        "bouncelabel",
+        "bouncemask",
+        "chiang",
+        "chiang_fur",
+        "cone",
+        "create_cdf",
+        "create_pdf",
+        "diffuse",
+        "eval_bsdf",
+        "getbounces",
+        "getcomponents",
+        "ggx",
+        "hair",
+        "mask_bsdf",
+        "matchvex_blinn",
+        "matchvex_specular",
+        "medulla_diffuse",
+        "nbouncetypes",
+        "normal_bsdf",
+        "phong",
+        "phonglobe",
+        "sample_bsdf",
+        "sample_cdf",
+        "sheen",
+        "solid_angle",
+        "specular",
+        "split_bsdf",
+        "sssapprox",
+        "translucent",
+        "wireblinn",
+        "wirediffuse",
+        "spline_cdf",
+        "Du",
+        "Dv",
+        "Dw",
+        "area",
+        "blinnBRDF",
+        "computenormal",
+        "cvex_bsdf",
+        "diffuseBRDF",
+        "dsmpixel",
+        "environment",
+        "filterstep",
+        "fresnel",
+        "frontface",
+        "getderiv",
+        "getfogname",
+        "getglobalraylevel",
+        "getgroupid",
+        "getlocalcurvature",
+        "getmaterialid",
+        "getobjectid",
+        "getobjectname",
+        "getprimid",
+        "getptextureid",
+        "getraylevel",
+        "getrayweight",
+        "getsamplestore",
+        "getsmoothP",
+        "getuvtangents",
+        "gradient",
+        "henyeygreenstein",
+        "isotropic",
+        "israytracing",
+        "isshadingRHS",
+        "lightstate",
+        "medulla_henyeygreenstein",
+        "objectstate",
+        "phongBRDF",
+        "ptexture",
+        "rayhittest",
+        "rayimport",
+        "reflect",
+        "refract",
+        "renderstate",
+        "resolvemissedray",
+        "scatter",
+        "setsamplestore",
+        "specularBRDF",
+        "teximport",
+        "texture",
+        "uvunwrap",
+        "volume"
+      ],
+      "official_examples": []
+    },
+    {
+      "id": "sample_hemisphere",
+      "name": "sample_hemisphere",
+      "category": "Sampling",
+      "summary_en": "Generates a unit vector, optionally biased, within a hemisphere, given a vector2 of uniform numbers between 0 and 1.",
+      "signatures": [
+        "vector sample_hemisphere(vector2 u)",
+        "vector sample_hemisphere(vector center, vector2 u)",
+        "vector sample_hemisphere(float bias, vector2 u)",
+        "vector sample_hemisphere(vector center, float bias, vector2 u)"
+      ],
+      "description_en": [
+        "Returns a unit vector, i.e. a vector of length 1, based on u. Given uniform random u pairs of values in [0,1), if bias is 0, the returned unit vectors will be uniform random and continuous with respect to u on the surface of the unit hemisphere centered at center. If bias is greater than zero, the unit vectors will be smoothly biased toward center. If bias is between -1 and 0, the unit vectors will be biased away from center, toward the horizon."
+      ],
+      "arguments": [
+        {
+          "name": "center",
+          "description_en": "Direction in the center of the hemisphere. This does not need to be normalized. If not specified, the center direction is (1,0,0), along the x-axis."
+        },
+        {
+          "name": "bias",
+          "description_en": "Bias toward the center direction, between -1 and infinity, with 0 being unbiased, -1 forcing all points to the horizon, and infinity forcing all points to center. When supplied, u.y is simply replaced with 1-pow(1-u.y, 1.0/(bias+1.0)). To get a bias similar to this when using the more general sample_direction_cone, sample_sphere_cone, and related functions, apply the same change to u.x before calling those functions."
+        },
+        {
+          "name": "u",
+          "description_en": "Pair of numbers between 0 and 1."
+        }
+      ],
+      "returns_en": "",
+      "related": [
+        "sample_direction_uniform",
+        "sample_direction_cone",
+        "sample_sphere_uniform",
+        "sample_sphere_cone",
+        "rand"
+      ],
+      "official_examples": []
+    },
+    {
+      "id": "sample_hypersphere_cone",
+      "name": "sample_hypersphere_cone",
+      "category": "Sampling",
+      "summary_en": "Generates a uniform vector4 with length < 1, within maxangle of center, given a vector4 of uniform numbers between 0 and 1.",
+      "signatures": [
+        "vector4 sample_hypersphere_cone(vector4 center, float maxangle, vector4 u)"
+      ],
+      "description_en": [
+        "Returns a vector4 of length < 1, based on u. Given uniform random u vectors of four values in [0,1), the returned vectors will be uniform random and continuous with respect to u inside the unit hypersphere, in the hypervolume within maxangle of the direction indicated by center."
+      ],
+      "arguments": [
+        {
+          "name": "center",
+          "description_en": "Direction in the center of the cone. This does not need to be normalized."
+        },
+        {
+          "name": "maxangle",
+          "description_en": "Maximum angle, in radians, away from center that any sample of the cone will be, so long as all u values are between 0 and 1."
+        },
+        {
+          "name": "u",
+          "description_en": "Four numbers between 0 and 1."
+        }
+      ],
+      "returns_en": "",
+      "related": [
+        "sample_circle_edge_uniform",
+        "sample_direction_uniform",
+        "sample_orientation_uniform",
+        "sample_circle_uniform",
+        "sample_sphere_uniform",
+        "sample_hypersphere_uniform",
+        "sample_circle_arc",
+        "sample_direction_cone",
+        "sample_orientation_cone",
+        "sample_circle_slice",
+        "sample_sphere_cone"
+      ],
+      "official_examples": []
+    },
+    {
+      "id": "sample_hypersphere_uniform",
+      "name": "sample_hypersphere_uniform",
+      "category": "Sampling",
+      "summary_en": "Generates a uniform vector4 with length < 1, given a vector4 of uniform numbers between 0 and 1.",
+      "signatures": [
+        "vector4 sample_hypersphere_uniform(vector4 u)"
+      ],
+      "description_en": [
+        "Returns a vector4 of length < 1, based on u. Given uniform random u vectors of four values in [0,1), the returned vectors will be uniform random and continuous with respect to u inside the unit hypersphere."
+      ],
+      "arguments": [
+        {
+          "name": "u",
+          "description_en": "Four numbers between 0 and 1."
+        }
+      ],
+      "returns_en": "",
+      "related": [
+        "sample_circle_edge_uniform",
+        "sample_direction_uniform",
+        "sample_orientation_uniform",
+        "sample_circle_uniform",
+        "sample_sphere_uniform",
+        "sample_circle_arc",
+        "sample_direction_cone",
+        "sample_orientation_cone",
+        "sample_circle_slice",
+        "sample_sphere_cone",
+        "sample_hypersphere_cone"
+      ],
+      "official_examples": []
+    },
+    {
+      "id": "sample_light",
+      "name": "sample_light",
+      "category": "Sampling",
+      "summary_en": "Samples a 3D position on a light source and runs the light shader at that point.",
+      "signatures": [
+        "int sample_light(int lightid, vector pos, vector sam, float time, vector &pos, vector &clr, float &scale, ...)"
+      ],
+      "description_en": [
+        "The function modifies the values of the following arguments:",
+        "Tip\n\nIf you are using sample_light to generate light colors, for example to reproduce the Cl values that would be produced by a illuminance loop, you will need to normalize clr to scale:\n\nclr *= scale / luminance(clr);"
+      ],
+      "arguments": [
+        {
+          "name": "lightid",
+          "description_en": "An integer identifying a light. You can get a list of light IDs for lights affecting the currently shaded surface with getlights."
+        },
+        {
+          "name": "pos",
+          "description_en": "The surface point from which lights should be sampled. Area light sources will attempt to distribute samples by solid angle from the position - that is, light geometry that is closer to the position will receive more samples."
+        },
+        {
+          "name": "sam",
+          "description_en": "A vector of random values, such as those generated by nextsample. Currently only the first 2 components of sam are used. Different values of sam translate into different random positions on the geometry of the light source."
+        },
+        {
+          "name": "time",
+          "description_en": "Time to shade at."
+        },
+        {
+          "name": "pos",
+          "description_en": "The sampled position on the light source."
+        },
+        {
+          "name": "clr",
+          "description_en": "The light color set by the light shader."
+        },
+        {
+          "name": "scale",
+          "description_en": "The light average hemispherical intensity (for area lights)."
+        }
+      ],
+      "returns_en": "A component bitmask indicating what types of component bounces the light affects.",
+      "related": [
+        "getlights",
+        "intersect_lights",
+        "nextsample",
+        "ambient",
+        "atten",
+        "fastshadow",
+        "filtershadow",
+        "getlight",
+        "getlightid",
+        "getlightname",
+        "getlightscope",
+        "getmaterial",
+        "getphotonlight",
+        "getscope",
+        "haslight",
+        "integratehoseksky",
+        "interpolate",
+        "irradiance",
+        "lightbounces",
+        "lightid",
+        "occlusion",
+        "sample_geometry",
+        "sample_photon",
+        "setcurrentlight",
+        "shadow_light",
+        "storelightexport",
+        "albedo",
+        "ashikhmin",
+        "blinn",
+        "bouncelabel",
+        "bouncemask",
+        "chiang",
+        "chiang_fur",
+        "cone",
+        "create_cdf",
+        "create_pdf",
+        "diffuse",
+        "eval_bsdf",
+        "getbounces",
+        "getcomponents",
+        "ggx",
+        "hair",
+        "mask_bsdf",
+        "matchvex_blinn",
+        "matchvex_specular",
+        "medulla_diffuse",
+        "nbouncetypes",
+        "newsampler",
+        "normal_bsdf",
+        "phong",
+        "phonglobe",
+        "sample_bsdf",
+        "sample_cdf",
+        "sheen",
+        "solid_angle",
+        "specular",
+        "split_bsdf",
+        "sssapprox",
+        "translucent",
+        "wireblinn",
+        "wirediffuse",
+        "spline_cdf"
+      ],
+      "official_examples": []
+    },
+    {
+      "id": "sample_lognormal",
+      "name": "sample_lognormal",
+      "category": "Sampling",
+      "summary_en": "Samples the log-normal distribution based on parameters of the underlying normal distribution.",
+      "signatures": [
+        "float sample_lognormal(float mu, float sigma, float u)",
+        "float sample_lognormal(float mu, float sigma, float minvalue, float maxvalue, float u)"
+      ],
+      "description_en": [
+        "minvalue,maxvalue\n\nWhen given, instead of sampling the full log-normal distribution, the distribution with its range limited to [minvalue,maxvalue] will be sampled.",
+        "Samples the log-normal distribution with the specified mu and sigma, optionally with a minvalue and maxvalue. To use parameters that are more understandable, median and stddev, please use sample_lognormal_by_median. Given uniform random u values in [0,1), this will return log-normally distributed random numbers. The return value will be monotone increasing with respect to u.",
+        "The log-normal distribution is sampled by sampling a normal distribution and exponentiating the result, giving a value that is always positive, so this distribution is often used for generating random point scales."
+      ],
+      "arguments": [
+        {
+          "name": "mu",
+          "description_en": "The mean of the underlying normal distribution."
+        },
+        {
+          "name": "sigma",
+          "description_en": "The standard deviation of the underlying normal distribution."
+        },
+        {
+          "name": "u",
+          "description_en": "A number in the range [0,1)."
+        }
+      ],
+      "returns_en": "",
+      "related": [
+        "sample_lognormal_by_median",
+        "sample_normal",
+        "rand",
+        "sample_exponential",
+        "sample_cauchy",
+        "sample_discrete",
+        "sample_direction_uniform",
+        "log",
+        "exp"
+      ],
+      "official_examples": []
+    },
+    {
+      "id": "sample_lognormal_by_median",
+      "name": "sample_lognormal_by_median",
+      "category": "Sampling",
+      "summary_en": "Samples the log-normal distribution based on median and standard deviation.",
+      "signatures": [
+        "float sample_lognormal_by_median(float median, float stddev, float u)",
+        "float sample_lognormal_by_median(float origmedian, float origstddev, float minvalue, float maxvalue, float u)"
+      ],
+      "description_en": [
+        "minvalue,maxvalue\n\nWhen given, instead of sampling the full log-normal distribution, the distribution with its range limited to [minvalue,maxvalue] will be sampled.",
+        "Samples the log-normal distribution with the specified median and stddev, optionally with a minvalue and maxvalue. To use parameters mu and sigma of the underlying normal distribution instead of median and stddev, use sample_lognormal. Given uniform random u values in [0,1), this will return log-normally distributed random numbers. The return value will be monotone increasing with respect to u.",
+        "The log-normal distribution is sampled by sampling a normal distribution and exponentiating the result, giving a value that is always positive, so this distribution is often used for generating random point scales."
+      ],
+      "arguments": [
+        {
+          "name": "median",
+          "description_en": "The median of the distribution."
+        },
+        {
+          "name": "origmedian",
+          "description_en": "The median the distribution would have, were it not for minvalue and maxvalue, limiting the range."
+        },
+        {
+          "name": "stddev",
+          "description_en": "The standard deviation of the distribution."
+        },
+        {
+          "name": "origstddev",
+          "description_en": "The standard deviation (scale) the distribution would have, were it not for minvalue and maxvalue, limiting the range."
+        },
+        {
+          "name": "u",
+          "description_en": "A number in the range [0,1)."
+        }
+      ],
+      "returns_en": "",
+      "related": [
+        "sample_lognormal",
+        "sample_normal",
+        "rand",
+        "sample_exponential",
+        "sample_cauchy",
+        "sample_discrete",
+        "sample_direction_uniform",
+        "log",
+        "exp"
+      ],
+      "official_examples": []
+    },
+    {
+      "id": "sample_normal",
+      "name": "sample_normal",
+      "category": "Sampling",
+      "summary_en": "Samples the normal (Gaussian) distribution.",
+      "signatures": [
+        "float sample_normal(float u)",
+        "float sample_normal(float mean, float stddev, float u)",
+        "float sample_normal(float origmean, float origstddev, float minvalue, float maxvalue, float u)",
+        "vector2 sample_normal(vector2 u)",
+        "vector sample_normal(vector u)",
+        "vector4 sample_normal(vector4 u)"
+      ],
+      "description_en": [
+        "minvalue,maxvalue\n\nWhen given, instead of sampling the full normal distribution, the distribution with its range limited to [minvalue,maxvalue] will be sampled.",
+        "Samples the normal distribution with the specified mean and stddev, optionally with a minvalue and maxvalue. Given uniform random u values in [0,1), this will return normally distributed random numbers. The return value will be monotone increasing with respect to u.",
+        "The vector2, vector, and vector4 versions return multiple samples with mean 0 and standard deviation 1. The distribution of these vectors is naturally isotropic, i.e. rotating the distribution won’t change it, which can be useful in simulations. To add a maximum distance from the origin, while keeping the distribution isotropic, use:",
+        "sample_normal(0,1,0,maxdist,u.x) * sample_direction_uniform(set(u.y,u.z))"
+      ],
+      "arguments": [
+        {
+          "name": "u",
+          "description_en": "A number, or multiple numbers, in the range [0,1)."
+        },
+        {
+          "name": "mean",
+          "description_en": "The mean of the distribution, or 0 if not specified."
+        },
+        {
+          "name": "origmean",
+          "description_en": "The mean the distribution would have, were it not for minvalue and maxvalue, limiting the range."
+        },
+        {
+          "name": "stddev",
+          "description_en": "The standard deviation (scale) of the distribution, or 1 if not specified."
+        },
+        {
+          "name": "origstddev",
+          "description_en": "The standard deviation (scale) the distribution would have, were it not for minvalue and maxvalue, limiting the range."
+        }
+      ],
+      "returns_en": "",
+      "related": [
+        "rand",
+        "sample_exponential",
+        "sample_cauchy",
+        "sample_lognormal",
+        "sample_lognormal_by_median",
+        "sample_discrete",
+        "sample_direction_uniform"
+      ],
+      "official_examples": []
+    },
+    {
+      "id": "sample_orientation_cone",
+      "name": "sample_orientation_cone",
+      "category": "Sampling",
+      "summary_en": "Generates a uniform unit vector4, within maxangle of center, given a vector of uniform numbers between 0 and 1.",
+      "signatures": [
+        "vector4 sample_orientation_cone(vector4 center, float maxangle, vector u)"
+      ],
+      "description_en": [
+        "Returns a unit vector4, i.e. a vector4 of length 1, based on u. Given uniform random u vectors of three values in [0,1), the returned quaternion orientations will be uniform random and continuous with respect to u, in the region of orientations within maxangle of center."
+      ],
+      "arguments": [
+        {
+          "name": "center",
+          "description_en": "Orientation in the center of the cone. This does not need to be normalized."
+        },
+        {
+          "name": "maxangle",
+          "description_en": "Maximum angle, in radians, away from center that any sample of the cone will be, so long as all u values are between 0 and 1.\n\nNote\n\nThis angle is the maximum quaternion rotation angle between the orientation quaternion that the output represents and center, which is twice the Euclidean cone angle of the unit 4D hypersphere being sampled. A maxangle of π would sample all orientations, but only half of all 4D unit vectors; a maxangle of 2π would sample all 4D unit vectors."
+        },
+        {
+          "name": "u",
+          "description_en": "Three numbers between 0 and 1."
+        }
+      ],
+      "returns_en": "",
+      "related": [
+        "sample_circle_edge_uniform",
+        "sample_direction_uniform",
+        "sample_orientation_uniform",
+        "sample_circle_uniform",
+        "sample_sphere_uniform",
+        "sample_hypersphere_uniform",
+        "sample_circle_arc",
+        "sample_direction_cone",
+        "sample_circle_slice",
+        "sample_sphere_cone",
+        "sample_hypersphere_cone"
+      ],
+      "official_examples": []
+    }
+  ]
+}

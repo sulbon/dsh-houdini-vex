@@ -1,0 +1,335 @@
+{
+  "batch_id": "batch_042",
+  "functions": [
+    {
+      "id": "assert_enabled",
+      "summary_zh": "若 VEX 断言已启用（见 HOUDINI_VEX_ASSERT）则返回 1，未启用则返回 0。用于实现 assert 宏。",
+      "description_zh": [
+        "assert() 宏使用该函数，只在设置了 HOUDINI_VEX_ASSERT 时才执行断言：",
+        "#define assert(EXPR)    \\\n    if (assert_enabled()) { \\\n        if (!(EXPR)) print_once(sprintf('VEX Assertion Failed %s:%d - (%s)\\n', \\\n                __FILE__, __LINE__, #EXPR)); \\\n    }",
+        "你也可以用这个函数编写自己的 assert 宏（例如接入工作室自己的日志系统）。",
+        "更多信息请参阅 VEX 中的断言（assertions）用法。"
+      ],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "只在启用断言时做参数检查",
+          "code": "// Point Wrangle（Run Over: Points）\n// 只在启用 VEX 断言时检查参数，正式渲染时没有额外开销\nif (assert_enabled()) {\n    if (v@P.y < -1.0) {\n        printf(\"Assertion failed: point %d is below y = -1\\n\", @ptnum);\n    }\n}\n// 打印断言开关状态：0 表示当前未启用\nprintf(\"assert enabled: %d\\n\", assert_enabled());",
+          "note_zh": "在 wrangle 里先用 assert_enabled() 判断断言是否开启，再决定是否执行开销较大的检查，最后打印开关状态。"
+        }
+      ]
+    },
+    {
+      "id": "assign",
+      "summary_zh": "把 vector 或 matrix 的各分量高效地提取到 float 变量中。",
+      "description_zh": [
+        "该函数会用最后一个 vector 或 matrix 参数的分量覆盖传入的 float 变量。"
+      ],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "把点位置拆成分量再重新组合",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 把位置 v@P 的分量一次性拆到三个 float 变量\nfloat px, py, pz;\nassign(px, py, pz, v@P);\n// 改动 y 分量后重新拼成 vector 写回位置\nv@P = set(px, py + 1.0, pz);\nprintf(\"px = %g, py = %g, pz = %g\\n\", px, py, pz);",
+          "note_zh": "用 assign 把 vector 的三个分量拆到 px、py、pz，修改后再用 set 合并写回 @P。"
+        }
+      ]
+    },
+    {
+      "id": "error",
+      "summary_zh": "报告一个自定义的 VEX 运行时错误。",
+      "description_zh": [],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "报告带数值的运行时错误",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 用 error() 报告包含点号和数值的自定义错误\nstring attr = \"Cd\";\nfloat ymin = -0.001;\nif (v@P.y < ymin) {\n    error(\"point %d: P.y = %g is below limit %g (attr %s)\",\n          @ptnum, v@P.y, ymin, attr);\n}\nprintf(\"validation done\\n\");",
+          "note_zh": "当点的 y 坐标低于阈值时，用 error() 输出带格式化参数的运行时错误，否则正常结束。"
+        }
+      ]
+    },
+    {
+      "id": "forpoints",
+      "summary_zh": "在 image3d 上下文中遍历影响空间某点的 metaball 或粒子。",
+      "description_zh": [
+        "在 image3d 上下文中，如果指定了几何体（即 metaball 几何体或粒子），你可以遍历影响空间中某一点的各个 metaball。",
+        "forpoints ( position [, distance] ) {\n\n}",
+        "…其中 position 是表示空间中某一点的 vector。该语句会对传入位置处的每个 metaball/粒子执行一次。",
+        "如果指定了 distance，则会遍历该点指定距离范围内的所有 metaball/粒子。distance 参数是可选的，但可能使 shader 的执行变慢。",
+        "在循环内部，你可以调用 mdensity 和 mattrib 函数查询当前点的贡献，而不是取得“混合后”的值。",
+        "例如，下面的代码会取出对空间中该点贡献权重最大的 metaball 的点颜色：",
+        "float d = 0, max = 0;\nvector clr = 0;\nvector blended_color;\n\nforpoints ( P ) {\n    d = mdensity(P);\n    if (d > max) {\n        clr = mattrib(\"Cd\", P);\n        max = d;\n    }\n    blended_color = d * clr;\n}",
+        "注意，在 forpoints 循环内调用 mattrib 时，属性不会被 metaball 的 density 预先混合。"
+      ],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "遍历影响采样点的 metaball",
+          "code": "// Image3D Shader（Context: Image3d，metaball/粒子体积渲染）\n// 遍历影响当前空间点 P 的每个 metaball，累加密度\nfloat dens = 0;\nfloat best = 0;\nvector clr = {0, 0, 0};\nforpoints (P) {\n    float d = mdensity(P);\n    dens += d;\n    // 找出贡献最大的 metaball 的颜色\n    if (d > best) {\n        best = d;\n        clr = mattrib(\"Cd\", P);\n    }\n}\ndensity = dens;",
+          "note_zh": "forpoints 只能用于 image3d 上下文：这里对每个影响 P 的 metaball 查询密度与颜色，再把总密度写进 volume 的 density 输出。"
+        }
+      ]
+    },
+    {
+      "id": "getcomp",
+      "summary_zh": "提取 vector、matrix 类型或数组中的单个分量。",
+      "description_zh": [],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "从 vector、matrix 和数组中取分量",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 从 vector 中取单个分量（0 = x，1 = y，2 = z）\nfloat x = getcomp(v@P, 0);\n// 从 matrix3 中取第 1 行第 1 列\nmatrix3 m = ident();\nfloat m11 = getcomp(m, 1, 1);\n// 数组同样按 index 取值\nfloat vals[] = {10.0, 20.0, 30.0};\nfloat second = getcomp(vals, 1);\nprintf(\"x = %g, m11 = %g, vals[1] = %g\\n\", x, m11, second);",
+          "note_zh": "分别演示用 getcomp 读取 vector 分量、matrix3 的单个元素以及数组中的一项。"
+        }
+      ]
+    },
+    {
+      "id": "isbound",
+      "summary_zh": "VEX 参数可以被几何属性覆盖（前提是所渲染的几何体上存在该属性）。",
+      "description_zh": [
+        "VEX 中的参数可以被几何属性覆盖（前提是所渲染的几何体上存在该属性）。如果几何体覆盖了默认属性，该函数返回 1，否则返回 0。",
+        "注意\n\n尽管该函数在所有上下文中都有定义，但只在 Displacement、Surface 和 SOP 上下文中才有用。其他上下文",
+        "目前都无法把几何属性绑定到 VEX 变量。",
+        "例如，在一个 SOP 函数中：",
+        "sop\nmycolor(vector uv=0; string map=\"\")\n{\nif (isbound(\"uv\") && map != \"\")\n{\n    // User has texture coordinates here, so create\n    // velocity based on a texture map.\n    v = colormap(map, uv);\n}\nelse\n{\n    // No texture coordinates, so use a random value\n    v = random(id);\n}",
+        "注意\n\nisbound 并不告诉你属性是否存在，而是告诉你属性是否被绑定。如果你在 wrangle 里用 @a 绑定了 a，那么 isbound 在 CVEX 中就会按预期工作；没有 @a 时，CVEX 函数里就没有可绑定该属性的参数，因此它是未绑定的。"
+      ],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "检查 Cd 属性是否被绑定",
+          "code": "// Point Wrangle（Run Over: Points）\n// isbound 检查参数是否被几何属性绑定\nif (isbound(\"Cd\")) {\n    // 已绑定 Cd：沿用原颜色并稍作提亮\n    v@Cd = v@Cd * 1.2;\n} else {\n    // 未绑定：给一个默认灰色\n    v@Cd = set(0.5, 0.5, 0.5);\n}\nprintf(\"isbound(Cd) = %d\\n\", isbound(\"Cd\"));",
+          "note_zh": "wrangle 中 @Cd 存在时 isbound(\"Cd\") 为真，据此在沿用原色和写入默认灰色之间选择。"
+        }
+      ]
+    },
+    {
+      "id": "isvarying",
+      "summary_zh": "检查某个 VEX 变量是 varying 还是 uniform。",
+      "description_zh": [
+        "当给定变量是 varying 时返回 1，是 uniform 时返回 0。若变量在 VEX SIMD 数组的每个处理器上都可能有不同的值，它就是 varying。varying 值通常会让 shader 执行变慢，因此这个函数在调试 shader 性能时很有用。任何类型的变量都可以传给 isvarying()。"
+      ],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "对比 uniform 常量与 varying 属性",
+          "code": "// Point Wrangle（Run Over: Points）\n// 常量对所有 SIMD lane 都相同，应为 uniform\nfloat scale = 2.0;\n// 逐点读取的属性随处理器变化，应为 varying\nvector pos = v@P;\n// 返回 1 表示 varying，0 表示 uniform\nprintf(\"scale varying = %d\\n\", isvarying(scale));\nprintf(\"pos varying = %d\\n\", isvarying(pos));",
+          "note_zh": "用 isvarying 分别检查常量 scale 与逐点属性 pos，帮助判断 shader 里哪些计算会拖慢执行。"
+        }
+      ]
+    },
+    {
+      "id": "opend",
+      "summary_zh": "结束一个耗时操作。",
+      "description_zh": [
+        "通知 mantra：由 opstart 开始的耗时操作已经完成。传入 opstart 返回的值。",
+        "int op_handle = opstart(\"Performing long operation\");\nperform_long_operation();\nif (op_handle >= 0)\n    opend(op_handle);"
+      ],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "与 opstart 配对结束耗时操作",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 先用 opstart 开始耗时操作，拿回句柄\nint handle = opstart(\"Computing point colors\");\n// 真正的工作：逐点写入颜色属性\nv@Cd = set(1.0, 0.5, 0.0);\n// 完成后把同一个句柄传给 opend 收尾\nif (handle >= 0) {\n    opend(handle);\n}\nprintf(\"handle = %d\\n\", handle);",
+          "note_zh": "opstart 返回的句柄必须原样传给 opend；这里用 handle >= 0 判断是否启动成功再收尾。"
+        }
+      ]
+    },
+    {
+      "id": "opstart",
+      "summary_zh": "开始一个耗时操作。",
+      "description_zh": [
+        "通知 mantra：一个耗时操作开始了（operation start）。字符串参数会传给 mantra，可能会显示在 IPR 查看器中。",
+        "成功启动时函数返回一个非负整数。",
+        "返回的整数应在耗时操作完成时传给 opend()。",
+        "int started = opstart(\"Performing long operation\");\nperform_long_operation();\nif (started >= 0)\nopend(started);"
+      ],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "汇报耗时操作的开始",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 通知 mantra 开始耗时操作，消息会显示在 IPR 查看器中\nint started = opstart(\"Baking volume\");\n// 模拟实际的计算工作\nf@density = 1.0;\n// 只有成功启动（返回非负）才需要配对调用 opend\nif (started >= 0) {\n    opend(started);\n}",
+          "note_zh": "opstart 把操作名称交给 mantra 并返回句柄，操作完成后用同一句柄调用 opend。"
+        }
+      ]
+    },
+    {
+      "id": "pack_inttosafefloat",
+      "summary_zh": "把一个整数可逆地打包成有限、非 denormal 的 float。",
+      "description_zh": [
+        "该函数用于根据多边形汤（polygon soup）primitive 内部的多边形编号，求出指向该 primitive 的 uvw 向量的 w 分量。",
+        "• 满足 abs(i) <= (2^24) = 16,777,216 的整数，会被同值的 float 精确表示。\n• 满足 16,777,216 < abs(i) < (2^24) + 104*(2^23) = 889,192,448 的整数，会由更大的、非无穷的 float 表示。\n• 满足 889,192,448 <= abs(i) < (2^24) + 230*(2^23) = 1,946,157,056 的整数，会由很小的、非 denormal 的 float 表示。\n• 其他整数（abs(i) >= 1,946,157,056）无法被正确表示。"
+      ],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "把多边形编号打包成安全的 float",
+          "code": "// Point Wrangle（Run Over: Points）\n// 由内部多边形编号构造 uvw 的 w 分量\nint poly_id = @primnum * 4 + 2;\nfloat packed = pack_inttosafefloat(poly_id);\n// 打包结果是有限 float，可安全写进属性而不会出现 inf\nf@w_component = packed;\nprintf(\"poly %d -> %g\\n\", poly_id, packed);",
+          "note_zh": "把多边形编号用 pack_inttosafefloat 打包，再原样存进 float 属性，避免直接转换时出现无穷大。"
+        }
+      ]
+    },
+    {
+      "id": "print_once",
+      "summary_zh": "即使在循环中也只打印一次消息。",
+      "description_zh": [
+        "即使在循环中，传给该函数的字符串也只会被打印一次。这适合在循环第一次迭代前打印提示，而无需自己统计迭代次数。"
+      ],
+      "arguments_zh": [
+        "要打印的字符串。该字符串支持插值。如果需要把数值包含进来，请先用 sprintf 生成 ‹msg› 字符串。",
+        "默认情况下，多个 print_once() 调用点各自独立工作：如果两个不同调用点传入相同字符串，该字符串会打印两次（每个调用点一次）。开启 “global” 标志后，字符串会在所有 print_once() 实例之间统一查重。"
+      ],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "循环内只提示一次",
+          "code": "// Point Wrangle（Run Over: Points）\n// 循环里只提示一次，不会每个点都刷屏\nfor (int i = 0; i < 3; i++) {\n    print_once(\"Processing points\\n\");\n}\n// 第二个参数为 1 时，字符串在所有调用点之间全局去重\nprint_once(\"Global message\\n\", 1);\nprint_once(\"Global message\\n\", 1);",
+          "note_zh": "循环中重复调用 print_once 只输出一次；加上 global 标志后，重复的调用点也只会打印一次。"
+        }
+      ]
+    },
+    {
+      "id": "printf",
+      "summary_zh": "把值打印到启动 VEX 程序的控制台。",
+      "description_zh": [
+        "格式字符串是 C printf 格式字符串的简化版本。当字符串中出现 % 符号时，会按 % 之后字符指定的格式输出一个参数。参数的转换方式由单个字母指定：g、f、s、d、x、c、p。",
+        "可以在格式选项前加可选的前缀字符来控制输出格式。前缀的一般形式为 [flags][width][.precision][format]，其中 Flags 可以是：",
+        "• -：结果在字段内左对齐\n• +：数值前会加上正号 +。这一标志还有一个非标准行为：设置 + 标志时，字符串参数会被加上引号。\n• 0：对数值，用前导零填充字段。",
+        "Width\n\n宽度可由一个或多个十进制数字指定。也可以给出星号（*），此时宽度取自 printf 参数列表中的下一个值。\n\nPrecision\n\n精度可由一个或多个十进制数字指定。也可以给出星号（*），此时精度取自 printf 参数列表中的下一个值。",
+        "支持的不同格式字符如下",
+        "%g, %p, %c\n\n以“通用”形式打印整数、float、vector、vector4、matrix3、matrix 或 string。\n\n%f, %e, %E\n\n以浮点形式打印 float、vector、vector4、matrix3 或 matrix。\n\n%s\n\n打印字符串。\n\n%d, %i\n\n以十进制打印整数变量。\n\n%x, %X\n\n以十六进制打印整数变量，数值会带 “0x” 前缀（即 0×42）。\n\n%o\n\n以八进制打印整数变量。\n\n%%\n\n打印百分号（%）。"
+      ],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "打印字符串、整数与向量分量",
+          "code": "// Detail Wrangle（Run Over: Detail）\nstring label = \"point\";\nint count = npoints(0);\nvector color = set(0.25, 0.5, 0.75);\n// %s 打印字符串，%d 打印整数\nprintf(\"%s count: %d\\n\", label, count);\n// %g 以紧凑格式打印各浮点分量\nprintf(\"color = %g, %g, %g\\n\", color.x, color.y, color.z);\n// %+d 强制显示正负号，%.3f 固定三位小数\nprintf(\"signed = %+d, fixed = %.3f\\n\", count, color.y);",
+          "note_zh": "演示 %s、%d、%g、%+d 和 %.3f 几种常用格式，以及如何打印 vector 的各个分量。"
+        }
+      ]
+    },
+    {
+      "id": "ramp_lookup",
+      "summary_zh": "在指定位置求值一条 Houdini 风格的 ramp。",
+      "description_zh": [
+        "在给定位置对提供的 ramp 求值。ramp 可以是编码后的字符串，也可以是 basis、key、value 三个数组。"
+      ],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "打包 ramp 并在 0.25 处求值",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 用三个并行数组描述一条从黑到白的 ramp\nstring basis[] = {\"linear\", \"linear\"};\nfloat keys[] = {0.0, 1.0};\nvector c0 = set(0.0, 0.0, 0.0);\nvector c1 = set(1.0, 1.0, 1.0);\nvector vals[] = {c0, c1};\n// 打包成字符串后交给 ramp_lookup 求值\nstring ramp = ramp_pack(basis, keys, vals);\nv@Cd = ramp_lookup(0.25, ramp);",
+          "note_zh": "先用 ramp_pack 把 basis/key/value 数组编码成字符串，再用 ramp_lookup 取出 0.25 处的颜色。"
+        }
+      ]
+    },
+    {
+      "id": "ramp_pack",
+      "summary_zh": "把一组数组打包成字符串编码的 ramp。",
+      "description_zh": [
+        "Houdini 的各种操作通常把 ramp 打包成 JSON 格式的字符串。该函数会把 basis、position、value 三个数组打包进对应的字符串。"
+      ],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "把颜色 ramp 打包后存入 detail 属性",
+          "code": "// Point Wrangle（Run Over: Points）\n// 准备 basis、位置、vector 值三个数组\nstring basis[] = {\"constant\", \"linear\"};\nfloat pos[] = {0.0, 1.0};\nvector a = set(1.0, 0.0, 0.0);\nvector b = set(0.0, 0.0, 1.0);\nvector val[] = {a, b};\n// 打包成 JSON 字符串形式的 ramp\nstring ramp = ramp_pack(basis, pos, val);\n// 存进 detail 属性，方便下游节点读取\nsetdetailattrib(0, \"ramp\", ramp);",
+          "note_zh": "用 ramp_pack 把 vector 类型的 ramp 打包成字符串，并写入 detail 属性以便下游使用。"
+        }
+      ]
+    },
+    {
+      "id": "ramp_unpack",
+      "summary_zh": "把字符串编码的 ramp 解包成一组数组。",
+      "description_zh": [
+        "Houdini 的各种操作通常把 ramp 打包成 JSON 格式的字符串。该函数会把它们解包成 basis、position、value 三个数组，之后可以交给 spline 或 ramp_lookup 函数使用。"
+      ],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "打包再解包一条 float ramp",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 先打包一条 float 值 ramp 作为输入\nstring basis[] = {\"linear\", \"smooth\", \"linear\"};\nfloat pos[] = {0.0, 0.5, 1.0};\nfloat val[] = {0.0, 0.8, 1.0};\nstring ramp = ramp_pack(basis, pos, val);\n// 解包：三个数组按引用传入，由函数填充\nstring out_basis[]; float out_pos[]; float out_val[];\nramp_unpack(ramp, out_basis, out_pos, out_val);\nprintf(\"keys = %d, mid = %g\\n\", len(out_pos), out_val[1]);",
+          "note_zh": "ramp_unpack 以引用方式接收三个空数组，填充出 basis、位置和值，随后可交给 spline 或 ramp_lookup。"
+        }
+      ]
+    },
+    {
+      "id": "select",
+      "summary_zh": "根据条件返回两个参数之一。",
+      "description_zh": [
+        "如果条件为真则返回 a，为假则返回 b。",
+        "select 与 if 语句的区别在于：无论条件的值是什么，select 都会对 a 和 b 求值。恰当地使用 select 可以避免比较判断，让更多代码被转换成原生代码。"
+      ],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "按条件选择颜色与数值",
+          "code": "// Point Wrangle（Run Over: Points）\n// 条件为真取 a，为假取 b（两侧都会被求值）\nfloat a = 1.0;\nfloat b = 2.0;\nfloat value = select(v@P.y > 0.0, a, b);\n// vector 同样适用：按点号奇偶选择颜色\nvector red = set(1.0, 0.0, 0.0);\nvector blue = set(0.0, 0.0, 1.0);\nv@Cd = select(@ptnum % 2 == 0, red, blue);",
+          "note_zh": "先用 select 在两个 float 之间取值，再用它按点号奇偶为 @Cd 选择红或蓝。"
+        }
+      ]
+    },
+    {
+      "id": "set",
+      "summary_zh": "根据参数创建新的值，例如用各分量创建 vector。",
+      "description_zh": [
+        "set() 函数有多种形式，可以进行许多不同类型的转换。",
+        "Tip\n\n在 Houdini 中填充 matrix 时，数值先横向填满第一行，再填第二行，依此类推（“行优先”/row-major）。"
+      ],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "构造 vector 与 matrix3 并拆分",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 用三个分量构造 vector\nvector v = set(1.0, 2.0, 3.0);\n// 用三行构造 matrix3（Houdini 为行优先）\nmatrix3 m = set(v, set(0.0, 1.0, 0.0), set(0.0, 0.0, 1.0));\n// 反向把 matrix3 拆成三个行 vector\nvector rows[] = set(m);\nprintf(\"v = %g, %g, %g; rows = %d\\n\", v.x, v.y, v.z, len(rows));",
+          "note_zh": "用 set 从 float 分量构造 vector、从行 vector 构造 matrix3，再把 matrix3 拆回行 vector 数组。"
+        }
+      ]
+    },
+    {
+      "id": "setcomp",
+      "summary_zh": "设置 vector 或 matrix 的单个分量，或数组中的某一项。",
+      "description_zh": [],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "修改 vector 分量和数组元素",
+          "code": "// Point Wrangle（Run Over: Points）\n// 复制位置后单独抬高 y 分量\nvector pos = v@P;\nsetcomp(pos, getcomp(pos, 1) + 0.5, 1);\n// 数组元素也可以直接用 setcomp 替换\nfloat vals[] = {1.0, 2.0, 3.0};\nsetcomp(vals, 9.0, 2);\nv@P = pos;\nprintf(\"vals[2] = %g\\n\", vals[2]);",
+          "note_zh": "setcomp 按索引改写 vector 的分量，也可以替换数组中的指定元素，例如把 vals[2] 设为 9。"
+        }
+      ]
+    }
+  ]
+}

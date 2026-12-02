@@ -1,0 +1,157 @@
+{
+  "batch_id": "batch_050",
+  "functions": [
+    {
+      "id": "usd_iprimvarelementsize",
+      "summary_zh": "直接返回 USD prim 上或其祖先上的 primvar 的 element size。",
+      "description_zh": [
+        "该函数返回直接存在于给定 prim 上、或从 prim 祖先继承而来的 primvar 的 element size。",
+        "primvar 的 element size 只对数组 primvar 有意义，但它并不表示数组的长度。它指定把多少个连续的数组元素视为一个原子元素，以便在 gprim 上进行插值。因此在 mesh 上，数组长度与 element size 的关系为 array_length = element_size * face_count。",
+        "大多数情况下，element size 为 1。",
+        "注意，element size 是 USD 的概念，与 usd_iprimvarsize 得到的 VEX tuple size 或 usd_iprimvarlen 得到的 VEX 数组长度并不相同。"
+      ],
+      "arguments_zh": [
+        "在节点（例如 wrangle LOP）上下文中运行时，该参数可以是一个整数，表示要读取 stage 的输入编号（从 0 开始）。该整数等价于引用特定输入的字符串形式，例如 “opinput:0”。\n\n也可以用它引用一个 USD 文件（例如 “/path/to/file.usd”），或用 op: 作为路径前缀引用另一个 LOP 节点 cook 出的 stage（例如 “op:/stage/lop_node”）。",
+        "prim 的路径。",
+        "primvar 名称（不含命名空间）。"
+      ],
+      "returns_zh": "该 primvar 的 element size。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "查询 mesh 上 uv primvar 的 element size",
+          "code": "// Wrangle LOP（Run Over: Primitives），第 0 输入为 stage\nstring primpath = \"/geo/box\";        // 要查询的 prim 路径\nstring pname = \"uv\";                 // primvar 名称（不含命名空间）\n// element size 表示多少个连续数组元素被当作一个原子元素参与插值\nint esize = usd_iprimvarelementsize(0, primpath, pname);\nprintf(\"%s 的 element size = %d\\n\", pname, esize);\n// 与 tuple size、数组长度对比：三者含义不同\nprintf(\"tuple size = %d, array length = %d\\n\",\n       usd_iprimvarsize(0, primpath, pname),\n       usd_iprimvarlen(0, primpath, pname));",
+          "note_zh": "在 LOP Wrangle 中读取 /geo/box 上 uv primvar 的 element size，并与 tuple size、数组长度对比，说明三者是不同的概念。"
+        }
+      ]
+    },
+    {
+      "id": "usd_iprimvarindices",
+      "summary_zh": "直接返回 USD prim 上或其祖先上的带索引 primvar 的索引数组。",
+      "description_zh": [
+        "该函数返回直接存在于给定 prim 上、或从 prim 祖先继承而来的带索引 primvar 的索引数组。"
+      ],
+      "arguments_zh": [
+        "在节点（例如 wrangle LOP）上下文中运行时，该参数可以是一个整数，表示要读取 stage 的输入编号（从 0 开始）。该整数等价于引用特定输入的字符串形式，例如 “opinput:0”。\n\n也可以用它引用一个 USD 文件（例如 “/path/to/file.usd”），或用 op: 作为路径前缀引用另一个 LOP 节点 cook 出的 stage（例如 “op:/stage/lop_node”）。",
+        "prim 的路径。",
+        "primvar 名称（不含命名空间）。",
+        "用于计算该 attribute 的 USD 时间码。USD 时间码大致对应 Houdini 中的一帧。若未指定，则使用当前帧对应的时间码。"
+      ],
+      "returns_zh": "带索引 primvar 的索引数组；若该 primvar 不存在或并非带索引，则返回 0/空值。如果想检查 primvar 是否存在，请使用 usd_isiprimvar；如果想检查它是否带索引，请使用 usd_isindexediprimvar。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "读取带索引 primvar 的索引数组",
+          "code": "// Wrangle LOP（Run Over: Primitives），第 0 输入为 stage\nstring primpath = \"/geo/box\";          // 目标 prim 路径\nstring pname = \"uv\";                   // primvar 名称\n// 先确认它存在且是带索引的 primvar\nif (usd_isiprimvar(0, primpath, pname) && usd_isindexediprimvar(0, primpath, pname))\n{\n    int idx[] = usd_iprimvarindices(0, primpath, pname);   // 索引数组\n    printf(\"%s 共有 %d 个索引\\n\", pname, len(idx));\n    if (len(idx) > 0)\n        printf(\"第一个索引 = %d\\n\", idx[0]);\n}",
+          "note_zh": "先判断 primvar 是否存在且带索引，再用 usd_iprimvarindices 取回索引数组并打印长度与首元素。"
+        }
+      ]
+    },
+    {
+      "id": "usd_iprimvarinterpolation",
+      "summary_zh": "直接返回 USD prim 上或其祖先上的 primvar 的插值方式。",
+      "description_zh": [
+        "该函数返回直接存在于给定 prim 上、或从 prim 祖先继承而来的 primvar 的插值方式，例如 “constant”、“varying” 等。"
+      ],
+      "arguments_zh": [
+        "在节点（例如 wrangle LOP）上下文中运行时，该参数可以是一个整数，表示要读取 stage 的输入编号（从 0 开始）。该整数等价于引用特定输入的字符串形式，例如 “opinput:0”。\n\n也可以用它引用一个 USD 文件（例如 “/path/to/file.usd”），或用 op: 作为路径前缀引用另一个 LOP 节点 cook 出的 stage（例如 “op:/stage/lop_node”）。",
+        "prim 的路径。",
+        "primvar 名称（不含命名空间）。"
+      ],
+      "returns_zh": "该 primvar 的插值方式。标准的插值方式有：\n\n• “constant”——整个表面取同一个值（即 detail）\n• “uniform”——每个 uv patch 或每个面取一个值（即 primitive）\n• “vertex”——使用表面的基函数在每个 vertex 之间插值（即 point）\n• “varying”——在 uv patch 或面内插值四个值（即 vertex）\n• “faceVarying”——对于多边形和细分曲面，在 mesh 的每个面内插值四个值（即 vertex）",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "查询 primvar 的插值方式",
+          "code": "// Wrangle LOP（Run Over: Primitives），第 0 输入为 stage\nstring primpath = \"/geo/box\";\nstring pname = \"uv\";\n// 返回 \"constant\"、\"uniform\"、\"vertex\"、\"varying\"、\"faceVarying\" 等\nstring interp = usd_iprimvarinterpolation(0, primpath, pname);\nprintf(\"%s 的插值方式 = %s\\n\", pname, interp);\nif (interp == \"faceVarying\")\n    printf(\"每个面独立取值，顶点之间不做插值\\n\");\nelse if (interp == \"constant\")\n    printf(\"整个 prim 共用一个值\\n\");",
+          "note_zh": "读取 uv primvar 的插值方式字符串，并按取值打印不同说明。"
+        }
+      ]
+    },
+    {
+      "id": "usd_iprimvarlen",
+      "summary_zh": "直接返回 USD prim 上或其祖先上的数组 primvar 的长度。",
+      "description_zh": [
+        "该函数返回直接存在于给定 prim 上、或从 prim 祖先继承而来的某个 primvar 的长度。",
+        "对于数组 primvar，它是数组的长度；对于非数组 primvar，长度为 1。"
+      ],
+      "arguments_zh": [
+        "在节点（例如 wrangle LOP）上下文中运行时，该参数可以是一个整数，表示要读取 stage 的输入编号（从 0 开始）。该整数等价于引用特定输入的字符串形式，例如 “opinput:0”。\n\n也可以用它引用一个 USD 文件（例如 “/path/to/file.usd”），或用 op: 作为路径前缀引用另一个 LOP 节点 cook 出的 stage（例如 “op:/stage/lop_node”）。",
+        "prim 的路径。",
+        "primvar 名称（不含命名空间）。",
+        "用于计算该 attribute 的 USD 时间码。USD 时间码大致对应 Houdini 中的一帧。若未指定，则使用当前帧对应的时间码。"
+      ],
+      "returns_zh": "数组 primvar 的长度；若该 primvar 不是数组则返回 1；若该 primvar 不存在则返回 0。可以用 usd_isarrayprimvar 检查该 primvar 是否为数组。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "读取数组 primvar 的长度",
+          "code": "// Wrangle LOP（Run Over: Primitives），第 0 输入为 stage\nstring primpath = \"/geo/box\";\n// 数组 primvar 返回数组长度\nint uvlen = usd_iprimvarlen(0, primpath, \"uv\");\nprintf(\"uv 的数组长度 = %d\\n\", uvlen);\n// 非数组 primvar 长度为 1，不存在的 primvar 返回 0\nprintf(\"Cd 的长度 = %d\\n\", usd_iprimvarlen(0, primpath, \"Cd\"));\nprintf(\"不存在的 foo 的长度 = %d\\n\", usd_iprimvarlen(0, primpath, \"foo\"));",
+          "note_zh": "对比数组 primvar、非数组 primvar 与不存在的 primvar 调用 usd_iprimvarlen 时的返回值：数组长度、1 和 0。"
+        }
+      ]
+    },
+    {
+      "id": "usd_iprimvarnames",
+      "summary_zh": "返回直接位于给定 USD prim 上或其祖先上的可用 primvar 名称。",
+      "description_zh": [
+        "该函数返回直接存在于给定 prim 上、或从 prim 祖先继承而来的 primvar 名称。"
+      ],
+      "arguments_zh": [
+        "在节点（例如 wrangle LOP）上下文中运行时，该参数可以是一个整数，表示要读取 stage 的输入编号（从 0 开始）。该整数等价于引用特定输入的字符串形式，例如 “opinput:0”。\n\n也可以用它引用一个 USD 文件（例如 “/path/to/file.usd”），或用 op: 作为路径前缀引用另一个 LOP 节点 cook 出的 stage（例如 “op:/stage/lop_node”）。",
+        "prim 的路径。"
+      ],
+      "returns_zh": "包含该 prim 及其祖先的 primvar 名称的字符串数组。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "列出 prim 及其祖先上的 primvar 名称",
+          "code": "// Wrangle LOP（Run Over: Primitives），第 0 输入为 stage\nstring primpath = \"/geo/box\";\n// 返回直接在该 prim 上以及从其祖先继承的 primvar 名称\nstring names[] = usd_iprimvarnames(0, primpath);\nprintf(\"%s 上可用 primvar 共 %d 个\\n\", primpath, len(names));\nforeach (string n; names)\n    printf(\"  primvar: %s\\n\", n);",
+          "note_zh": "用 usd_iprimvarnames 取回 primvar 名称数组，并逐个打印，便于检查继承来的 primvar。"
+        }
+      ]
+    },
+    {
+      "id": "usd_iprimvarsize",
+      "summary_zh": "直接返回 USD prim 上或其祖先上的 primvar 的 tuple size。",
+      "description_zh": [
+        "该函数返回直接存在于给定 prim 上、或从 prim 祖先继承而来的 primvar 的 tuple size。如果该 primvar 是数组，则返回数组元素的 tuple size，例如对向量类型来说就是分量个数。"
+      ],
+      "arguments_zh": [
+        "在节点（例如 wrangle LOP）上下文中运行时，该参数可以是一个整数，表示要读取 stage 的输入编号（从 0 开始）。该整数等价于引用特定输入的字符串形式，例如 “opinput:0”。\n\n也可以用它引用一个 USD 文件（例如 “/path/to/file.usd”），或用 op: 作为路径前缀引用另一个 LOP 节点 cook 出的 stage（例如 “op:/stage/lop_node”）。",
+        "prim 的路径。",
+        "primvar 名称（不含命名空间）。"
+      ],
+      "returns_zh": "该 primvar 的 tuple size。\n\n• 对于向量类型，它是分量个数。\n• 对于 integer、float 或 string，返回 1。\n• 对于数组 primvar，返回其元素的 tuple size。\n\n若该 primvar 不存在，返回 0。\n\n如果想获取数组 primvar 的长度，请使用 usd_iprimvarlen。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "查询 primvar 的 tuple size",
+          "code": "// Wrangle LOP（Run Over: Primitives），第 0 输入为 stage\nstring primpath = \"/geo/box\";\n// vector3f 类型返回 3，float 等标量类型返回 1\nprintf(\"Cd 的 tuple size = %d\\n\", usd_iprimvarsize(0, primpath, \"Cd\"));\nprintf(\"uv 的 tuple size = %d\\n\", usd_iprimvarsize(0, primpath, \"uv\"));\n// 不存在的 primvar 返回 0\nif (usd_iprimvarsize(0, primpath, \"foo\") == 0)\n    printf(\"foo 不存在\\n\");",
+          "note_zh": "读取 Cd 与 uv 的 tuple size（分别为 3 和 2），并用返回值 0 判断 primvar 是否存在。"
+        }
+      ]
+    },
+    {
+      "id": "usd_iprimvartimesamples",
+      "summary_zh": "返回在给定 prim 上或其祖先上写入 primvar 取值的时间码。",
+      "description_zh": [
+        "该函数返回一个时间码数组，这些时间码是直接存在于给定 prim 上、或从 prim 祖先继承而来的 primvar 的取值被写入的时刻。"
+      ],
+      "arguments_zh": [
+        "在节点（例如 wrangle LOP）上下文中运行时，该参数可以是一个整数，表示要读取 stage 的输入编号（从 0 开始）。该整数等价于引用特定输入的字符串形式，例如 “opinput:0”。\n\n也可以用它引用一个 USD 文件（例如 “/path/to/file.usd”），或用 op: 作为路径前缀引用另一个 LOP 节点 cook 出的 stage（例如 “op:/stage/lop_node”）。",
+        "prim 的路径。",
+        "primvar 名称。"
+      ],
+      "returns_zh": "该 primvar 的取值被写入的时间码数组；若该 primvar 不存在或没有 time sample，则返回空数组。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "列出 primvar 的时间码",
+          "code": "// Wrangle LOP（Run Over: Primitives），第 0 输入为 stage\nstring primpath = \"/geo/box\";\nstring pname = \"P\";\n// 返回该 primvar 写入取值的时间码；无 time sample 时为空数组\nfloat times[] = usd_iprimvartimesamples(0, primpath, pname);\nprintf(\"%s 共有 %d 个 time sample\\n\", pname, len(times));\nforeach (float t; times)\n    printf(\"  timecode = %f\\n\", t);",
+          "note_zh": "用 usd_iprimvartimesamples 取回 P primvar 的时间码数组，并逐个打印，用于确认动画数据的采样范围。"
+        }
+      ]
+    }
+  ]
+}

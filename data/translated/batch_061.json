@@ -1,0 +1,177 @@
+{
+  "batch_id": "batch_061",
+  "functions": [
+    {
+      "id": "usd_setpurpose",
+      "summary_zh": "设置 primitive 的 purpose。",
+      "description_zh": [
+        "此函数设置 primitive 的 purpose，例如 “default”、“render”、“proxy”、“guide” 等。"
+      ],
+      "arguments_zh": [
+        "要写入的 stage 的句柄。目前唯一有效的值是 0，表示节点中的当前 stage。（该参数将来可能用于写入其他 stage。）",
+        "primitive 的路径。",
+        "要设置的 primitive 的 purpose。"
+      ],
+      "returns_zh": "成功时返回 stagehandle 的值，失败时返回 -1。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "把 primitive 的 purpose 设为 render",
+          "code": "// Detail Wrangle（Run Over: Detail，LOP 中）\n// 第一个参数 0 表示当前节点正在处理的 stage\nstring primpath = \"/geo/box1\";\n// 把该 primitive 的 purpose 设为 render，使其只在最终渲染时出现\nint result = usd_setpurpose(0, primpath, \"render\");\nif (result == -1)\n    printf(\"设置 purpose 失败：%s\\n\", primpath);\nelse\n    // 读回 purpose 确认写入结果\n    printf(\"%s 的 purpose 现在是 %s\\n\", primpath, usd_purpose(0, primpath));\n",
+          "note_zh": "在 LOP 的 Detail Wrangle 中把 /geo/box1 的 purpose 设为 render，再用 usd_purpose 读回验证。"
+        }
+      ]
+    },
+    {
+      "id": "usd_setrelationshiptargets",
+      "summary_zh": "设置 primitive 上某个 relationship 的 target。",
+      "description_zh": [
+        "此函数设置 primitive 上 relationship 的 target。"
+      ],
+      "arguments_zh": [
+        "要写入的 stage 的句柄。目前唯一有效的值是 0，表示节点中的当前 stage。（该参数将来可能用于写入其他 stage。）",
+        "primitive 的路径。",
+        "relationship 的名称。",
+        "要设置到该 relationship 上的目标路径。"
+      ],
+      "returns_zh": "成功时返回 stagehandle 的值，失败时返回 -1。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "重设材质绑定关系的 target",
+          "code": "// Detail Wrangle（Run Over: Detail，LOP 中）\nstring primpath = \"/geo/box1\";\nstring relname = \"material:binding\";\n// 先确认该 relationship 已经存在，避免在错误的路径上写入\nif (usd_isrelationship(0, primpath, relname)) {\n    // targets 会整体替换关系里原有的目标\n    string targets[] = {\"/materials/red\", \"/materials/blue\"};\n    int result = usd_setrelationshiptargets(0, primpath, relname, targets);\n    printf(\"设置 %s 的 target 返回 %d\\n\", relname, result);\n}\n",
+          "note_zh": "检查 /geo/box1 上存在 material:binding 关系后，把它的 target 一次改为两个材质路径。"
+        }
+      ]
+    },
+    {
+      "id": "usd_settransformorder",
+      "summary_zh": "设置 primitive 的变换顺序。",
+      "description_zh": [
+        "此函数设置 primitive 的变换顺序。变换顺序是一系列变换操作的序列，其完整名称以字符串数组的形式存储在 xformOpOrder attribute 中，因此该函数设置的就是这个 attribute。"
+      ],
+      "arguments_zh": [
+        "要写入的 stage 的句柄。目前唯一有效的值是 0，表示节点中的当前 stage。（该参数将来可能用于写入其他 stage。）",
+        "primitive 的路径。",
+        "要在 primitive 上设置的变换顺序，即一组变换操作的完整名称。"
+      ],
+      "returns_zh": "成功时返回 stagehandle 的值，失败时返回 -1。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "写入并读回变换顺序",
+          "code": "// Detail Wrangle（Run Over: Detail，LOP 中）\nstring primpath = \"/geo/box1\";\n// 数组元素是完整的变换操作名，书写顺序即运算顺序\nstring order[] = {\"xformOp:translate\", \"xformOp:rotateXYZ\", \"xformOp:scale\"};\nint result = usd_settransformorder(0, primpath, order);\nprintf(\"设置变换顺序返回 %d\\n\", result);\n// 读回 xformOpOrder，确认三个操作都已写入\nstring current[] = usd_transformorder(0, primpath);\nprintf(\"%s 现在有 %d 个变换操作\\n\", primpath, len(current));\n",
+          "note_zh": "为 /geo/box1 设置 translate、rotateXYZ、scale 三个操作的顺序，并用 usd_transformorder 读回长度验证。"
+        }
+      ]
+    },
+    {
+      "id": "usd_settransformreset",
+      "summary_zh": "设置或清除 primitive 的 transform reset 标志。",
+      "description_zh": [
+        "此函数设置 primitive 的 transform reset 标志，即该 primitive 是以世界坐标系作为初始空间，还是从父级继承空间变换（默认）。"
+      ],
+      "arguments_zh": [
+        "要写入的 stage 的句柄。目前唯一有效的值是 0，表示节点中的当前 stage。（该参数将来可能用于写入其他 stage。）",
+        "primitive 的路径。",
+        "如果为 1，primitive 的变换会被重置，即以世界坐标系作为初始空间；如果为 0，则从父级继承空间变换。"
+      ],
+      "returns_zh": "成功时返回 stagehandle 的值，失败时返回 -1。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "重置变换并读回标志",
+          "code": "// Detail Wrangle（Run Over: Detail，LOP 中）\nstring primpath = \"/geo/box1\";\n// flag = 1：以世界坐标系为初始空间，不再继承父级变换\nint result = usd_settransformreset(0, primpath, 1);\nprintf(\"设置 transform reset 返回 %d\\n\", result);\n// 读回当前标志：1 表示已重置，0 表示仍继承父级空间\nint flag = usd_istransformreset(0, primpath);\nprintf(\"%s 的 transform reset 标志为 %d\\n\", primpath, flag);\n",
+          "note_zh": "把 /geo/box1 的变换重置到世界空间，再用 usd_istransformreset 读回标志确认。"
+        }
+      ]
+    },
+    {
+      "id": "usd_setvariantselection",
+      "summary_zh": "在给定的 variant set 中选择 variant。",
+      "description_zh": [
+        "此函数在给定的 variant set 中选择 variant。"
+      ],
+      "arguments_zh": [
+        "要写入的 stage 的句柄。目前唯一有效的值是 0，表示节点中的当前 stage。（该参数将来可能用于写入其他 stage。）",
+        "primitive 的路径。",
+        "variant set 的名称。",
+        "要选择的 variant 的名称。"
+      ],
+      "returns_zh": "成功时返回 stagehandle 的值，失败时返回 -1。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "选择 modelVariant 的 high 分支",
+          "code": "// Detail Wrangle（Run Over: Detail，LOP 中）\nstring primpath = \"/geo/asset\";\n// 该 prim 上所有的 variant set 名称\nstring sets[] = usd_variantsets(0, primpath);\nprintf(\"共有 %d 个 variant set\\n\", len(sets));\n// 在 modelVariant 集合中选择 high 分支\nint result = usd_setvariantselection(0, primpath, \"modelVariant\", \"high\");\n// 读回当前选择，确认写入生效\nprintf(\"选择返回 %d，当前选中 %s\\n\", result,\n       usd_variantselection(0, primpath, \"modelVariant\"));\n",
+          "note_zh": "列出 /geo/asset 上的 variant set，选择 modelVariant 中的 high，并用 usd_variantselection 读回。"
+        }
+      ]
+    },
+    {
+      "id": "usd_setvisibility",
+      "summary_zh": "将 primitive 配置为可见、不可见，或继承父级的可见性。",
+      "description_zh": [
+        "此函数使 primitive 可见或不可见，或将其配置为继承父级的可见性。",
+        "使 primitive 可见可能需要修改其各级祖先的可见性状态，而使其不可见或配置为继承父级可见性则只需设置它自己的 attribute。",
+        "注意：此函数与 usd_setvisible() 类似，后者等价于以可见或不可见的代码调用本函数。"
+      ],
+      "arguments_zh": [
+        "要写入的 stage 的句柄。目前唯一有效的值是 0，表示节点中的当前 stage。（该参数将来可能用于写入其他 stage。）",
+        "primitive 的路径。",
+        "可见性的数字代码\n\n• 0 - 使 primitive 不可见\n• 1 - 将 primitive 配置为可见\n• 2 - 将 primitive 标记为继承父级的可见性\n\n注意，这些数字代码在 “usd.h” 头文件中以宏的形式提供，分别为 USD_VISIBILITY_INVISIBLE、USD_VISIBILITY_VISIBLE 和 USD_VISIBILITY_INHERIT。"
+      ],
+      "returns_zh": "成功时返回 stagehandle 的值，失败时返回 -1。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "显式可见与继承可见性",
+          "code": "// Detail Wrangle（Run Over: Detail，LOP 中）\nstring primpath = \"/geo/box1\";\n// code = 1 强制该 prim 可见，必要时会同时修改祖先的可见性\nint result = usd_setvisibility(0, primpath, 1);\nprintf(\"设为可见返回 %d\\n\", result);\n// code = 2 改回继承父级可见性，只写该 prim 自己的 attribute\nusd_setvisibility(0, primpath, 2);\n// usd_isvisible 反映的是最终可见性，而非本层写入的代码\nprintf(\"当前是否可见：%d\\n\", usd_isvisible(0, primpath));\n",
+          "note_zh": "依次用 code 1 和 2 设置 /geo/box1 的可见性，并说明 usd_isvisible 返回的是最终可见性。"
+        }
+      ]
+    },
+    {
+      "id": "usd_setvisible",
+      "summary_zh": "使 primitive 可见或不可见。",
+      "description_zh": [
+        "此函数根据给定的 flag 参数使 primitive 可见或不可见。",
+        "注意：此函数与 usd_setvisibility() 类似，后者除了能让 primitive 可见或不可见之外，还可以将其配置为继承父级的可见性。"
+      ],
+      "arguments_zh": [
+        "要写入的 stage 的句柄。目前唯一有效的值是 0，表示节点中的当前 stage。（该参数将来可能用于写入其他 stage。）",
+        "primitive 的路径。",
+        "非 0 使 primitive 可见，0 使其不可见。"
+      ],
+      "returns_zh": "成功时返回 stagehandle 的值，失败时返回 -1。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "隐藏 primitive 并检查结果",
+          "code": "// Detail Wrangle（Run Over: Detail，LOP 中）\nstring primpath = \"/geo/box1\";\n// flag 非 0 表示可见，0 表示不可见\nint flag = 0;\nint result = usd_setvisible(0, primpath, flag);\nprintf(\"usd_setvisible(%d) 返回 %d\\n\", flag, result);\n// 读回最终可见性，0 表示该 prim 已被隐藏\nprintf(\"%s 现在是否可见：%d\\n\", primpath, usd_isvisible(0, primpath));\n",
+          "note_zh": "用 flag 0 隐藏 /geo/box1，并用 usd_isvisible 读回最终可见性。"
+        }
+      ]
+    },
+    {
+      "id": "usd_specifier",
+      "summary_zh": "返回 primitive 的 specifier。",
+      "description_zh": [
+        "此函数返回给定 primitive 的 specifier，例如 “def”、“class” 等。"
+      ],
+      "arguments_zh": [
+        "在节点（例如 Wrangle LOP）上下文中运行时，该参数可以是一个整数，表示要读取 stage 的输入编号（从 0 开始）。该整数等价于引用特定输入的字符串形式，例如 “opinput:0”。\n\n你也可以用该参数引用一个 USD 文件（例如 “/path/to/file.usd”），或用 op: 前缀引用另一个 LOP 节点 cook 出来的 stage（例如 “op:/stage/lop_node”）。",
+        "primitive 的路径。"
+      ],
+      "returns_zh": "给定 primitive 的 specifier。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "判断 primitive 是定义还是覆盖",
+          "code": "// Detail Wrangle（Run Over: Detail，LOP 中）\n// 第一个参数用 0 表示读取当前节点第 0 个输入的 stage\nstring primpath = \"/geo/box1\";\n// 常见返回值：\"def\"（定义）、\"over\"（覆盖）、\"class\"（类）\nstring spec = usd_specifier(0, primpath);\nprintf(\"%s 的 specifier 是 %s\\n\", primpath, spec);\n// 只有 def 才是在当前层真正定义该 prim\nif (spec == \"def\")\n    printf(\"该 prim 在当前层是一个定义\\n\");\n",
+          "note_zh": "读取 /geo/box1 的 specifier，并根据返回值区分它在当前层是定义还是覆盖。"
+        }
+      ]
+    }
+  ]
+}

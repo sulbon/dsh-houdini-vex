@@ -1,0 +1,95 @@
+{
+ "batch_id": "batch_036",
+ "functions": [
+  {
+   "id": "metanext",
+   "summary_zh": "在 metastart() 返回的 metaball 列表中迭代到下一个 metaball。",
+   "description_zh": [
+    "该函数用于遍历 metastart() 返回的 metaball 列表。当 metastart() 选中的列表中没有更多 metaball 时，函数返回 0。"
+   ],
+   "arguments_zh": [],
+   "returns_zh": "",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "用 metanext 遍历 metaball 并累加密度",
+     "note_zh": "在 Detail Wrangle 中先由 metastart 打开 metaball 文件，再用 while 配合 metanext 逐个访问，并用 metaimport 读取每个 metaball 的密度求和。",
+     "code": "// Detail Wrangle（Run Over: Detail）\n// 打开 metaball 几何体，取得当前位置 p 处的句柄\nstring file = \"$HIP/metaballs.bgeo\";\nvector p = set(0, 0, 0);\nint handle = metastart(file, p);\nfloat total = 0;          // 所有 metaball 的密度之和\nfloat density;\n// 每次 metanext 把句柄移到下一个 metaball，没有更多时返回 0\nwhile (metanext(handle)) {\n    if (metaimport(handle, \"meta:density\", p, density))\n        total += density;\n}\nprintf(\"total density = %g\\n\", total);"
+    }
+   ]
+  },
+  {
+   "id": "metastart",
+   "summary_zh": "打开几何体文件，返回位置 p 处所关注 metaball 的“句柄”。",
+   "description_zh": [
+    "打开几何体文件，返回位置 ‹p› 处所关注 metaball 的“句柄”。之后可以用 metanext 把句柄移动到下一个 metaball 进行求值，并用 metaimport 查询该 metaball 的属性。"
+   ],
+   "arguments_zh": [],
+   "returns_zh": "",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "用 metastart 打开 metaball 文件并读取第一个 metaball",
+     "note_zh": "在 Detail Wrangle 中打开外部 metaball bgeo 文件，拿到句柄后立刻用 metanext 移到第一个 metaball，再用 metaimport 读取它的密度。",
+     "code": "// Detail Wrangle（Run Over: Detail）\n// 打开外部 metaball 文件，返回当前位置 p 处的句柄\nstring file = \"$HIP/metaballs.bgeo\";\nvector p = set(0, 0, 0);\nint handle = metastart(file, p);\nfloat density;\n// metanext 先把句柄移到第一个 metaball\nif (metanext(handle) && metaimport(handle, \"meta:density\", p, density))\n    printf(\"first metaball density = %g\\n\", density);\nelse\n    printf(\"no metaball at p\\n\");"
+    }
+   ]
+  },
+  {
+   "id": "metaweight",
+   "summary_zh": "返回几何体在位置 p 处的 metaweight。",
+   "description_zh": [
+    "返回几何体在位置 ‹p› 处的 metaweight。这是在该位置对所有 metaball 求值的结果。通常它是各 metaball 数值之和，但 meta 表达式可能改变这一结果。"
+   ],
+   "arguments_zh": [],
+   "returns_zh": "",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "用 metaweight 按融球权重给点染色",
+     "note_zh": "在 Point Wrangle 中对输入 0 的 metaball 几何体逐点求 metaweight，用权重控制颜色和高度，权重越高越接近红色。",
+     "code": "// Point Wrangle（Run Over: Points）\n// 对输入 0 的 metaball 场在当前点位置求权重\nfloat w = metaweight(0, @P);\n// 用权重染色：权重高偏红，权重低偏蓝\n@Cd = set(w, 0.2, 1.0 - w);\nf@metaweight = w;\n// 权重超过阈值的点稍微抬起\nif (w > 0.5)\n    @P.y += 0.1;"
+    }
+   ]
+  },
+  {
+   "id": "computenormal",
+   "summary_zh": "在着色上下文中计算法线；在 SOP 上下文中设置是否或如何重算法线。",
+   "description_zh": [
+    "导数选项",
+    "计算导数的函数支持额外参数，用于调整导数的计算方式。\n\n\"extrapolate\"，int =0\n\n导数在 patch 边界上是否“平滑”。多数情况下应开启；开启外推时，对 C2 曲面的导数计算应当是精确的。但当 VEX 变量高频变化时（例如高频置换贴图使 P 变量高频变化），外推导数计算可能放大了 patch 边界之间的不连续。\n\n\"smooth\"，int =1\n\n在 patch 上以非均匀方式调整微分量的幅度。这通常会减少置换/纹理着色器中 patch 之间的不连续。但在少数情况下你可能希望关闭此功能。\n\nN = computenormal(P, \"extrapolate\", 1, \"smooth\", 0);"
+   ],
+   "arguments_zh": [
+    "导数在 patch 边界上是否“平滑”。多数情况下应开启；开启外推时，对 C2 曲面的导数计算应当是精确的。但当 VEX 变量高频变化时（例如高频置换贴图使 P 变量高频变化），外推导数计算可能放大了 patch 边界之间的不连续。",
+    "在 patch 上以非均匀方式调整微分量的幅度。这通常会减少置换/纹理着色器中 patch 之间的不连续。但在少数情况下你可能希望关闭此功能。"
+   ],
+   "returns_zh": "",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "在 SOP 上下文中设置法线重算提示",
+     "note_zh": "在 Point Wrangle 中用 void 重载 computenormal(1) 设置法线重算提示（0=从不，1=自动，2=总是），再读取重算后的 @N 做颜色映射；注释里给出着色上下文的调用写法。",
+     "code": "// Point Wrangle（Run Over: Points）\n// 设置 SOP 上下文的法线重算提示：0=从不，1=自动，2=总是\ncomputenormal(1);\n// 重算后的法线保存在 @N，归一化后用于颜色映射\nvector n = normalize(@N);\nv@N = n;\n@Cd = n * 0.5 + 0.5;\n// 着色上下文（Surface Shader）中的写法：\n// vector N2 = computenormal(P, \"extrapolate\", 1, \"smooth\", 0);"
+    }
+   ]
+  },
+  {
+   "id": "prim_normal",
+   "summary_zh": "返回图元 prim_number 在参数位置 u、v 处的法线。",
+   "description_zh": [],
+   "arguments_zh": [
+    "在节点上下文（例如 wrangle SOP）中运行时，该参数可以是整数，表示要读取的输入几何体编号（从 0 开始）。\n\n该参数也可以是字符串，指定要读取的几何体文件（例如 .bgeo）。在 Houdini 内部运行时，还可以是 op:/path/to/sop 形式的引用。",
+    "当未给出 ‹w› 时，其值按 0 处理。"
+   ],
+   "returns_zh": "图元 prim_number 在参数位置 ‹u›、‹v›、‹w› 处的法线。",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "用 prim_normal 取图元参数位置的法线",
+     "note_zh": "在 Point Wrangle 中读取输入 0 第 0 号 primitive 在参数坐标 (0.5, 0.5) 处的法线并染色；注释里给出 uvw 向量重载的等价写法。",
+     "code": "// Point Wrangle（Run Over: Points）\n// 取输入 0 中 0 号 primitive 在参数坐标 u=0.5, v=0.5 处的法线\nint prim = 0;\nvector n = prim_normal(0, prim, 0.5, 0.5);\n// 等价写法：vector n = prim_normal(0, prim, set(0.5, 0.5, 0.0));\nv@prim_n = n;\n// 把 [-1,1] 的法线映射到 [0,1] 作为颜色\n@Cd = n * 0.5 + 0.5;"
+    }
+   ]
+  }
+ ]
+}

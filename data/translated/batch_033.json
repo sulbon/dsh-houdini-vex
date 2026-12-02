@@ -1,0 +1,70 @@
+{
+ "batch_id": "batch_033",
+ "functions": [
+  {
+   "id": "colormap",
+   "summary_zh": "从纹理文件中查找（经过滤的）颜色。",
+   "description_zh": [
+    "该函数对像素值进行双线性插值。若要获取未经过滤的像素值，请使用 rawcolormap。",
+    "图像过滤选项",
+    "指定过滤参数的示例：\n\ncolormap(map, u, v, \"smode\", \"decal\", \"tmode\", \"repeat\", \"border\", {.1,1,1});\ncolormap(map, u, v, \"mode\", \"clamp\", \"width\", 1.3);\ncolormap(map, u, v, \"filter\", \"gauss\", \"width\", 1.3, \"mode\", \"repeat\");\n\n如果纹理是 deep .rat 文件，可以使用 \"channel\" 关键字参数指定文件中的通道：\n\nstring channelname = \"N\";\ncf = colormap(map, u, v, \"channel\", channelname);\n\n• 当你读取的纹理格式不是 Houdini 原生的 .pic 或 .rat 时，Houdini 会使用 OpenImageIO 从文件中读取图像数据。在这种情况下，下面的一些可变参数可能不起作用。\n• 当 texture 函数求值非 Houdini 格式的纹理时，Houdini 会改用 OpenImageIO 进行纹理求值。虽然许多可变关键字都有对应的取值，但有些关键字在 OpenImageIO 中没有等价函数。默认情况下，OIIO 不会为没有多分辨率图像的图片创建 MIP map。你可以通过在 OPENIMAGEIO_IMAGECACHE_OPTIONS 环境变量的内容中添加 automip=1 来开启该功能。没有 MIP map 时，模糊和过滤可能无法按预期工作。你也可以用 OPENIMAGEIO_IMAGECACHE_OPTIONS 覆盖 OIIO 用于缓存的内存量。默认情况下，Houdini 会把缓存内存设为物理内存的 1/8。如果设置了 OPENIMAGEIO_IMAGECACHE_OPTIONS 变量，它将覆盖计算出的缓存大小。\n\n\"wrap\", string =\"repeat\"\n\nrepeat 或 periodic\n\n图像映射会在 0 到 1 范围之外重复。基本上，纹理坐标的整数部分会被忽略。这是默认值。\n\nclamp 或 edge 或 streak\n\n纹理坐标会被钳制到 0 到 1 的范围。这会使范围外的求值使用图像最靠近边缘处的颜色（边界像素会在范围外被拉伸）。\n\nblack 或 decal 或 color\n\n0 到 1 范围外的坐标会求值为边界颜色（而不是图像中的颜色）。边界颜色默认为黑色（即 0）。\n\n\"uwrap\", string\n\n（又名 swrap）指定 u 坐标超出 0 到 1 范围时的行为。取值与 wrap 相同。\n\n\"vwrap\", string\n\n（又名 twrap）指定 v 坐标超出 0 到 1 范围时的行为。取值与 wrap 相同。\n\n\"border\", float|vector|vector4 =0\n\n指定使用 Black/Decal/Color 环绕方式时的边界颜色。对 OpenImageIO 格式无效。\n\n\"default_color\", float|vector|vector4\n\n指定找不到纹理贴图时使用的颜色。如果未给出该参数，颜色由 HOUDINI_DEFAULT_TEXTURE_COLOR 变量决定。\n\n\"channel\",\n\n指定具有多个颜色平面（例如 diffuse_indirect 或 N）的纹理的颜色通道。对于 ptex 图像，它指定第一个通道的索引（例如 0 或 4）。\n\n\"blur\", float\n\n在 x 和 y 方向进行模糊。模糊以图像尺寸的百分比度量——因此 0.1 的模糊会模糊图像宽度的 10%。如果需要在任一维度上使用不同的模糊量，请使用 xblur 和 yblur。\n\n\"xblur\",\n\n（又名 ublur、sblur）x 图像方向上的模糊量。\n\n\"yblur\",\n\n（又名 vblur、tblur）y 图像方向上的模糊量。\n\n\"pixelblur\", float\n\n以浮点像素数对纹理进行模糊。对 OpenImageIO 格式无效。\n\nCf = texture(\"map.rat\", ss, tt, \"pixelblur\", 2.0);\n\n\"xpixelblur\", float\n\n在 X 方向以浮点像素数对纹理进行模糊。\n\n\"ypixelblur\", float\n\n在 Y 方向以浮点像素数对纹理进行模糊。\n\n\"filter\", string =\"box\"\n\n指定求值时使用的抗锯齿过滤器类型。\n\n对于 Houdini 原生格式，该值应为以下字符串之一：\n\n\"point\"\n\n点采样（即不进行过滤）\n\n\"box\"\n\n盒式过滤器（默认）\n\n\"gauss\"\n\n高斯过滤器\n\n\"bartlett\"\n\nBartlett/三角过滤器\n\n\"sinc\"\n\nSinc 锐化过滤器\n\n\"hanning\"\n\nHanning 过滤器\n\n\"blackman\"\n\nBlackman 过滤器\n\n\"catrom\"\n\nCatmull-Rom 过滤器\n\n对于所有其他格式（由 OpenImageIO 加载），指定 \"point\" 过滤器会把 OIIO 插值模式设为 \"closest\" 并禁用 MIP 映射。其他任何值都使用 OIIO 的 smart-bicubic 插值。你可以使用 \"filtermode\" 可变参数（见下文）进行更精细的控制。\n\n\"xfilter\", string\n\n（又名 ufilter、sfilter）指定 X 方向的过滤器。过滤器类型与 filter 相同。\n\n\"yfilter\", string\n\n（又名 vfilter、tfilter）指定 Y 方向的过滤器。过滤器类型与 filter 相同。\n\n\"filtermode\", string\n\n对于 Houdini 原生格式，VEX 还支持更简单的过滤。filtermode 可设为以下之一：\n\nfilter\n\n使用 filter 关键字参数指定的过滤器。\n\nbilinear\n\n使用简单的双线性过滤。这是最快的专用过滤模式，但过滤质量最低。\n\nbiquadratic\n\n使用简单的二次过滤（3 阶过滤）。\n\nbicubic\n\n使用简单的双三次过滤。\n\n当 filtermode 设为 bilinear、biquadratic 或 bicubic 时，若干参数（如 filter 和 width）会被忽略，转而使用固定的插值过滤器。其他参数（尤其是 lerp 和 blur 关键字）仍然有效。\n\n对于所有其他格式（由 OpenImageIO 加载），你可以把 filtermode 设为 \"filter\"（见上文 \"filter\"）、\"bilinear\"、\"biquadratic\" 或 \"bicubic\"。\n\n\"width\", float =1.0\n\n对于 Houdini 原生格式，它设置 X 和 Y 两个方向的过滤器宽度。\n\n对于所有其他格式（由 OpenImageIO 加载），它设置 OIIO 的 swidth 和 twidth 选项。\n\n\"xwidth\", float\n\n（又名 uwidth、swidth）X 方向的过滤器宽度。\n\n\"ywidth\", float\n\n（又名 vwidth、twidth）Y 方向的过滤器宽度。\n\n\"zwidth\", float\n\nZ 方向的过滤器宽度（用于 shadow map）。与其他宽度参数不同，它以世界空间单位度量。\n\n\"extrapolate\", int\n\n在计算抗锯齿信息时是否使用导数外推。导数外推默认开启。该参数应为 0 或 1。\n\n\"lerp\", int\n\n对于 Houdini 原生格式，它指定 RAT 文件是否应在不同 MIP 级别之间插值。默认关闭。开启插值有助于消除访问 .rat 文件不同 MIP 级别时出现的不连续。不过，纹理求值的结果会稍微更柔和（即更模糊），并且耗时更长。\n\n该参数有四个可能的值。\n\n0\n\n禁用 MIP map 插值（最快）。\n\n1\n\n近似 MIP map 插值（快）。\n\n2\n\n高质量 MIP map 插值（较慢但质量更高）。\n\n3\n\n各向异性 MIP map 插值（最慢但质量最高）。目前 .rat 格式不支持（会回退到 2）。\n\n对于所有其他格式（由 OpenImageIO 加载），值为 0 表示单个 MIP 级别，1 和 2 表示三线性插值，3 表示各向异性插值。\n\n\"depthinterp\", string\n\n指定 deep shadow map 的深度插值模式，用于控制在两个 z 记录之间采样贴图时返回的不透明度值。\n\n该参数必须是字符串。\n\ndiscrete\n\n（默认）返回采样点之前的第一个 z 记录。\n\nlinear\n\n对采样点前后 z 记录的不透明度进行线性插值。\n\n关于这两种模式的区别，详见 deep shadow maps。\n\n\"beerlambert\", int\n\n在求值体积 deep shadow map 时，它会启用不透明度的 Beer-Lambert 插值。Beer-Lambert 是更精确但也更昂贵的插值形式。\n\n该参数应为 0 或 1。\n\n\"srccolorspace\", string\n\n指定纹理存储所用的色彩空间。访问纹理值时，如有需要，会把它们从该空间转换到线性空间用于渲染。\n\nauto\n\n（默认）根据文件确定源色彩空间。目前对 8 位纹理会假定为 sRGB 色彩空间，其他纹理则假定为线性。\n\nlinear\n\n转换到线性空间。目前这仅影响 8 位纹理，因为其他纹理都假定已在线性空间中。使用该选项可强制以线性方式解释用于 bump 或 displacement map 的纹理。\n\nsRGB\n\n无论纹理的位深或通道数如何，强制从 sRGB 色彩空间转换到线性空间。\n\nrec709\n\n从 Rec709 色彩空间转换到线性空间。\n\ngamma22\n\n从 Gamma 2.2 色彩空间转换到线性空间。\n\nraw\n\n使用未经转换的贴图颜色\n\nsrccolorspace 参数也可以是 OpenColorIO 已知的任何色彩空间。\n\n\"face\",\n\n使用 Ptex 纹理贴图时，face 参数用于指定 ptexture 查找的面。对 OpenImageIO 格式无效。\n\n\"ptexorient\", int\n\n使用 Ptex 纹理时，多边形上的隐式纹理坐标会（与 face 结合）用作纹理查找的插值量。不过，不同软件对环绕方式和朝向的理解可能不同。该关键字参数允许你控制 Houdini 多边形朝向的解释方式。ptexorient 需要一个由位域组成的整数参数\n\n• 位 0×01：对 s 坐标取补\n• 位 0×02：对 t 坐标取补\n• 位 0×04：交换 s 和 t 坐标\n\n例如，值 6（0×4|0×2）等价于调用 texture(map, 1-t, s) 而不是 texture(map, s, t)。\n\n默认 ptexorient 为 0，与 http://ptex.us 上的示例配合正确。\n\n对 OpenImageIO 格式无效。\n\n\"iesnormalization\", string =\"maxvalue\"\n\n选择通过 environment() 函数查询 IES 贴图输出值时使用的不同归一化方法。\n\nnone\n\n使用原始值，并按文件头中的 candela 乘数缩放。\n\nmaxvalue\n\n（默认）按最大值归一化。这是 mantra 默认灯光着色器使用的旧行为。\n\npreserveenergy\n\n按在覆盖角度上积分得到的值归一化，这样 IES 轮廓会影响灯光的塑形，同时保持其总能量输出。"
+   ],
+   "arguments_zh": [
+    "repeat 或 periodic\n\n图像映射会在 0 到 1 范围之外重复。基本上，纹理坐标的整数部分会被忽略。这是默认值。\n\nclamp 或 edge 或 streak\n\n纹理坐标会被钳制到 0 到 1 的范围。这会使范围外的求值使用图像最靠近边缘处的颜色（边界像素会在范围外被拉伸）。\n\nblack 或 decal 或 color\n\n0 到 1 范围外的坐标会求值为边界颜色（而不是图像中的颜色）。边界颜色默认为黑色（即 0）。",
+    "（又名 swrap）指定 u 坐标超出 0 到 1 范围时的行为。取值与 wrap 相同。",
+    "（又名 twrap）指定 v 坐标超出 0 到 1 范围时的行为。取值与 wrap 相同。",
+    "指定使用 Black/Decal/Color 环绕方式时的边界颜色。对 OpenImageIO 格式无效。",
+    "指定找不到纹理贴图时使用的颜色。如果未给出该参数，颜色由 HOUDINI_DEFAULT_TEXTURE_COLOR 变量决定。",
+    "指定具有多个颜色平面（例如 diffuse_indirect 或 N）的纹理的颜色通道。对于 ptex 图像，它指定第一个通道的索引（例如 0 或 4）。",
+    "在 x 和 y 方向进行模糊。模糊以图像尺寸的百分比度量——因此 0.1 的模糊会模糊图像宽度的 10%。如果需要在任一维度上使用不同的模糊量，请使用 xblur 和 yblur。",
+    "（又名 ublur、sblur）x 图像方向上的模糊量。",
+    "（又名 vblur、tblur）y 图像方向上的模糊量。",
+    "以浮点像素数对纹理进行模糊。对 OpenImageIO 格式无效。\n\nCf = texture(\"map.rat\", ss, tt, \"pixelblur\", 2.0);",
+    "在 X 方向以浮点像素数对纹理进行模糊。",
+    "在 Y 方向以浮点像素数对纹理进行模糊。",
+    "指定求值时使用的抗锯齿过滤器类型。\n\n对于 Houdini 原生格式，该值应为以下字符串之一：\n\n\"point\"\n\n点采样（即不进行过滤）\n\n\"box\"\n\n盒式过滤器（默认）\n\n\"gauss\"\n\n高斯过滤器\n\n\"bartlett\"\n\nBartlett/三角过滤器\n\n\"sinc\"\n\nSinc 锐化过滤器\n\n\"hanning\"\n\nHanning 过滤器\n\n\"blackman\"\n\nBlackman 过滤器\n\n\"catrom\"\n\nCatmull-Rom 过滤器\n\n对于所有其他格式（由 OpenImageIO 加载），指定 \"point\" 过滤器会把 OIIO 插值模式设为 \"closest\" 并禁用 MIP 映射。其他任何值都使用 OIIO 的 smart-bicubic 插值。你可以使用 \"filtermode\" 可变参数（见下文）进行更精细的控制。",
+    "（又名 ufilter、sfilter）指定 X 方向的过滤器。过滤器类型与 filter 相同。",
+    "（又名 vfilter、tfilter）指定 Y 方向的过滤器。过滤器类型与 filter 相同。",
+    "对于 Houdini 原生格式，VEX 还支持更简单的过滤。filtermode 可设为以下之一：\n\nfilter\n\n使用 filter 关键字参数指定的过滤器。\n\nbilinear\n\n使用简单的双线性过滤。这是最快的专用过滤模式，但过滤质量最低。\n\nbiquadratic\n\n使用简单的二次过滤（3 阶过滤）。\n\nbicubic\n\n使用简单的双三次过滤。\n\n当 filtermode 设为 bilinear、biquadratic 或 bicubic 时，若干参数（如 filter 和 width）会被忽略，转而使用固定的插值过滤器。其他参数（尤其是 lerp 和 blur 关键字）仍然有效。\n\n对于所有其他格式（由 OpenImageIO 加载），你可以把 filtermode 设为 \"filter\"（见上文 \"filter\"）、\"bilinear\"、\"biquadratic\" 或 \"bicubic\"。",
+    "对于 Houdini 原生格式，它设置 X 和 Y 两个方向的过滤器宽度。\n\n对于所有其他格式（由 OpenImageIO 加载），它设置 OIIO 的 swidth 和 twidth 选项。",
+    "（又名 uwidth、swidth）X 方向的过滤器宽度。",
+    "（又名 vwidth、twidth）Y 方向的过滤器宽度。",
+    "Z 方向的过滤器宽度（用于 shadow map）。与其他宽度参数不同，它以世界空间单位度量。",
+    "在计算抗锯齿信息时是否使用导数外推。导数外推默认开启。该参数应为 0 或 1。",
+    "对于 Houdini 原生格式，它指定 RAT 文件是否应在不同 MIP 级别之间插值。默认关闭。开启插值有助于消除访问 .rat 文件不同 MIP 级别时出现的不连续。不过，纹理求值的结果会稍微更柔和（即更模糊），并且耗时更长。\n\n该参数有四个可能的值。\n\n0\n\n禁用 MIP map 插值（最快）。\n\n1\n\n近似 MIP map 插值（快）。\n\n2\n\n高质量 MIP map 插值（较慢但质量更高）。\n\n3\n\n各向异性 MIP map 插值（最慢但质量最高）。目前 .rat 格式不支持（会回退到 2）。\n\n对于所有其他格式（由 OpenImageIO 加载），值为 0 表示单个 MIP 级别，1 和 2 表示三线性插值，3 表示各向异性插值。",
+    "指定 deep shadow map 的深度插值模式，用于控制在两个 z 记录之间采样贴图时返回的不透明度值。\n\n该参数必须是字符串。\n\ndiscrete\n\n（默认）返回采样点之前的第一个 z 记录。\n\nlinear\n\n对采样点前后 z 记录的不透明度进行线性插值。\n\n关于这两种模式的区别，详见 deep shadow maps。",
+    "在求值体积 deep shadow map 时，它会启用不透明度的 Beer-Lambert 插值。Beer-Lambert 是更精确但也更昂贵的插值形式。\n\n该参数应为 0 或 1。",
+    "指定纹理存储所用的色彩空间。访问纹理值时，如有需要，会把它们从该空间转换到线性空间用于渲染。\n\nauto\n\n（默认）根据文件确定源色彩空间。目前对 8 位纹理会假定为 sRGB 色彩空间，其他纹理则假定为线性。\n\nlinear\n\n转换到线性空间。目前这仅影响 8 位纹理，因为其他纹理都假定已在线性空间中。使用该选项可强制以线性方式解释用于 bump 或 displacement map 的纹理。\n\nsRGB\n\n无论纹理的位深或通道数如何，强制从 sRGB 色彩空间转换到线性空间。\n\nrec709\n\n从 Rec709 色彩空间转换到线性空间。\n\ngamma22\n\n从 Gamma 2.2 色彩空间转换到线性空间。\n\nraw\n\n使用未经转换的贴图颜色\n\nsrccolorspace 参数也可以是 OpenColorIO 已知的任何色彩空间。",
+    "使用 Ptex 纹理贴图时，face 参数用于指定 ptexture 查找的面。对 OpenImageIO 格式无效。",
+    "使用 Ptex 纹理时，多边形上的隐式纹理坐标会（与 face 结合）用作纹理查找的插值量。不过，不同软件对环绕方式和朝向的理解可能不同。该关键字参数允许你控制 Houdini 多边形朝向的解释方式。ptexorient 需要一个由位域组成的整数参数\n\n• 位 0×01：对 s 坐标取补\n• 位 0×02：对 t 坐标取补\n• 位 0×04：交换 s 和 t 坐标\n\n例如，值 6（0×4|0×2）等价于调用 texture(map, 1-t, s) 而不是 texture(map, s, t)。\n\n默认 ptexorient 为 0，与 http://ptex.us 上的示例配合正确。\n\n对 OpenImageIO 格式无效。",
+    "选择通过 environment() 函数查询 IES 贴图输出值时使用的不同归一化方法。\n\nnone\n\n使用原始值，并按文件头中的 candela 乘数缩放。\n\nmaxvalue\n\n（默认）按最大值归一化。这是 mantra 默认灯光着色器使用的旧行为。\n\npreserveenergy\n\n按在覆盖角度上积分得到的值归一化，这样 IES 轮廓会影响灯光的塑形，同时保持其总能量输出。"
+   ],
+   "returns_zh": "如果以 vector4 返回类型调用该函数，第四个分量是纹理的 alpha 通道。如果图像没有 alpha，第四个分量始终为 1。",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "按 UV 从纹理取样颜色并指定过滤参数",
+     "note_zh": "在 Detail Wrangle 中把 UV 坐标打包成 uvw 传给 colormap，并用 wrap、filter、width 关键字控制环绕与过滤；vector4 返回值中含 alpha。",
+     "code": "// Detail Wrangle（Run Over: Detail）\n// 用 UV 从贴图取样颜色，并指定 wrap 与过滤参数\nstring map = \"$HIP/textures/color.rat\";\nfloat u = 0.25;\nfloat v = 0.75;\nvector uvw = set(u, v, 0.0);\nvector4 rgba = colormap(map, uvw, \"wrap\", \"repeat\", \"filter\", \"gauss\", \"width\", 1.3);\nvector rgb = set(rgba.x, rgba.y, rgba.z);   // vector4 返回值的第四分量是 alpha\nf@alpha = rgba.w;\nv@Cd = rgb;"
+    }
+   ]
+  },
+  {
+   "id": "depthmap",
+   "summary_zh": "depthmap 函数用于处理由 mantra 渲染为 z-depth 图像的图片。",
+   "description_zh": [
+    "depthmap 函数用于处理由 mantra 渲染出的 z-depth 图像。它们返回从相机到所查询像素的浮点距离。采样深度值时不做区域采样。此外，如果 u/v 值不在 0 到 1 范围内，将返回值 1E6（表示“远”值）。"
+   ],
+   "arguments_zh": [],
+   "returns_zh": "",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "查询深度贴图中某个 UV 的相机距离",
+     "note_zh": "在 Detail Wrangle 中用 depthmap 读取 z-depth 图，返回 0–1 UV 处像素到相机的距离；UV 超出范围时会得到 1E6 的“远”值。",
+     "code": "// Detail Wrangle（Run Over: Detail）\n// 用 mantra 渲染出的 z-depth 图查询像素到相机的距离\nstring zmap = \"$HIP/render/depth.rat\";\nfloat u = 0.5;\nfloat v = 0.5;\nfloat dist = depthmap(zmap, u, v);   // u/v 超出 0-1 时返回 1E6（表示\"远\"）\nprintf(\"depth at (%f, %f) = %f\\n\", u, v, dist);\nf@depth = dist;"
+    }
+   ]
+  }
+ ]
+}

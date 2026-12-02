@@ -1,0 +1,304 @@
+{
+  "batch_id": "batch_016",
+  "functions": [
+    {
+      "id": "log10",
+      "summary_zh": "返回参数的以 10 为底的对数。",
+      "description_zh": [],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "对数值和向量分别取以 10 为底的对数",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 以 10 为底的对数：100 → 2，1000 → 3\nfloat a = log10(100.0);\nfloat b = log10(1000.0);\nprintf(\"log10(100) = %g\\n\", a);\nprintf(\"log10(1000) = %g\\n\", b);\n// 向量重载：逐分量取对数\nvector lg = log10({100.0, 1000.0, 10000.0});\nprintf(\"components = %g %g %g\\n\", lg.x, lg.y, lg.z);\n",
+          "note_zh": "输入为普通数值或 vector，输出是对应分量的对数值；向量版本逐分量计算。"
+        }
+      ]
+    },
+    {
+      "id": "makebasis",
+      "summary_zh": "根据给定的 z 轴向量构造一组正交基。",
+      "description_zh": [
+        "根据给定的 ‹zaxis› 向量，补全由 ‹xaxis› 和 ‹yaxis› 两个基向量构成的正交基。只给定 ‹zaxis› 时，基的朝向是任意的；如果额外提供向量 ‹u›，则 ‹yaxis› 会被约束为与该向量对齐。"
+      ],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "用点法线构造正交基",
+          "code": "// Point Wrangle（Run Over: Points）\n// 取每点法线作为 z 轴，补全正交基\nvector xaxis, yaxis;\nvector zaxis = normalize(@N);\n// 传入 up 向量，把 y 轴约束到该方向附近\nvector up = {0.0, 1.0, 0.0};\nmakebasis(xaxis, yaxis, zaxis, up);\n// 输出三个轴向量，可用于构造局部坐标系\nv@basis_x = xaxis;\nv@basis_y = yaxis;\nv@basis_z = zaxis;\n",
+          "note_zh": "输入是一个 z 轴方向和可选的约束向量 up；xaxis、yaxis 通过引用返回，结果写入 point 属性方便查看。"
+        }
+      ]
+    },
+    {
+      "id": "max",
+      "summary_zh": "返回各参数、数组元素或向量分量的最大值。",
+      "description_zh": [],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "取多个值、数组和向量的最大值",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 多参数形式：返回参数中的最大值\nint imax = max(3, 17, 9, 42);\nfloat fmax = max(0.2, 0.7, 1.5);\nprintf(\"int max = %d, float max = %g\\n\", imax, fmax);\n// 数组形式：返回数组中的最大元素\nint ids[] = {3, 17, 9, 42, 8};\nprintf(\"array max = %d\\n\", max(ids));\n// 向量形式：逐分量取最大值\nvector vmax = max({1.0, 5.0, 2.0}, {4.0, 0.5, 3.0});\nprintf(\"vector max = %g %g %g\\n\", vmax.x, vmax.y, vmax.z);\n",
+          "note_zh": "三种常用形式：多个标量参数、一个数组、多个 vector；向量版本逐分量比较。"
+        }
+      ]
+    },
+    {
+      "id": "min",
+      "summary_zh": "返回各参数、数组元素或向量分量的最小值。",
+      "description_zh": [],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "取多个值、数组和向量的最小值",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 多参数形式：返回参数中的最小值\nint imin = min(3, 17, 9, 42);\nfloat fmin = min(0.2, 0.7, 1.5);\nprintf(\"int min = %d, float min = %g\\n\", imin, fmin);\n// 数组形式：返回数组中的最小元素\nint ids[] = {3, 17, 9, 42, 8};\nprintf(\"array min = %d\\n\", min(ids));\n// 向量形式：逐分量取最小值\nvector vmin = min({1.0, 5.0, 2.0}, {4.0, 0.5, 3.0});\nprintf(\"vector min = %g %g %g\\n\", vmin.x, vmin.y, vmin.z);\n",
+          "note_zh": "三种常用形式：多个标量参数、一个数组、多个 vector；向量版本逐分量比较。"
+        }
+      ]
+    },
+    {
+      "id": "minjerk",
+      "summary_zh": "对 MinJerk 曲线采样，返回位置、速度和加速度。",
+      "description_zh": [
+        "对 MinJerk 曲线采样，得到位置、速度与加速度。",
+        "采样时间 ‹sample_time› 需要被限制在 0 到 ‹total_time› 之间。"
+      ],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "采样 MinJerk 曲线的位置、速度和加速度",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 1 秒内从原点静止走到 x=10\nvector p0 = {0.0, 0.0, 0.0}, v0 = {0.0, 0.0, 0.0}, a0 = {0.0, 0.0, 0.0};\nvector p1 = {10.0, 0.0, 0.0}, v1 = {0.0, 0.0, 0.0}, a1 = {0.0, 0.0, 0.0};\nfloat total_time = 1.0;\nfloat sample_time = 0.5;   // 需在 0 到 total_time 之间\n// 返回数组依次为位置、速度、加速度\nvector pva[] = minjerk(p0, v0, a0, p1, v1, a1, sample_time, total_time);\nprintf(\"pos = %g %g %g\\n\", pva[0].x, pva[0].y, pva[0].z);\nprintf(\"vel = %g %g %g\\n\", pva[1].x, pva[1].y, pva[1].z);\nprintf(\"acc = %g %g %g\\n\", pva[2].x, pva[2].y, pva[2].z);\n",
+          "note_zh": "输入起止位置/速度/加速度以及采样时间，返回 [位置, 速度, 加速度] 数组。"
+        }
+      ]
+    },
+    {
+      "id": "norm_1",
+      "summary_zh": "返回矩阵的诱导 1-范数。",
+      "description_zh": [],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "计算对角矩阵的 1-norm",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 对角元为 2 的 3x3 矩阵\nmatrix3 m = ident() * 2.0;\n// 1-norm 结果（对角矩阵可直接手算校验）\nfloat n = norm_1(m);\nprintf(\"norm_1 = %g\\n\", n);\n",
+          "note_zh": "用 ident()*2 构造对角矩阵，再调用该范数函数并把结果打印出来。"
+        }
+      ]
+    },
+    {
+      "id": "norm_fro",
+      "summary_zh": "返回矩阵的 Frobenius 范数。",
+      "description_zh": [],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "计算对角矩阵的 Frobenius",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 对角元为 2 的 3x3 矩阵\nmatrix3 m = ident() * 2.0;\n// Frobenius 结果（对角矩阵可直接手算校验）\nfloat n = norm_fro(m);\nprintf(\"norm_fro = %g\\n\", n);\n",
+          "note_zh": "用 ident()*2 构造对角矩阵，再调用该范数函数并把结果打印出来。"
+        }
+      ]
+    },
+    {
+      "id": "norm_inf",
+      "summary_zh": "返回矩阵的诱导无穷范数。",
+      "description_zh": [],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "计算对角矩阵的 infinity-norm",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 对角元为 2 的 3x3 矩阵\nmatrix3 m = ident() * 2.0;\n// infinity-norm 结果（对角矩阵可直接手算校验）\nfloat n = norm_inf(m);\nprintf(\"norm_inf = %g\\n\", n);\n",
+          "note_zh": "用 ident()*2 构造对角矩阵，再调用该范数函数并把结果打印出来。"
+        }
+      ]
+    },
+    {
+      "id": "norm_max",
+      "summary_zh": "返回矩阵的 max-范数。",
+      "description_zh": [],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "计算对角矩阵的 max-norm",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 对角元为 2 的 3x3 矩阵\nmatrix3 m = ident() * 2.0;\n// max-norm 结果（对角矩阵可直接手算校验）\nfloat n = norm_max(m);\nprintf(\"norm_max = %g\\n\", n);\n",
+          "note_zh": "用 ident()*2 构造对角矩阵，再调用该范数函数并把结果打印出来。"
+        }
+      ]
+    },
+    {
+      "id": "norm_spectral",
+      "summary_zh": "返回矩阵的谱范数。",
+      "description_zh": [],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "计算对角矩阵的 spectral",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 对角元为 2 的 3x3 矩阵\nmatrix3 m = ident() * 2.0;\n// spectral 结果（对角矩阵可直接手算校验）\nfloat n = norm_spectral(m);\nprintf(\"norm_spectral = %g\\n\", n);\n",
+          "note_zh": "用 ident()*2 构造对角矩阵，再调用该范数函数并把结果打印出来。"
+        }
+      ]
+    },
+    {
+      "id": "normalize",
+      "summary_zh": "返回归一化后的向量。",
+      "description_zh": [
+        "返回 ‹v› 归一化后的版本。"
+      ],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "把位置向量归一化为单位方向",
+          "code": "// Point Wrangle（Run Over: Points）\n// 归一化位置向量，得到单位方向\nvector dir = normalize(@P);\nv@dir = dir;\n// 归一化后长度恒为 1（零向量除外）\nprintf(\"dir length = %g\\n\", length(dir));\n",
+          "note_zh": "输入是任意 vector，返回方向相同、长度为 1 的向量，并写入 point 属性 dir。"
+        }
+      ]
+    },
+    {
+      "id": "outerproduct",
+      "summary_zh": "返回参数之间的外积。",
+      "description_zh": [
+        "返回给定向量的外积。"
+      ],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "用两个单位向量构造外积矩阵",
+          "code": "// Detail Wrangle（Run Over: Detail）\nvector a = normalize({1.0, 2.0, 3.0});\nvector b = normalize({4.0, 5.0, 6.0});\n// 3x3 外积矩阵，等价于 a 乘以 b 的转置\nmatrix3 m = outerproduct(a, b);\n// 把 b 作为行向量右乘矩阵，得到沿 b 方向的投影\nvector proj = b * m;\nprintf(\"projected = %g %g %g\\n\", proj.x, proj.y, proj.z);\n",
+          "note_zh": "输入两个 vector，输出 3x3 矩阵；这里再用 b 右乘矩阵，验证外积的作用效果。"
+        }
+      ]
+    },
+    {
+      "id": "pinvert",
+      "summary_zh": "计算矩阵的伪逆。",
+      "description_zh": [],
+      "arguments_zh": [
+        "要求伪逆的矩阵。\n\n返回该矩阵的伪逆。"
+      ],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "求对角矩阵的伪逆并作用于向量",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 对角元为 2 的可逆矩阵，其伪逆等于普通逆\nmatrix3 m = ident() * 2.0;\nmatrix3 p = pinvert(m);\n// 伪逆把 {2, 4, 6} 映射回 {1, 2, 3}\nvector r = {2.0, 4.0, 6.0} * p;\nprintf(\"pinverted = %g %g %g\\n\", r.x, r.y, r.z);\n",
+          "note_zh": "输入 3x3 矩阵，输出其伪逆；示例用可逆对角矩阵验证结果与原矩阵互逆。"
+        }
+      ]
+    },
+    {
+      "id": "planesphereintersect",
+      "summary_zh": "计算 3D 球体与无限 3D 平面的交。",
+      "description_zh": [
+        "给定以 ‹sphere_pos› 为球心、‹sphere_radius› 为半径的 3D 球体，以及一个过 3D 点 ‹plane_pos›、法线为 ‹plane_normal› 的 3D 平面，若两者相交返回 1，否则返回 0。",
+        "相交结果通常是位于相交平面上、以 ‹intersect_pos› 为圆心、‹intersect_radius› 为半径的 2D 圆；也可能只有一个交点，此时 ‹intersect_radius› 被设为 0。即使没有交点，也会返回 ‹sphere_pos› 与 ‹intersect_pos› 之间的距离。"
+      ],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "求球体与平面的交圆",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 平面过原点、法线朝上；球心在平面上方 3 单位、半径 2\nvector plane_pos    = {0.0, 0.0, 0.0};\nvector plane_normal = {0.0, 1.0, 0.0};\nvector sphere_pos   = {0.0, 3.0, 0.0};\nfloat  sphere_radius = 2.0;\nvector ipos; float irad, idist;\nint hit = planesphereintersect(plane_pos, plane_normal, sphere_pos,\n                               sphere_radius, ipos, irad, idist);\nprintf(\"hit=%d center=(%g,%g,%g) radius=%g dist=%g\\n\",\n       hit, ipos.x, ipos.y, ipos.z, irad, idist);\n",
+          "note_zh": "输入平面与球体参数，输出交点/交圆信息；返回 1 表示相交，0 表示不相交。"
+        }
+      ]
+    },
+    {
+      "id": "pow",
+      "summary_zh": "求第一个参数的第二个参数次幂。",
+      "description_zh": [],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "用 pow 做平方衰减和逐分量求幂",
+          "code": "// Point Wrangle（Run Over: Points）\n// 距离的平方衰减\nfloat d = length(@P);\nf@falloff = pow(d, 2.0);\n// 向量重载：逐分量求幂\nv@cubed = pow(@P, 3.0);\n",
+          "note_zh": "标量版本计算 d 的平方，向量版本对 x、y、z 分量分别求三次幂。"
+        }
+      ]
+    },
+    {
+      "id": "predicate_incircle",
+      "summary_zh": "判断点位于三角形外接圆的内部还是外部。",
+      "description_zh": [
+        "给定平面上的 3 个点 ‹a›、‹b›、‹c›，如果 ‹d› 位于三角形 abc 的外接圆内部则返回正值，位于外部则返回负值，正好落在外接圆上则返回 0。",
+        "更准确地说，该函数计算以下矩阵的行列式：",
+        "[a_x a_y a^2 1; b_x b_y b^2 1; c_x c_y c^2 1; d_x d_y d^2 1]",
+        "并且保证符号正确，其中 a^2、b^2、c^2、d^2 分别是各输入向量的长度平方。"
+      ],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "判断点是否落在三角形外接圆内",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 直角三角形 abc，测试点 d 在外接圆内还是外\nvector2 a = {0.0, 0.0};\nvector2 b = {1.0, 0.0};\nvector2 c = {0.0, 1.0};\nvector2 d = {0.2, 0.2};   // 位于外接圆内部 → 返回正值\nfloat side = predicate_incircle(a, b, c, d);\nprintf(\"incircle = %g (positive = inside)\\n\", side);\n",
+          "note_zh": "输入平面上的四个 vector2 点，返回值的符号表示 d 在外接圆内、外还是圆上。"
+        }
+      ]
+    },
+    {
+      "id": "predicate_insphere",
+      "summary_zh": "判断点位于四面体外接球的内部还是外部。",
+      "description_zh": [
+        "给定 3D 空间中的 4 个点 ‹a›、‹b›、‹c›、‹d›，如果 ‹e› 位于四面体 abcd 的外接球内部则返回正值，位于外部则返回负值，正好落在球面上则返回 0。",
+        "更准确地说，该函数计算以下矩阵的行列式",
+        "[a_x a_y a_z a^2 1; b_x b_y b_z b^2 1; c_x c_y c_z c^2 1; d_x d_y d_z d^2 1; e_x e_y e_z e^2 1]",
+        "并且保证符号正确，其中 a^2、b^2、c^2、d^2、e^2 分别是相应输入向量的长度平方。"
+      ],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "判断点是否落在四面体外接球内",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 单位四面体 abcd，测试点 e 是否在其外接球内\nvector a = {0.0, 0.0, 0.0};\nvector b = {1.0, 0.0, 0.0};\nvector c = {0.0, 1.0, 0.0};\nvector d = {0.0, 0.0, 1.0};\nvector e = {0.1, 0.1, 0.1};   // 外接球内部 → 返回正值\nfloat side = predicate_insphere(a, b, c, d, e);\nprintf(\"insphere = %g (positive = inside)\\n\", side);\n",
+          "note_zh": "输入四个四面体顶点和一个测试点，返回值的符号表示测试点在外接球内、外还是球面上。"
+        }
+      ]
+    },
+    {
+      "id": "predicate_orient2d",
+      "summary_zh": "判断点相对于一条直线的方向。",
+      "description_zh": [
+        "给定平面上的 2 个点 ‹a› 和 ‹b›，如果 ‹c› 位于线段 (a,b) 的左侧则返回正值，位于右侧则返回负值，三点共线则返回 0。",
+        "更准确地说，该函数计算以下矩阵的行列式：",
+        "[a_x a_y 1; b_x b_y 1; c_x c_y 1]",
+        "并且保证符号正确。"
+      ],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "判断点在线段的左侧还是右侧",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 线段 ab 沿 +X 方向，判断点 c 在其左侧还是右侧\nvector2 a = {0.0, 0.0};\nvector2 b = {1.0, 0.0};\nvector2 c = {0.0, 1.0};   // 在左侧 → 返回正值\nfloat side = predicate_orient2d(a, b, c);\nprintf(\"orient2d = %g (positive = left)\\n\", side);\n",
+          "note_zh": "输入平面上的三个 vector2 点，返回值的符号表示 c 在线段 (a,b) 的左侧、右侧还是共线。"
+        }
+      ]
+    }
+  ]
+}

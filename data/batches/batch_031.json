@@ -1,0 +1,802 @@
+{
+  "batch_id": "batch_031",
+  "count": 18,
+  "functions": [
+    {
+      "id": "relpath",
+      "name": "relpath",
+      "category": "Strings",
+      "summary_en": "Returns the relative path to a file.",
+      "signatures": [
+        "string relpath(string abspath)"
+      ],
+      "description_en": [
+        "Returns the supplied path converted to a relative path, expressed as relative to Houdini’s current working directory. The file does not need to exist."
+      ],
+      "arguments": [],
+      "returns_en": "",
+      "related": [
+        "abspath"
+      ],
+      "official_examples": []
+    },
+    {
+      "id": "replace",
+      "name": "replace",
+      "category": "Strings",
+      "summary_en": "Replaces occurrences of a substring.",
+      "signatures": [
+        "string replace(string str, string old, string new)",
+        "string replace(string str, string old, string new, int count)"
+      ],
+      "description_en": [
+        "Returns a copy of the string with all occurrences of the string old replaced with the string new."
+      ],
+      "arguments": [
+        {
+          "name": "count",
+          "description_en": "If specified, only the first count occurrences are replaced."
+        }
+      ],
+      "returns_en": "",
+      "related": [
+        "re_replace",
+        "replace_match",
+        "atof",
+        "atoi",
+        "concat",
+        "decode",
+        "decodeattrib",
+        "decodeparm",
+        "decodeutf8",
+        "encode",
+        "encodeattrib",
+        "encodeparm",
+        "encodeutf8",
+        "error",
+        "expand_udim",
+        "find",
+        "has_udim",
+        "insert",
+        "isvalidindex",
+        "itoa",
+        "join",
+        "lstrip",
+        "makevalidvarname",
+        "match",
+        "pluralize",
+        "print_once",
+        "printf",
+        "relativepath",
+        "rstrip",
+        "split",
+        "splitpath",
+        "sprintf",
+        "strip",
+        "strlen",
+        "texprintf",
+        "warning"
+      ],
+      "official_examples": []
+    },
+    {
+      "id": "replace_match",
+      "name": "replace_match",
+      "category": "Strings",
+      "summary_en": "Replaces the matched string pattern with another pattern.",
+      "signatures": [
+        "string replace_match(string str, string pattern_from, string pattern_to)"
+      ],
+      "description_en": [
+        "If the string matches pattern_from, it is replaced with pattern_to with the matching wildcards substituted in.",
+        "The pattern can use wildcards such as str* or str?, similar to the match function. The wildcards may also be referred to with an index (e.g. (2)) to allow reordering."
+      ],
+      "arguments": [],
+      "returns_en": "",
+      "related": [
+        "match",
+        "replace",
+        "re_replace",
+        "atof",
+        "atoi",
+        "concat",
+        "decode",
+        "decodeattrib",
+        "decodeparm",
+        "decodeutf8",
+        "encode",
+        "encodeattrib",
+        "encodeparm",
+        "encodeutf8",
+        "error",
+        "expand_udim",
+        "find",
+        "has_udim",
+        "insert",
+        "isvalidindex",
+        "itoa",
+        "join",
+        "lstrip",
+        "makevalidvarname",
+        "pluralize",
+        "print_once",
+        "printf",
+        "relativepath",
+        "rstrip",
+        "split",
+        "splitpath",
+        "sprintf",
+        "strip",
+        "strlen",
+        "texprintf",
+        "warning"
+      ],
+      "official_examples": []
+    },
+    {
+      "id": "rstrip",
+      "name": "rstrip",
+      "category": "Strings",
+      "summary_en": "Strips trailing whitespace from a string.",
+      "signatures": [
+        "string rstrip(string value)",
+        "string rstrip(string value, string whitespace)"
+      ],
+      "description_en": [
+        "Returns a string with the trailing whitespace removed. If whitespace is provided, it is a string of characters that will be stripped."
+      ],
+      "arguments": [],
+      "returns_en": "",
+      "related": [
+        "strip",
+        "lstrip",
+        "atof",
+        "atoi",
+        "concat",
+        "decode",
+        "decodeattrib",
+        "decodeparm",
+        "decodeutf8",
+        "encode",
+        "encodeattrib",
+        "encodeparm",
+        "encodeutf8",
+        "error",
+        "expand_udim",
+        "find",
+        "has_udim",
+        "insert",
+        "isvalidindex",
+        "itoa",
+        "join",
+        "makevalidvarname",
+        "match",
+        "pluralize",
+        "print_once",
+        "printf",
+        "relativepath",
+        "replace",
+        "replace_match",
+        "split",
+        "splitpath",
+        "sprintf",
+        "strlen",
+        "texprintf",
+        "warning"
+      ],
+      "official_examples": []
+    },
+    {
+      "id": "split",
+      "name": "split",
+      "category": "Strings",
+      "summary_en": "Splits a string into tokens.",
+      "signatures": [
+        "string [] split(string s)",
+        "string [] split(string s, string separators)",
+        "string [] split(string s, string separators, int maxsplits)"
+      ],
+      "description_en": [
+        "Splits a string into tokens by removing separator characters from the string and creating an array entry for each substring bounded by separators. When no separator string is provided, the string is split on whitespace (spaces, tab, and return).",
+        "The maxsplits option limits the number of times the string is split, this is useful to peel off one token at a time from a larger string.",
+        "Note\n\nThis differs from Python’s split() in that it takes a list of separators, not a single string to use as a separator.\n\nNote\n\nThis operates more as a tokenize method than as a split method. In particular, if you have repeated separators they will be merged and only a single split performed."
+      ],
+      "arguments": [],
+      "returns_en": "",
+      "related": [
+        "atof",
+        "atoi",
+        "concat",
+        "decode",
+        "decodeattrib",
+        "decodeparm",
+        "decodeutf8",
+        "encode",
+        "encodeattrib",
+        "encodeparm",
+        "encodeutf8",
+        "error",
+        "expand_udim",
+        "find",
+        "has_udim",
+        "insert",
+        "isvalidindex",
+        "itoa",
+        "join",
+        "lstrip",
+        "makevalidvarname",
+        "match",
+        "pluralize",
+        "print_once",
+        "printf",
+        "relativepath",
+        "replace",
+        "replace_match",
+        "rstrip",
+        "splitpath",
+        "sprintf",
+        "strip",
+        "strlen",
+        "texprintf",
+        "warning"
+      ],
+      "official_examples": []
+    },
+    {
+      "id": "splitpath",
+      "name": "splitpath",
+      "category": "Strings",
+      "summary_en": "Splits a file path into the directory and name parts.",
+      "signatures": [
+        "void splitpath(string fullpath, string &dir, string &name)"
+      ],
+      "description_en": [
+        "Splits a string representing a path into the directory and name components."
+      ],
+      "arguments": [],
+      "returns_en": "",
+      "related": [
+        "atof",
+        "atoi",
+        "concat",
+        "decode",
+        "decodeattrib",
+        "decodeparm",
+        "decodeutf8",
+        "encode",
+        "encodeattrib",
+        "encodeparm",
+        "encodeutf8",
+        "error",
+        "expand_udim",
+        "find",
+        "has_udim",
+        "insert",
+        "isvalidindex",
+        "itoa",
+        "join",
+        "lstrip",
+        "makevalidvarname",
+        "match",
+        "pluralize",
+        "print_once",
+        "printf",
+        "relativepath",
+        "replace",
+        "replace_match",
+        "rstrip",
+        "split",
+        "sprintf",
+        "strip",
+        "strlen",
+        "texprintf",
+        "warning"
+      ],
+      "official_examples": []
+    },
+    {
+      "id": "sprintf",
+      "name": "sprintf",
+      "category": "Strings",
+      "summary_en": "Formats a string like printf but returns the result as a string instead of printing it.",
+      "signatures": [
+        "string sprintf(string format, ...)"
+      ],
+      "description_en": [
+        "Tip\n\nYou can use this function pad a number (such as the frame number in a filename) with zeros (similarly to the padzero expression function) using a format such as sprintf(\"texture%04d.exr\", @Frame)."
+      ],
+      "arguments": [],
+      "returns_en": "",
+      "related": [
+        "printf",
+        "error",
+        "print_once",
+        "warning",
+        "atof",
+        "atoi",
+        "concat",
+        "decode",
+        "decodeattrib",
+        "decodeparm",
+        "decodeutf8",
+        "encode",
+        "encodeattrib",
+        "encodeparm",
+        "encodeutf8",
+        "expand_udim",
+        "find",
+        "has_udim",
+        "insert",
+        "isvalidindex",
+        "itoa",
+        "join",
+        "lstrip",
+        "makevalidvarname",
+        "match",
+        "pluralize",
+        "relativepath",
+        "replace",
+        "replace_match",
+        "rstrip",
+        "split",
+        "splitpath",
+        "strip",
+        "strlen",
+        "texprintf",
+        "assert_enabled",
+        "ch",
+        "ch2",
+        "ch3",
+        "ch4",
+        "chdict",
+        "chexpr",
+        "chexprf",
+        "chexprt",
+        "chf",
+        "chi",
+        "chid",
+        "chp",
+        "chramp",
+        "chrampderiv",
+        "chs",
+        "chsop",
+        "chsraw",
+        "chu",
+        "chv",
+        "isbound",
+        "isconnected",
+        "ninputs",
+        "opid",
+        "select",
+        "sleep"
+      ],
+      "official_examples": []
+    },
+    {
+      "id": "startswith",
+      "name": "startswith",
+      "category": "Strings",
+      "summary_en": "Returns 1 if the string starts with the specified string.",
+      "signatures": [
+        "int startswith(string str, string startswith)"
+      ],
+      "description_en": [
+        "Returns 1 if the string starts with the given string. 0 otherwise."
+      ],
+      "arguments": [],
+      "returns_en": "",
+      "related": [
+        "endswith"
+      ],
+      "official_examples": []
+    },
+    {
+      "id": "strip",
+      "name": "strip",
+      "category": "Strings",
+      "summary_en": "Strips leading and trailing whitespace from a string.",
+      "signatures": [
+        "string strip(string value)",
+        "string strip(string value, string whitespace)"
+      ],
+      "description_en": [
+        "Returns a string with the leading and trailing whitespace removed. If whitespace is provided, it is a string of characters that will be stripped.",
+        "This is also equivalent of doing both rstrip and lstrip on a string."
+      ],
+      "arguments": [],
+      "returns_en": "",
+      "related": [
+        "rstrip",
+        "lstrip",
+        "atof",
+        "atoi",
+        "concat",
+        "decode",
+        "decodeattrib",
+        "decodeparm",
+        "decodeutf8",
+        "encode",
+        "encodeattrib",
+        "encodeparm",
+        "encodeutf8",
+        "error",
+        "expand_udim",
+        "find",
+        "has_udim",
+        "insert",
+        "isvalidindex",
+        "itoa",
+        "join",
+        "makevalidvarname",
+        "match",
+        "pluralize",
+        "print_once",
+        "printf",
+        "relativepath",
+        "replace",
+        "replace_match",
+        "split",
+        "splitpath",
+        "sprintf",
+        "strlen",
+        "texprintf",
+        "warning"
+      ],
+      "official_examples": []
+    },
+    {
+      "id": "strlen",
+      "name": "strlen",
+      "category": "Strings",
+      "summary_en": "Returns the length of the string.",
+      "signatures": [
+        "int strlen(string string)"
+      ],
+      "description_en": [
+        "Returns the length of the string in bytes."
+      ],
+      "arguments": [],
+      "returns_en": "",
+      "related": [
+        "atof",
+        "atoi",
+        "concat",
+        "decode",
+        "decodeattrib",
+        "decodeparm",
+        "decodeutf8",
+        "encode",
+        "encodeattrib",
+        "encodeparm",
+        "encodeutf8",
+        "error",
+        "expand_udim",
+        "find",
+        "has_udim",
+        "insert",
+        "isvalidindex",
+        "itoa",
+        "join",
+        "lstrip",
+        "makevalidvarname",
+        "match",
+        "pluralize",
+        "print_once",
+        "printf",
+        "relativepath",
+        "replace",
+        "replace_match",
+        "rstrip",
+        "split",
+        "splitpath",
+        "sprintf",
+        "strip",
+        "texprintf",
+        "warning"
+      ],
+      "official_examples": []
+    },
+    {
+      "id": "titlecase",
+      "name": "titlecase",
+      "category": "Strings",
+      "summary_en": "Returns a string that is the titlecase version of the input string.",
+      "signatures": [
+        "string titlecase(string str)"
+      ],
+      "description_en": [
+        "Converts a normal sentence into titlecase. The rules in use are as follows:",
+        "• First and last world are always capitalized\n• Subtitles are capitalized\n• Capitalize all words other than: articles, prepositions, and conjunctions.\n• Hyphenated words that are capitalized should have their second part capitalized as well\n• Words that already contain capital letters are not modified",
+        "This roughly follows the pre-2024 Chicago style."
+      ],
+      "arguments": [],
+      "returns_en": "",
+      "related": [
+        "tolower",
+        "toupper"
+      ],
+      "official_examples": []
+    },
+    {
+      "id": "tolower",
+      "name": "tolower",
+      "category": "Strings",
+      "summary_en": "Converts all characters in string to lower case",
+      "signatures": [
+        "string tolower(string str)"
+      ],
+      "description_en": [
+        "Returns the string with A-Z replaced with a-z."
+      ],
+      "arguments": [],
+      "returns_en": "",
+      "related": [
+        "toupper",
+        "titlecase"
+      ],
+      "official_examples": []
+    },
+    {
+      "id": "toupper",
+      "name": "toupper",
+      "category": "Strings",
+      "summary_en": "Converts all characters in string to upper case",
+      "signatures": [
+        "string toupper(string str)"
+      ],
+      "description_en": [
+        "Returns the string with a-z replaced with A-Z."
+      ],
+      "arguments": [],
+      "returns_en": "",
+      "related": [
+        "tolower",
+        "titlecase"
+      ],
+      "official_examples": []
+    },
+    {
+      "id": "osd_facecount",
+      "name": "osd_facecount",
+      "category": "Subdivision Surfaces",
+      "summary_en": "",
+      "signatures": [
+        "int osd_facecount(<geometry>geometry)"
+      ],
+      "description_en": [
+        "Returns the number of coarse faces in the subdivision hull. This is different that the number of patches in the subdivision surface."
+      ],
+      "arguments": [
+        {
+          "name": "<geometry>",
+          "description_en": "When running in the context of a node (such as a wrangle SOP), this argument can be an integer representing the input number (starting at 0) to read the geometry from.\n\nAlternatively, the argument can be a string specifying a geometry file (for example, a .bgeo) to read from. When running inside Houdini, this can be an op:/path/to/sop reference."
+        }
+      ],
+      "returns_en": "",
+      "related": [
+        "osd_firstpatch",
+        "osd_limitsurface",
+        "osd_patchcount",
+        "npoints",
+        "npointsgroup",
+        "nprimitives",
+        "nprimitivesgroup",
+        "nvertices",
+        "nverticesgroup",
+        "pcsize",
+        "primvertexcount",
+        "osd_limit",
+        "osd_limitcurvature",
+        "osd_limitgradient",
+        "osd_limitnormal",
+        "osd_limitsurfacevertex",
+        "osd_limitvertex",
+        "osd_lookupface",
+        "osd_lookuppatch",
+        "osd_patches"
+      ],
+      "official_examples": []
+    },
+    {
+      "id": "osd_firstpatch",
+      "name": "osd_firstpatch",
+      "category": "Subdivision Surfaces",
+      "summary_en": "",
+      "signatures": [
+        "int osd_firstpatch(<geometry>geometry, int face_id)"
+      ],
+      "description_en": [
+        "For a given face in the coarse mesh, this returns the number of the first patch associated with the face. Since each face in a hull may generate multiple patches, this function will return the first of the patches generated by the face. See also osd_patchcount to find out the number of patches generated by the face."
+      ],
+      "arguments": [
+        {
+          "name": "<geometry>",
+          "description_en": "When running in the context of a node (such as a wrangle SOP), this argument can be an integer representing the input number (starting at 0) to read the geometry from.\n\nAlternatively, the argument can be a string specifying a geometry file (for example, a .bgeo) to read from. When running inside Houdini, this can be an op:/path/to/sop reference."
+        }
+      ],
+      "returns_en": "",
+      "related": [
+        "osd_facecount",
+        "osd_limitsurface",
+        "osd_patchcount",
+        "osd_limit",
+        "osd_limitcurvature",
+        "osd_limitgradient",
+        "osd_limitnormal",
+        "osd_limitsurfacevertex",
+        "osd_limitvertex",
+        "osd_lookupface",
+        "osd_lookuppatch",
+        "osd_patches"
+      ],
+      "official_examples": []
+    },
+    {
+      "id": "osd_limit",
+      "name": "osd_limit",
+      "category": "Subdivision Surfaces",
+      "summary_en": "Evaluates a point attribute at the subdivision limit surface using Open Subdiv, and also evaluates all first and second partial derivatives with respect to the given attribute.",
+      "signatures": [
+        "int osd_limit(<geometry>geometry, string attrib_name, int patch_id, float u, float v, <type>&result, <type>&result_du, <type>&result_dv, <type>&result_duu, <type>&result_duv, <type>&result_dvv)",
+        "int osd_limit(<geometry>geometry, string attrib_name, int patch_id, float u, float v, float &result[], float &result_du[], float &result_dv[], float &result_duu[], float &result_duv[], float &result_dvv[])"
+      ],
+      "description_en": [
+        "osd_limit evaluates the point attribute in the geometry specified as a subdivision surface along with all first and second partial derivatives."
+      ],
+      "arguments": [
+        {
+          "name": "<geometry>",
+          "description_en": "When running in the context of a node (such as a wrangle SOP), this argument can be an integer representing the input number (starting at 0) to read the geometry from.\n\nAlternatively, the argument can be a string specifying a geometry file (for example, a .bgeo) to read from. When running inside Houdini, this can be an op:/path/to/sop reference."
+        },
+        {
+          "name": "&result",
+          "description_en": "The computed attribute values are stored in the variables you pass to this argument. The type of all the output variables should match the type of the attribute you are reading."
+        },
+        {
+          "name": "&result_du",
+          "description_en": "The first partial derivative in the U-parametric direction of the computed attribute values."
+        },
+        {
+          "name": "&result_dv",
+          "description_en": "The first partial derivative in the V-parametric direction of the computed attribute values."
+        },
+        {
+          "name": "&result_duu",
+          "description_en": "The second partial derivative in the U-parametric direction of the computed attribute values."
+        },
+        {
+          "name": "&result_duv",
+          "description_en": "The second mixed-partial derivative of the computed attribute values."
+        },
+        {
+          "name": "&result_dvv",
+          "description_en": "The second partial derivative in the V-parametric direction of the computed attribute values."
+        }
+      ],
+      "returns_en": "1 if computing the attribute was successful, 0 if it failed.\n\nPossible reasons for failure are:\n\n• The geometry contains no polygons or the topology can’t be converted using Open Subdiv\n• The attribute doesn’t exist on the input geometry.\n• The attribute size/type doesn’t match the VEX type of the result arguments.",
+      "related": [
+        "pointprimuv",
+        "osd_patchcount",
+        "osd_limitcurvature",
+        "osd_limitgradient",
+        "osd_limitnormal",
+        "osd_limitsurface",
+        "osd_facecount",
+        "osd_firstpatch",
+        "osd_limitsurfacevertex",
+        "osd_limitvertex",
+        "osd_lookupface",
+        "osd_lookuppatch",
+        "osd_patches"
+      ],
+      "official_examples": [
+        {
+          "title": "Generate a point cloud on the limit surface of a subdivision mesh and set vector attributes for all partial derivatives.",
+          "code": "int npatches = osd_patchcount(file);\nfor (int patch = 0; patch < npatches; patch++)\n{\n    for (int v = 0; v < 100; v++)\n    {\n        vector P, du, dv, duu, duv, dvv;\n        if (osd_limit(file, \"P\", patch, nrandom(), nrandom(), P, du, dv, duu, duv, dvv))\n        {\n            int ptid = addpoint(geohandle, P);\n            setpointattrib(0, \"du\", ptid, du);\n            setpointattrib(0, \"dv\", ptid, dv);\n            setpointattrib(0, \"duu\", ptid, duu);\n            setpointattrib(0, \"duv\", ptid, duv);\n            setpointattrib(0, \"dvv\", ptid, dvv);\n        }\n    }\n}",
+          "note_en": ""
+        }
+      ]
+    },
+    {
+      "id": "osd_limitcurvature",
+      "name": "osd_limitcurvature",
+      "category": "Subdivision Surfaces",
+      "summary_en": "Computes principal curvature values and directions at a point attribute evaluated on the subdivision limit using Open Subdiv.",
+      "signatures": [
+        "int osd_limitcurvature(<geometry>geometry, string attrib_name, int patch_id, float u, float v, float &result_max, float &result_min, vector &result_max_dir, vector &result_min_dir)"
+      ],
+      "description_en": [
+        "osd_limitcurvature curvature values and directions at a point attribute on the geometry specified as a subdivision surface."
+      ],
+      "arguments": [
+        {
+          "name": "<geometry>",
+          "description_en": "When running in the context of a node (such as a wrangle SOP), this argument can be an integer representing the input number (starting at 0) to read the geometry from.\n\nAlternatively, the argument can be a string specifying a geometry file (for example, a .bgeo) to read from. When running inside Houdini, this can be an op:/path/to/sop reference."
+        },
+        {
+          "name": "&result_max",
+          "description_en": "The maximum principal curvature value with respect to the subdivision limit at the given attribute value is stored in the float you pass to this argument."
+        },
+        {
+          "name": "&result_min",
+          "description_en": "The minimum principal curvature value with respect to the subdivision limit at the given attribute value is stored in the float you pass to this argument."
+        },
+        {
+          "name": "&result_max_dir",
+          "description_en": "The maximum principal curvature direction with respect to the subdivision limit at the given attribute value is stored in the vector you pass to this argument."
+        },
+        {
+          "name": "&result_min_dir",
+          "description_en": "The minimum principal curvature direction with respect to the subdivision limit at the given attribute value is stored in the vector you pass to this argument."
+        }
+      ],
+      "returns_en": "1 if computing the attribute was successful, 0 if it failed.\n\nPossible reasons for failure are:\n\n• The geometry contains no polygons or the topology can’t be converted using Open Subdiv\n• The attribute doesn’t exist on the input geometry.\n• The attribute size/type doesn’t match the VEX type of the result argument.",
+      "related": [
+        "osd_facecount",
+        "osd_firstpatch",
+        "osd_patchcount",
+        "osd_limit",
+        "osd_limitgradient",
+        "osd_limitnormal",
+        "osd_limitsurface",
+        "osd_limitsurfacevertex",
+        "osd_limitvertex",
+        "osd_lookupface",
+        "osd_lookuppatch",
+        "osd_patches"
+      ],
+      "official_examples": [
+        {
+          "title": "Evaluate curvature data on the subdivision surface limit at the center of each primitive of the poly cage and set the curvature information as attributes on the primitive.",
+          "code": "float prim_u = 0.5, prim_v = 0.5;\nint patch_id;\nfloat patch_u, patch_v;\nosd_lookuppatch(file, primnum, prim_u, prim_v, patch_id, patch_u, patch_v);\nfloat result_max, result_min;\nvector result_max_dir, result_min_dir;\nif (osd_limitcurvature(file, \"P\", patch_id, patch_u, patch_v, result_max, result_min, result_max_dir, result_min_dir))\n{\n    setprimattrib(file, \"maxk\", primnum, result_max);\n    setprimattrib(file, \"mink\", primnum, result_min);\n    setprimattrib(file, \"max_dir\", primnum, result_max_dir);\n    setprimattrib(file, \"min_dir\", primnum, result_min_dir);\n}",
+          "note_en": ""
+        }
+      ]
+    },
+    {
+      "id": "osd_limitgradient",
+      "name": "osd_limitgradient",
+      "category": "Subdivision Surfaces",
+      "summary_en": "Computes the gradient to a scalar point attribute evaluated at the subdivision limit using Open Subdiv and maps the gradient into the tangent space of a given vector point attribute (typically P).",
+      "signatures": [
+        "int osd_limitgradient(<geometry>geometry, string scalar_attrib, string vector_attrib, int patch_id, float u, float v, <type>&result)"
+      ],
+      "description_en": [
+        "osd_limitgradient computes the gradient to a scalar point attribute in the geometry specified as a subdivision surface and maps the gradient into the tangent space of a given vector point attribute."
+      ],
+      "arguments": [
+        {
+          "name": "<geometry>",
+          "description_en": "When running in the context of a node (such as a wrangle SOP), this argument can be an integer representing the input number (starting at 0) to read the geometry from.\n\nAlternatively, the argument can be a string specifying a geometry file (for example, a .bgeo) to read from. When running inside Houdini, this can be an op:/path/to/sop reference."
+        },
+        {
+          "name": "&result",
+          "description_en": "The gradient vector with respect to the subdivision limit at the given attribute value is stored in the vector you pass to this argument."
+        }
+      ],
+      "returns_en": "1 if computing the attribute was successful, 0 if it failed.\n\nPossible reasons for failure are:\n\n• The geometry contains no polygons or the topology can’t be converted using Open Subdiv.\n• The attribute doesn’t exist on the input geometry.\n• The attribute size/type doesn’t match the VEX type of the result argument.\n• The gradient attribute is not a scalar type.",
+      "related": [
+        "pointprimuv",
+        "osd_facecount",
+        "osd_firstpatch",
+        "osd_patchcount",
+        "osd_limit",
+        "osd_limitcurvature",
+        "osd_limitnormal",
+        "osd_limitsurface",
+        "osd_limitsurfacevertex",
+        "osd_limitvertex",
+        "osd_lookupface",
+        "osd_lookuppatch",
+        "osd_patches"
+      ],
+      "official_examples": [
+        {
+          "title": "Evaluate the gradient at the subdivision surface limit position at each point on the poly cage and sets the gradient as an attribute at the given point number.",
+          "code": "int prims[] = pointprims(file, ptnum);\nif (len(prims))\n{\n    int primnum = prims[0];\n    float prim_u, prim_v;\n    if (pointprimuv(file, ptnum, primnum, prim_u, prim_v))\n    {\n        int patch_id;\n        float patch_u, patch_v;\n        if (osd_lookuppatch(file, primnum, prim_u, prim_v, patch_id, patch_u, patch_v))\n        {\n            vector gradient;\n            if (osd_limitgradient(file, scalar_attrib, \"P\", patch_id, patch_u, patch_v, gradient))\n            {\n                setpointattrib(file, \"gradient\", ptnum, gradient);\n            }\n        }\n    }\n}",
+          "note_en": ""
+        }
+      ]
+    }
+  ]
+}

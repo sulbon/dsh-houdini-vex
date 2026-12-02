@@ -1,0 +1,161 @@
+{
+  "batch_id": "batch_044",
+  "functions": [
+    {
+      "id": "usd_addrotate",
+      "summary_zh": "对 primitive 应用旋转。",
+      "description_zh": [
+        "该函数对 primitive 应用旋转。它会创建并设置一个定义该旋转的 transform operation attribute 的值，并将其追加到 primitive 的 transform order 中。"
+      ],
+      "arguments_zh": [
+        "要写入的 stage 的 handle。目前唯一有效的值是 0，表示节点中的当前 stage。（该参数将来可能用于写入其他 stage。）",
+        "primitive 的路径。",
+        "transform operation 的后缀。\n\nUSD 中的 primitive 通过一系列 transform operation 在空间中变换，这些操作的完整名称依次列在 xformOpOrder attribute 中。完整名称带有命名空间，编码了该 operation 的变换类型（例如 translation 或 rotation），也可以包含后缀。如果一个 primitive 有多个同类型的 operation，就需要用后缀来区分它们。该参数用于指定这样的后缀。",
+        "旋转轴的数值代码。旋转轴的定义参见 usd.h 这个 VEX 头文件。",
+        "绕单个主轴旋转时的旋转角度，单位为度。",
+        "轴旋转顺序的数值代码。旋转顺序的定义参见 usd.h 这个 VEX 头文件。",
+        "依次绕各主轴旋转时的三个旋转角度，单位为度。"
+      ],
+      "returns_zh": "成功时返回 stagehandle 的值，失败时返回 -1。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "绕 Y 轴把 primitive 旋转 90 度",
+          "code": "// Detail Wrangle（Run Over: Detail），在能访问当前 USD stage 的节点中运行\n#include <usd.h>\n// stage handle 传 0 表示节点中的当前 stage，primpath 指向目标 primitive\n// 绕 Y 轴旋转 90 度；suffix 留空，表示该类型操作只有一个\nint ok = usd_addrotate(0, \"/World/geo/box1\", \"\", USD_AXIS_Y, 90.0);\n// 成功返回 stage handle，失败返回 -1\nif (ok < 0)\n{\n    printf(\"add rotate failed\\n\");\n}\nelse\n{\n    printf(\"rotated box1 around Y by 90 degrees\\n\");\n}",
+          "note_zh": "用 usd.h 中的轴常量指定旋转轴，角度以度为单位；返回值为 stage handle 表示成功，为 -1 表示失败。"
+        }
+      ]
+    },
+    {
+      "id": "usd_addscale",
+      "summary_zh": "对 primitive 应用缩放。",
+      "description_zh": [
+        "该函数对 primitive 应用缩放。它会创建并设置一个定义该缩放的 transform operation attribute 的值，并将其追加到 primitive 的 transform order 中。"
+      ],
+      "arguments_zh": [
+        "要写入的 stage 的 handle。目前唯一有效的值是 0，表示节点中的当前 stage。（该参数将来可能用于写入其他 stage。）",
+        "primitive 的路径。",
+        "transform operation 的后缀。\n\nUSD 中的 primitive 通过一系列 transform operation 在空间中变换，这些操作的完整名称依次列在 xformOpOrder attribute 中。完整名称带有命名空间，编码了该 operation 的变换类型（例如 translation 或 rotation），也可以包含后缀。如果一个 primitive 有多个同类型的 operation，就需要用后缀来区分它们。该参数用于指定这样的后缀。",
+        "沿各主轴的缩放因子。"
+      ],
+      "returns_zh": "成功时返回 stagehandle 的值，失败时返回 -1。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "把 primitive 等比放大 2 倍",
+          "code": "// Detail Wrangle（Run Over: Detail），在能访问当前 USD stage 的节点中运行\n// 沿各主轴放大 2 倍，suffix 用于区分同类型的多个缩放操作\nvector s = set(2.0, 2.0, 2.0);\nint ok = usd_addscale(0, \"/World/geo/box1\", \"world\", s);\nif (ok < 0)\n{\n    printf(\"add scale failed\\n\");\n}\nelse\n{\n    printf(\"scaled box1 by %g\\n\", s.x);\n}",
+          "note_zh": "vector 的三个分量分别是 X、Y、Z 轴的缩放因子，suffix 用来区分同类型的多个缩放操作。"
+        }
+      ]
+    },
+    {
+      "id": "usd_addschemaattrib",
+      "summary_zh": "在 primitive 上创建指定类型的 attribute，并把 custom 标记设为 False。",
+      "description_zh": [
+        "该函数在 primitive 上添加一个指定类型的 attribute。有少数 attribute 虽属于某个 schema，却不会自动添加到 prim 上（例如 `GeomModelAPI` schema 的 extentsHint attribute）。在这类少见情况下，本函数会把该 attribute 添加到 prim 上，并将其标记为非 custom attribute。函数不会校验 attribute 的数据类型，因此请务必按 schema 期望的类型来设置。要创建 custom attribute，请使用 usd_addattrib。"
+      ],
+      "arguments_zh": [
+        "要写入的 stage 的 handle。目前唯一有效的值是 0，表示节点中的当前 stage。（该参数将来可能用于写入其他 stage。）",
+        "primitive 的路径。",
+        "attribute 名称。",
+        "类型的名称或类型别名。"
+      ],
+      "returns_zh": "成功时返回 stagehandle 的值，失败时返回 -1。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "为 GeomModelAPI 补上 extentsHint attribute",
+          "code": "// Detail Wrangle（Run Over: Detail），在能访问当前 USD stage 的节点中运行\n// extentsHint 属于 GeomModelAPI schema，不会自动出现在 prim 上\n// 这里手动补上该属性，并把它标记为非 custom 属性\nint ok = usd_addschemaattrib(0, \"/World/geo/box1\", \"extentsHint\", \"float3[]\");\nif (ok < 0)\n{\n    printf(\"add schema attribute failed\\n\");\n}\nelse\n{\n    printf(\"extentsHint added\\n\");\n}",
+          "note_zh": "extentsHint 是 schema 自带但不会自动添加的 attribute，类型必须与 schema 一致（这里是 float3 数组）。"
+        }
+      ]
+    },
+    {
+      "id": "usd_addtotransformorder",
+      "summary_zh": "把某个 transform operation 追加到 primitive 的 transform order 中。",
+      "description_zh": [
+        "该函数把一个变换追加到 primitive 的 transform order 中。transform order 是一系列 transform operation，它们的完整名称以字符串数组的形式保存在 xformOpOrder attribute 中。因此，本函数实际上是向该 attribute 追加一个新的 operation 名称。",
+        "NOTE：与大多数处理 primitive 变换、并以 operation 后缀为参数的 VEX 函数不同，本函数接收的是完整的 operation 名称。如果只知道后缀，可以用 usd_transformname 取得完整名称。"
+      ],
+      "arguments_zh": [
+        "要写入的 stage 的 handle。目前唯一有效的值是 0，表示节点中的当前 stage。（该参数将来可能用于写入其他 stage。）",
+        "primitive 的路径。",
+        "transform operation 的完整名称。可以用 usd_transformname 从 operation 后缀取得完整名称。"
+      ],
+      "returns_zh": "成功时返回 stagehandle 的值，失败时返回 -1。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "手工创建 translate 操作并追加到 transform order",
+          "code": "// Detail Wrangle（Run Over: Detail），在能访问当前 USD stage 的节点中运行\nstring primpath = \"/World/geo/box1\";\n// 先手工创建 transform 操作属性，并写入平移值\nusd_addattrib(0, primpath, \"xformOp:translate:offset\", \"float3\");\nusd_setattrib(0, primpath, \"xformOp:translate:offset\", set(0.0, 1.0, 0.0));\n// 注意该函数接收完整操作名，而不是后缀\nint ok = usd_addtotransformorder(0, primpath, \"xformOp:translate:offset\");\nprintf(\"add to transform order: %d\\n\", ok);",
+          "note_zh": "先用 usd_addattrib 建立 xformOp:translate:offset 属性并写入数值，再把完整操作名追加进 xformOpOrder，顺序决定了变换的应用次序。"
+        }
+      ]
+    },
+    {
+      "id": "usd_addtransform",
+      "summary_zh": "对 primitive 应用变换。",
+      "description_zh": [
+        "该函数对 primitive 应用变换。它会创建并设置一个定义该变换的 transform operation attribute 的值，并将其追加到 primitive 的 transform order 中。"
+      ],
+      "arguments_zh": [
+        "要写入的 stage 的 handle。目前唯一有效的值是 0，表示节点中的当前 stage。（该参数将来可能用于写入其他 stage。）",
+        "primitive 的路径。",
+        "transform operation 的后缀。\n\nUSD 中的 primitive 通过一系列 transform operation 在空间中变换，这些操作的完整名称依次列在 xformOpOrder attribute 中。完整名称带有命名空间，编码了该 operation 的变换类型（例如 translation 或 rotation），也可以包含后缀。如果一个 primitive 有多个同类型的 operation，就需要用后缀来区分它们。该参数用于指定这样的后缀。",
+        "编码了空间变换的矩阵。"
+      ],
+      "returns_zh": "成功时返回 stagehandle 的值，失败时返回 -1。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "用 4x4 矩阵变换 primitive",
+          "code": "// Detail Wrangle（Run Over: Detail），在能访问当前 USD stage 的节点中运行\n// 构造一个先平移、再绕 Y 轴旋转 45 度的 4x4 矩阵\nmatrix m = ident();\ntranslate(m, set(0.0, 2.0, 0.0));\nrotate(m, radians(45.0), set(0.0, 1.0, 0.0));\n// 把矩阵写入 xformOp:transform 并追加到 transform order\nint ok = usd_addtransform(0, \"/World/geo/box1\", \"\", m);\nif (ok < 0)\n{\n    printf(\"add transform failed\\n\");\n}\nelse\n{\n    printf(\"applied 4x4 transform\\n\");\n}",
+          "note_zh": "先在 VEX 里拼出矩阵（平移 + 旋转），再交给 usd_addtransform 写入 xformOp:transform；顺序会影响最终结果。"
+        }
+      ]
+    },
+    {
+      "id": "usd_addtranslate",
+      "summary_zh": "对 primitive 应用平移。",
+      "description_zh": [
+        "该函数对 primitive 应用平移。它会创建并设置一个定义该平移的 transform operation attribute 的值，并将其追加到 primitive 的 transform order 中。"
+      ],
+      "arguments_zh": [
+        "要写入的 stage 的 handle。目前唯一有效的值是 0，表示节点中的当前 stage。（该参数将来可能用于写入其他 stage。）",
+        "primitive 的路径。",
+        "transform operation 的后缀。\n\nUSD 中的 primitive 通过一系列 transform operation 在空间中变换，这些操作的完整名称依次列在 xformOpOrder attribute 中。完整名称带有命名空间，编码了该 operation 的变换类型（例如 translation 或 rotation），也可以包含后缀。如果一个 primitive 有多个同类型的 operation，就需要用后缀来区分它们。该参数用于指定这样的后缀。",
+        "沿各主轴的移动距离。"
+      ],
+      "returns_zh": "成功时返回 stagehandle 的值，失败时返回 -1。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "把 primitive 沿 Y 轴上移",
+          "code": "// Detail Wrangle（Run Over: Detail），在能访问当前 USD stage 的节点中运行\n// 沿 Y 轴上移 1 个单位，suffix 留空\nint ok = usd_addtranslate(0, \"/World/geo/box1\", \"\", set(0.0, 1.0, 0.0));\nprintf(\"add translate: %d\\n\", ok);",
+          "note_zh": "第三个参数是 suffix，留空表示该类型操作只有一个；vector 分量对应 X、Y、Z 轴的偏移量。"
+        }
+      ]
+    },
+    {
+      "id": "usd_applyapi",
+      "summary_zh": "对 primitive 应用一个 API schema。",
+      "description_zh": [
+        "该函数对 primitive 应用一个 API schema。它只适用于 single-apply 类型的 API schema（例如 GeomModelAPI），不适用于 multiple-apply 类型的 API schema（例如 CollectionAPI）。"
+      ],
+      "arguments_zh": [
+        "要写入的 stage 的 handle。目前唯一有效的值是 0，表示节点中的当前 stage。（该参数将来可能用于写入其他 stage。）",
+        "primitive 的路径。",
+        "API schema 的名称。"
+      ],
+      "returns_zh": "成功时返回 stagehandle 的值，失败时返回 -1。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "给 primitive 应用 GeomModelAPI schema",
+          "code": "// Detail Wrangle（Run Over: Detail），在能访问当前 USD stage 的节点中运行\n// GeomModelAPI 是 single-apply schema，适合用本函数添加\nint ok = usd_applyapi(0, \"/World/geo/box1\", \"GeomModelAPI\");\nif (ok < 0)\n{\n    printf(\"apply API schema failed\\n\");\n}\nelse\n{\n    printf(\"GeomModelAPI applied\\n\");\n}",
+          "note_zh": "schema 名称直接写字符串；CollectionAPI 这类 multiple-apply schema 不能用本函数添加。"
+        }
+      ]
+    }
+  ]
+}

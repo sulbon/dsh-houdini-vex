@@ -1,0 +1,332 @@
+{
+  "batch_id": "batch_039",
+  "functions": [
+    {
+      "id": "ndcdepth",
+      "summary_zh": "把 NDC 的 z 深度值转换为相机空间的 z 深度。",
+      "description_zh": [
+        "该值是基于渲染相机的投影与裁剪平面变换得到的。此函数把 NDC z 深度转换到相机空间，也就是沿相机空间 z 轴的距离。",
+        "该函数返回传入的参数。"
+      ],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "用 ndcdepth 还原相机空间深度",
+          "note_zh": "先用 toNDC 把点投影到相机 NDC 空间，再用 ndcdepth 把 NDC 深度换回相机空间 z 深度，存入属性以便后续做雾效或景深。",
+          "code": "// Point Wrangle（Run Over: Points）\n// 把点投影到相机 NDC 空间，再把 NDC 深度还原成相机空间 z 深度\nvector ndc = toNDC(\"space:camera\", @P);\nfloat camz = ndcdepth(ndc.z);\nf@cam_depth = camz;                  // 相机前方为正的线性深度\nprintf(\"ndc.z=%g camz=%g\\n\", ndc.z, camz);"
+        }
+      ]
+    },
+    {
+      "id": "ntransform",
+      "summary_zh": "变换法线向量。",
+      "description_zh": [
+        "变换一个表示法线的向量。更多信息请参见 ptransform。"
+      ],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "用旋转矩阵变换法线",
+          "note_zh": "用 rotate 构造绕 Y 轴 45 度的 matrix3，再交给 ntransform 按法线规则（逆转置）变换 @N，最后归一化写回。",
+          "code": "// Point Wrangle（Run Over: Points）\n// 把法线绕 Y 轴旋转 45 度，用 ntransform 按法线规则变换\nmatrix3 rot = ident();\nrotate(rot, radians(45), {0, 1, 0});\nvector n = ntransform(v@N, rot);\nv@N = normalize(n);                  // 法线写回，保持单位长度\nprintf(\"N = %g, %g, %g\\n\", n.x, n.y, n.z);"
+        }
+      ]
+    },
+    {
+      "id": "orthographic",
+      "summary_zh": "创建一个正交投影矩阵。",
+      "description_zh": [
+        "用给定参数创建正交投影矩阵。它可用于把点投影到相机的所谓 NDC 坐标。",
+        "若已有相机矩阵与投影矩阵，要组合出从世界空间到 NDC 空间的单一变换，可写为：worldToNDC = worldToCamera * projection;",
+        "arg:image_aspect\n\n图像的宽高比。有时 image_aspect 以 xres 与 yres 表示，此时 image_aspect = xres / yres。\n\narg::clip_near\n\n近裁剪平面。\n\narg::clip_far\n\n远裁剪平面。\n\narg::window\n\n以 vector4 编码的投影窗口偏移。window.x 与 window.y 是窗口最小 xy 坐标，window.z 与 window.w 是窗口最大 xy 坐标。该参数可选，未给出时默认为 {0,0,1,1}。"
+      ],
+      "arguments_zh": [
+        "镜头的 zoom。有时 zoom 以 focal 与 aperture 表示，此时 zoom = focal/aperture。",
+        "一个额外的“zoom”因子。"
+      ],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "构建正交投影矩阵并投影一个点",
+          "note_zh": "按 1920x1080 的宽高比创建正交投影矩阵，再用 ptransform 把相机空间中的点投影到 NDC 空间。",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 构建正交投影矩阵，把相机空间中的点投影到 NDC 空间\nfloat aspect = 1920.0 / 1080.0;\nmatrix proj = orthographic(1.0, 2.0, aspect, 1.0, 0.1, 100.0);\nvector camP = {0.5, 0.2, -5.0};      // 相机空间中的位置\nvector ndc = ptransform(camP, proj);\nprintf(\"NDC = %g, %g, %g\\n\", ndc.x, ndc.y, ndc.z);"
+        }
+      ]
+    },
+    {
+      "id": "ow_nspace",
+      "summary_zh": "把法线向量从 Object 空间变换到 World 空间。",
+      "description_zh": [
+        "把法线向量从 Object 空间变换到 World 空间。"
+      ],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "把物体空间法线转到世界空间",
+          "note_zh": "把固定的物体空间法线 (0,1,0) 用 ow_nspace 转入世界空间，再写入 @N，用于跨对象合并法线。",
+          "code": "// Point Wrangle（Run Over: Points）\n// 把物体空间的法线转换到世界空间\nvector n_obj = {0, 1, 0};            // 物体空间法线\nvector n_world = ow_nspace(n_obj);\nv@N = normalize(n_world);            // 世界空间法线写回 N\nprintf(\"world N = %g, %g, %g\\n\", n_world.x, n_world.y, n_world.z);"
+        }
+      ]
+    },
+    {
+      "id": "ow_space",
+      "summary_zh": "把位置值从 Object 空间变换到 World 空间。",
+      "description_zh": [
+        "把位置值从 Object 空间变换到 World 空间。"
+      ],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "取得 object 到 world 的矩阵并转换位置",
+          "note_zh": "无参重载返回 object 到 world 的变换矩阵；同时演示用同一矩阵把物体空间中的点转换到世界空间。",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 无参重载返回 object -> world 的矩阵，另一重载直接转换位置\nmatrix xform = ow_space();\nvector p_obj = {0, 0, 0};\nvector p_world = ow_space(p_obj);\nprintf(\"world P = %g, %g, %g\\n\", p_world.x, p_world.y, p_world.z);\nprintf(\"matrix[0][0] = %g\\n\", xform[0][0]);"
+        }
+      ]
+    },
+    {
+      "id": "ow_vspace",
+      "summary_zh": "把方向向量从 Object 空间变换到 World 空间。",
+      "description_zh": [
+        "把方向向量从 Object 空间变换到 World 空间。"
+      ],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "把物体空间方向向量转到世界空间",
+          "note_zh": "方向向量与位置不同，不应用平移；转换后用世界空间方向轻微偏移 @P，便于检查结果。",
+          "code": "// Point Wrangle（Run Over: Points）\n// 把物体空间的方向向量转换到世界空间（不做平移）\nvector dir_obj = {0, 0, 1};\nvector dir_world = ow_vspace(dir_obj);\n@P += normalize(dir_world) * 0.1;    // 沿该方向轻微偏移\nprintf(\"world dir = %g, %g, %g\\n\", dir_world.x, dir_world.y, dir_world.z);"
+        }
+      ]
+    },
+    {
+      "id": "packedtransform",
+      "summary_zh": "变换 packed 图元。",
+      "description_zh": [
+        "按指定 transform 变换一个 packed 图元。这会修改图元所对应点的 P 属性以及它的 intrinsic transform。",
+        "这等价于以下代码。",
+        "// matrix to transform by\nmatrix transform = ident();\nrotate(transform, radians(45), {0,1,0});\ntranslate(transform, {0,1,0});\n\n// get current packed transform\nmatrix3 primtf = primintrinsic(0, \"transform\", primnum);\nsetprimintrinsic(0, \"transform\", primnum, primtf * (matrix3)transform);\nint primpoint = primpoint(0, primnum, 0);\nvector pos = point(0, \"P\", primpoint);\nsetpointattrib(0, \"P\", primpoint, pos * transform);"
+      ],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "对 packed 图元施加平移",
+          "note_zh": "在 Primitive Wrangle 中仅对 packed 图元生效，用 translate 构造矩阵后交给 packedtransform。",
+          "code": "// Primitive Wrangle（Run Over: Primitives）\n// 对 packed 图元施加一次向上平移\nmatrix xform = ident();\ntranslate(xform, {0, 1, 0});\nif (primintrinsic(0, \"packed\", @primnum))\n    packedtransform(0, @primnum, xform);   // 修改 intrinsic transform 与 P"
+        }
+      ]
+    },
+    {
+      "id": "perspective",
+      "summary_zh": "创建一个透视投影矩阵。",
+      "description_zh": [
+        "用给定参数创建透视投影矩阵，把相机空间投影到裁剪空间。若已有相机矩阵与投影矩阵，要组合出从世界空间到裁剪空间的单一变换，可写为：worldToClip = worldToCamera * projection;",
+        "arg:image_aspect\n\n图像的宽高比。有时 image_aspect 以 xres 与 yres 表示，此时 image_aspect = xres / yres。\n\narg::clip_near\n\n近裁剪平面。\n\narg::clip_far\n\n远裁剪平面。\n\narg::window\n\n以 vector4 编码的投影窗口偏移。window.x 与 window.y 是窗口最小 xy 坐标，window.z 与 window.w 是窗口最大 xy 坐标。该参数可选，未给出时默认为 {0,0,1,1}。"
+      ],
+      "arguments_zh": [
+        "镜头的 zoom。有时 zoom 以 focal 与 aperture 表示，此时 zoom = focal/aperture。"
+      ],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "构建透视投影矩阵并投影到裁剪空间",
+          "note_zh": "按图像宽高比创建透视投影矩阵，再把相机空间中的点作为齐次坐标投影到裁剪空间，打印裁剪坐标。",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 构建透视投影矩阵，把相机空间中的点投影到裁剪空间\nfloat aspect = 1920.0 / 1080.0;\nmatrix proj = perspective(1.0, aspect, 1.0, 0.1, 1000.0);\nvector camP = {0, 0, -10};           // 相机空间中的位置\nvector4 clipP = ptransform(vector4(camP, 1.0), proj);\nprintf(\"clip = %g, %g, %g, %g\\n\", clipP.x, clipP.y, clipP.z, clipP.w);"
+        }
+      ]
+    },
+    {
+      "id": "polardecomp",
+      "summary_zh": "计算矩阵的极分解。",
+      "description_zh": [
+        "计算拉伸矩阵 (S) 与正交矩阵 (Q)，使 M = S*Q。这在形状匹配或变换混合中非常有用。"
+      ],
+      "arguments_zh": [
+        "要作极分解的矩阵 (M)。",
+        "返回极分解的正交矩阵。",
+        "返回极分解的拉伸矩阵。",
+        "是否检查行列式为负（即负缩放）。若为负且该参数不为 0，则正交矩阵与缩放矩阵都会被取反。"
+      ],
+      "returns_zh": "'Q'，即与给定 transform 最匹配的正交矩阵。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "拆解矩阵的旋转与拉伸分量",
+          "note_zh": "先构造带非均匀缩放的矩阵，再用 polardecomp 的两种重载分别取出纯旋转 Q，以及正交/拉伸矩阵，便于做变换混合。",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 对一个含非均匀缩放的矩阵做极分解\nmatrix3 m = ident();\nscale(m, {2, 1, 1});                 // 先做非均匀缩放\nrotate(m, radians(30), {0, 1, 0});   // 再叠加旋转\nmatrix3 q = polardecomp(m);          // 直接返回最接近的正交矩阵\nmatrix3 rot, stretch;\npolardecomp(m, rot, stretch);        // 另一重载用 out 参数返回两者\nprintf(\"det(q) = %g\\n\", determinant(q));"
+        }
+      ]
+    },
+    {
+      "id": "prerotate",
+      "summary_zh": "对给定矩阵施加预旋转。",
+      "description_zh": [
+        "对给定矩阵施加预旋转（prerotation）。角度必须以弧度给出，轴必须归一化。xyz 参数是旋转顺序。轴也可以用整数给出，其中 XAXIS=1、YAXIS=2、ZAXIS=4。"
+      ],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "在平移之前预乘旋转",
+          "note_zh": "矩阵已有平移时，用 prerotate 把旋转预乘到左侧，使点先旋转再平移；再用 ptransform 验证变换结果。",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 矩阵先含平移，再用 prerotate 把旋转预乘到左侧\nmatrix m = ident();\ntranslate(m, {0, 2, 0});\nprerotate(m, radians(45), {0, 1, 0});\nvector p = ptransform({1, 0, 0}, m);\nprintf(\"transformed = %g, %g, %g\\n\", p.x, p.y, p.z);"
+        }
+      ]
+    },
+    {
+      "id": "prescale",
+      "summary_zh": "沿三个方向同时预缩放给定矩阵（X、Y、Z 由 scale_vector 的分量给出）。",
+      "description_zh": [],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "把非均匀缩放预乘到矩阵",
+          "note_zh": "先用 translate 建立含平移的矩阵，再 prescale 把各轴缩放预乘到左侧，最后用 ptransform 检查点的落点。",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 把各轴不同的缩放预乘到已有矩阵左侧\nmatrix m = ident();\ntranslate(m, {0, 1, 0});\nprescale(m, {2, 2, 2});              // 等价于 m = scaleMatrix * m\nvector p = ptransform({1, 0, 0}, m);\nprintf(\"scaled = %g, %g, %g\\n\", p.x, p.y, p.z);"
+        }
+      ]
+    },
+    {
+      "id": "pretranslate",
+      "summary_zh": "用一个向量对矩阵作预平移。",
+      "description_zh": [],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "在旋转之前预平移",
+          "note_zh": "先建立纯旋转矩阵，再用 pretranslate 把平移预乘到左侧，使点先平移再旋转，并打印变换后的位置。",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 先平移再旋转：pretranslate 把平移预乘到旋转矩阵左侧\nmatrix m = ident();\nrotate(m, radians(90), {0, 1, 0});\npretranslate(m, {0, 0, 2});\nvector p = ptransform(@P, m);\nprintf(\"moved = %g, %g, %g\\n\", p.x, p.y, p.z);"
+        }
+      ]
+    },
+    {
+      "id": "ptransform",
+      "summary_zh": "把向量从一个空间变换到另一个空间。",
+      "description_zh": [
+        "• ptransform 把向量解释为位置。\n• vtransform 把向量解释为方向向量，因此不会应用矩阵中的平移。\n• ntransform 把向量解释为法线向量，因此会乘以矩阵的逆转置（忽略平移）。"
+      ],
+      "arguments_zh": [
+        "space 参数的可选值有：\n\n对象路径 使用路径字符串指定对象的 object 空间。提示：在某些情况下（例如 point instancing），mantra 可能会自动改写对象路径。你可以生成 .ifd 文件查看其内部，找出 mantra 实际使用的对象名。 \"space:object\" 当前对象的 object 空间。 \"space:light\" 执行 shadow 或 light shader 时当前灯光的 object 空间。 \"space:world\" Houdini 世界空间。 \"space:camera\" mantra 相机空间。 \"space:ndc\" Normal Device Coordinate（NDC）空间。 \"space:lightndc\" 执行 shadow 或 light shader 时当前灯光的 NDC 空间。 \"space:current\" 向量当前所在的空间。"
+      ],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "在物体、相机与 NDC 空间之间转换位置",
+          "note_zh": "用带 fromspace/tospace 的重载把点从物体空间转到相机空间，再到 NDC，最后转回物体空间；打印 NDC 坐标。",
+          "code": "// Point Wrangle（Run Over: Points）\n// 在物体空间、相机空间与 NDC 空间之间转换位置\nvector p_cam = ptransform(\"space:object\", \"space:camera\", @P);\nvector p_ndc = ptransform(\"space:camera\", \"space:ndc\", p_cam);\n@P = ptransform(\"space:camera\", \"space:object\", p_cam);  // 转回原空间\nprintf(\"ndc = %g, %g, %g\\n\", p_ndc.x, p_ndc.y, p_ndc.z);"
+        }
+      ]
+    },
+    {
+      "id": "rotate",
+      "summary_zh": "对给定矩阵施加旋转。",
+      "description_zh": [
+        "对给定矩阵施加旋转。角度必须以弧度给出，轴必须归一化。xyz 参数是旋转顺序。轴也可以用整数给出，其中 XAXIS=1、YAXIS=2、ZAXIS=4。"
+      ],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "在同一矩阵上叠加两次旋转",
+          "note_zh": "先绕 Y 轴转 30 度，再绕 X 轴转 15 度，随后用 ptransform 把局部坐标中的点送入该变换，检查结果。",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 在同一矩阵上依次叠加两次旋转\nmatrix m = ident();\nrotate(m, radians(30), {0, 1, 0});   // 先绕 Y 轴\nrotate(m, radians(15), {1, 0, 0});   // 再绕 X 轴\nvector p = ptransform({1, 0, 0}, m);\nprintf(\"rotated = %g, %g, %g\\n\", p.x, p.y, p.z);"
+        }
+      ]
+    },
+    {
+      "id": "rotate_x_to",
+      "summary_zh": "用一个能把 x 轴转到给定方向的旋转来旋转向量。",
+      "description_zh": [
+        "对 v 施加这样一个旋转：它能把 (1,0)、(1,0,0) 或 (1,0,0,0) 以最直接的方式转到 direction。",
+        "当 direction 为 (-1,0,0) 时，存在多个不同的旋转（半转）可把 (1,0,0) 转到 (-1,0,0)，因此会任意选取其中一个，即对 v.x 与 v.z 取反。在 2D 中只有唯一一个能把 (1,0) 转到 (-1,0) 的旋转，等价于对 v 取反。在 4D 中同样选用 v 被取反的那个旋转。",
+        "sample_direction_cone 与 sample_sphere_cone 等函数用它把圆锥中心从 (1,0,0) 旋转到给定方向向量。"
+      ],
+      "arguments_zh": [
+        "把沿 x 正轴的向量（如 (1,0,0)）旋转到的目标方向。该向量不需要归一化。",
+        "要施加旋转的向量。"
+      ],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "把 +Z 方向的偏移旋转到法线方向",
+          "note_zh": "以归一化后的 @N 作为目标方向，把局部 +Z 向量用 rotate_x_to 旋转过去，再沿旋转结果轻微偏移点。",
+          "code": "// Point Wrangle（Run Over: Points）\n// 把局部 +Z 向量旋转到法线方向，并沿结果偏移点\nvector dir = normalize(v@N);         // 目标方向，无需归一化但更稳妥\nvector v = {0, 0, 1};\nvector r = rotate_x_to(dir, v);\n@P += r * 0.05;                       // 沿旋转后的方向偏移\nprintf(\"rotated v = %g, %g, %g\\n\", r.x, r.y, r.z);"
+        }
+      ]
+    },
+    {
+      "id": "scale",
+      "summary_zh": "沿三个方向同时缩放给定矩阵（X、Y、Z 由 scale_vector 的分量给出）。",
+      "description_zh": [],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "对矩阵做非均匀缩放",
+          "note_zh": "先构造 45 度旋转矩阵，再用 scale 按各轴不同倍数缩放，最后变换一个点验证 X 拉长、Y 压扁的效果。",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 对旋转后的矩阵做各轴不同的缩放\nmatrix m = ident();\nrotate(m, radians(45), {0, 1, 0});\nscale(m, {2, 0.5, 1});               // X 拉长、Y 压扁\nvector p = ptransform({1, 1, 0}, m);\nprintf(\"scaled = %g, %g, %g\\n\", p.x, p.y, p.z);"
+        }
+      ]
+    },
+    {
+      "id": "setpackedtransform",
+      "summary_zh": "设置 packed 图元的变换。",
+      "description_zh": [
+        "设置 packed 图元的变换。这会修改图元所对应点的 P 属性以及它的 intrinsic transform。",
+        "警告\n\n此函数只替换 P（位置）属性与 transform intrinsic 属性。它忽略了 packedfulltransform intrinsic 属性所包含的许多细节：\n\n• packed 图元的 pivot intrinsic 属性。\n• 诸如 orient 的实例化属性（当 pointinstancetransform intrinsic 属性开启时，例如 crowd agent）。\n• packedlocaltransform intrinsic 属性（Alembic 图元）。\n\n因此在多种情况下此函数不会得到预期的变换。\n\ngetpackedtransform 函数有同样的问题，因为它只基于 P 与 transform 返回变换。"
+      ],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "直接设置 packed 图元的变换",
+          "note_zh": "仅对 packed 图元生效，先构造旋转加平移的矩阵，再用 setpackedtransform 整体写入，位置与 intrinsic transform 会同步更新。",
+          "code": "// Primitive Wrangle（Run Over: Primitives）\n// 用矩阵直接设置 packed 图元的整体变换\nmatrix xform = ident();\nrotate(xform, radians(30), {0, 1, 0});\ntranslate(xform, {0, 2, 0});\nif (primintrinsic(0, \"packed\", @primnum))\n    setpackedtransform(0, @primnum, xform);"
+        }
+      ]
+    },
+    {
+      "id": "smoothrotation",
+      "summary_zh": "返回与参考旋转最接近的等价欧拉旋转。",
+      "description_zh": [
+        "返回这样的欧拉旋转：其数值与 ‹r_reference› 最接近，但仍描述与 ‹r› 相同的朝向。通常 ‹r_reference› 是上一采样或上一帧的旋转。",
+        "角度以弧度为单位。可用 radians() 函数把度数转换为弧度。"
+      ],
+      "arguments_zh": [
+        "下面列出的旋转顺序常量之一，可从 $HFS/houdini/vex/include/math.h 导入。\n\n常量名 旋转顺序 XFORM_XYZ 依次绕 X、Y、Z 旋转 XFORM_XZY 依次绕 X、Z、Y 旋转 XFORM_YXZ 依次绕 Y、X、Z 旋转 XFORM_YZX 依次绕 Y、Z、X 旋转 XFORM_ZXY 依次绕 Z、X、Y 旋转 XFORM_ZYX 依次绕 Z、Y、X 旋转"
+      ],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "让欧拉角与上一帧保持连续",
+          "note_zh": "本帧旋转与上一帧朝向相同但数值差异很大，用 smoothrotation 取数值最接近上一帧的等价欧拉角，避免插值时跳变。",
+          "code": "// Detail Wrangle（Run Over: Detail）\n#include <math.h>\n// 取与上一帧数值最接近、但朝向相同的欧拉旋转\nvector prev = {0.1, 0.2, 0.3};       // 上一帧旋转（弧度）\nvector cur = {0.1, 6.4, 0.3};        // 本帧旋转，朝向等价但数值相差 2*pi\nvector s = smoothrotation(XFORM_XYZ, cur, prev);\nprintf(\"smoothed = %g, %g, %g\\n\", s.x, s.y, s.z);"
+        }
+      ]
+    }
+  ]
+}

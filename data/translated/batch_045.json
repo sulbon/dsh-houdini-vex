@@ -1,0 +1,177 @@
+{
+ "batch_id": "batch_045",
+ "functions": [
+  {
+   "id": "usd_attrib",
+   "summary_zh": "从 USD primitive 上读取 attribute 的值。",
+   "description_zh": [
+    "该函数返回指定 primitive 上某个 attribute 的值。"
+   ],
+   "arguments_zh": [
+    "在节点（例如 Wrangle LOP）上下文中运行时，该参数可以是一个整数，表示要读取 stage 的输入编号（从 0 开始）。这个整数等价于引用特定输入的字符串形式，例如 “opinput:0”。\n\n你也可以用该参数引用一个 USD 文件（例如 “/path/to/file.usd”），或用 op: 前缀引用另一个 LOP 节点 cook 出来的 stage（例如 “op:/stage/lop_node”）。",
+    "primitive 的路径。",
+    "attribute 名称。",
+    "用于求值该 attribute 的 USD time code。USD time code 大致对应 Houdini 中的一帧。不指定时，使用当前帧对应的 time code。"
+   ],
+   "returns_zh": "已存在 attribute 的值；如果该 attribute 不存在，则返回零值或空值。若想检查 attribute 是否存在，请使用 usd_isattrib。",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "读取 prim 上的 float attribute",
+     "note_zh": "在 LOP 的 Primitive Wrangle 中，从当前 prim 上读取名为 myweight 的 float attribute，并写入 Cd 以便在视口中查看。",
+     "code": "// Primitive Wrangle（Run Over: Primitives，LOP 中）\n// 当前 prim 的路径可以直接从 @primpath 取得\nstring primpath = @primpath;\n// 先确认 attribute 存在，再读取它的值\nif (usd_isattrib(0, primpath, \"myweight\"))\n{\n    float weight = usd_attrib(0, primpath, \"myweight\");\n    v@Cd = set(weight, weight, weight);\n}\n"
+    }
+   ]
+  },
+  {
+   "id": "usd_attribelement",
+   "summary_zh": "读取数组 attribute 中某个元素的值。",
+   "description_zh": [
+    "该函数返回指定 primitive 上给定数组 attribute 中某个元素的值。"
+   ],
+   "arguments_zh": [
+    "在节点（例如 Wrangle LOP）上下文中运行时，该参数可以是一个整数，表示要读取 stage 的输入编号（从 0 开始）。这个整数等价于引用特定输入的字符串形式，例如 “opinput:0”。\n\n你也可以用该参数引用一个 USD 文件（例如 “/path/to/file.usd”），或用 op: 前缀引用另一个 LOP 节点 cook 出来的 stage（例如 “op:/stage/lop_node”）。",
+    "primitive 的路径。",
+    "attribute 名称。",
+    "数组 attribute 中的元素索引。",
+    "用于求值该 attribute 的 USD time code。USD time code 大致对应 Houdini 中的一帧。不指定时，使用当前帧对应的 time code。"
+   ],
+   "returns_zh": "已存在 attribute 中该元素的值；如果该 attribute 不存在，则返回零值或空值。若想检查 attribute 是否存在，请使用 usd_isattrib。",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "按下标读取数组 attribute 的元素",
+     "note_zh": "先取得数组 attribute 的长度，确认索引有效后取出第 0 个元素，并把它用作 prim 的 Cd。",
+     "code": "// Primitive Wrangle（Run Over: Primitives，LOP 中）\nstring primpath = @primpath;\n// 数组 attribute 的长度，用来做索引范围检查\nint n = usd_attriblen(0, primpath, \"colors\");\nif (n > 0)\n{\n    // usd_attribelement 的返回类型由 attribute 自身决定，这里假设是 vector3f\n    vector c = usd_attribelement(0, primpath, \"colors\", 0);\n    v@Cd = c;\n}\n"
+    }
+   ]
+  },
+  {
+   "id": "usd_attriblen",
+   "summary_zh": "返回数组 attribute 的长度。",
+   "description_zh": [
+    "该函数返回给定 attribute 的长度。",
+    "对于数组 attribute，它是数组的长度；对于非数组 attribute，长度为 1。"
+   ],
+   "arguments_zh": [
+    "在节点（例如 Wrangle LOP）上下文中运行时，该参数可以是一个整数，表示要读取 stage 的输入编号（从 0 开始）。这个整数等价于引用特定输入的字符串形式，例如 “opinput:0”。\n\n你也可以用该参数引用一个 USD 文件（例如 “/path/to/file.usd”），或用 op: 前缀引用另一个 LOP 节点 cook 出来的 stage（例如 “op:/stage/lop_node”）。",
+    "primitive 的路径。",
+    "attribute 名称。",
+    "用于求值该 attribute 的 USD time code。USD time code 大致对应 Houdini 中的一帧。不指定时，使用当前帧对应的 time code。"
+   ],
+   "returns_zh": "数组 attribute 的长度；如果该 attribute 不是数组，则返回 1。若想检查 attribute 是否为数组，请使用 usd_isarray。",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "统计数组 attribute 的元素个数",
+     "note_zh": "在 Detail Wrangle 中查询指定 prim 上数组 attribute 的长度，并用 printf 输出到控制台。",
+     "code": "// Detail Wrangle（Run Over: Detail，LOP 中）\n// 0 表示读取节点第 0 个输入所对应的 stage\nstring primpath = \"/geo/box1\";\n// 数组 attribute 的元素个数\nint n = usd_attriblen(0, primpath, \"colors\");\nprintf(\"attribute colors has %d elements\\n\", n);\n"
+    }
+   ]
+  },
+  {
+   "id": "usd_attribnames",
+   "summary_zh": "返回 primitive 上可用的 attribute 名称。",
+   "description_zh": [
+    "该函数返回给定 primitive 上可用的 attribute 名称。"
+   ],
+   "arguments_zh": [
+    "在节点（例如 Wrangle LOP）上下文中运行时，该参数可以是一个整数，表示要读取 stage 的输入编号（从 0 开始）。这个整数等价于引用特定输入的字符串形式，例如 “opinput:0”。\n\n你也可以用该参数引用一个 USD 文件（例如 “/path/to/file.usd”），或用 op: 前缀引用另一个 LOP 节点 cook 出来的 stage（例如 “op:/stage/lop_node”）。",
+    "primitive 的路径。"
+   ],
+   "returns_zh": "包含该 primitive 各 attribute 名称的字符串数组。",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "列出 prim 上的所有 attribute 名",
+     "note_zh": "用 usd_attribnames 取得名称数组，再遍历打印每个 attribute 的名字，适合排查 stage 上有哪些数据。",
+     "code": "// Detail Wrangle（Run Over: Detail，LOP 中）\nstring primpath = \"/geo/box1\";\n// 返回字符串数组，元素是该 prim 上的 attribute 名\nstring names[] = usd_attribnames(0, primpath);\nforeach (string n; names)\n{\n    printf(\"attribute: %s\\n\", n);\n}\n"
+    }
+   ]
+  },
+  {
+   "id": "usd_attribsize",
+   "summary_zh": "返回 attribute 的 tuple size。",
+   "description_zh": [
+    "该函数返回给定 attribute 的 tuple size。如果该 attribute 是数组，则返回数组元素的 tuple size。例如对于向量类型，就是分量的个数。"
+   ],
+   "arguments_zh": [
+    "在节点（例如 Wrangle LOP）上下文中运行时，该参数可以是一个整数，表示要读取 stage 的输入编号（从 0 开始）。这个整数等价于引用特定输入的字符串形式，例如 “opinput:0”。\n\n你也可以用该参数引用一个 USD 文件（例如 “/path/to/file.usd”），或用 op: 前缀引用另一个 LOP 节点 cook 出来的 stage（例如 “op:/stage/lop_node”）。",
+    "primitive 的路径。",
+    "attribute 名称。"
+   ],
+   "returns_zh": "该 attribute 的 tuple size。\n\n• 对于向量类型，是分量的个数。\n• 对于整数、浮点数或字符串，返回 1。\n• 对于数组 attribute，返回元素的 tuple size。\n\n如果 attribute 不存在，返回 0。\n\n若想获取数组 attribute 的长度，请使用 usd_attriblen。",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "查询 attribute 的分量个数",
+     "note_zh": "用 usd_attribsize 判断 attribute 是标量还是 vector3，再决定怎样读取它的值。",
+     "code": "// Detail Wrangle（Run Over: Detail，LOP 中）\nstring primpath = \"/geo/box1\";\n// float 返回 1，vector3f 返回 3，不存在时返回 0\nint size = usd_attribsize(0, primpath, \"myvector\");\nprintf(\"tuple size = %d\\n\", size);\nif (size == 3)\n{\n    vector v = usd_attrib(0, primpath, \"myvector\");\n    printf(\"value = %g, %g, %g\\n\", v.x, v.y, v.z);\n}\n"
+    }
+   ]
+  },
+  {
+   "id": "usd_attribtimesamples",
+   "summary_zh": "返回 attribute 的值被创作的 time code。",
+   "description_zh": [
+    "该函数返回一个数组，其中的 time code 就是 attribute 的值被创作的时间点。"
+   ],
+   "arguments_zh": [
+    "在节点（例如 Wrangle LOP）上下文中运行时，该参数可以是一个整数，表示要读取 stage 的输入编号（从 0 开始）。这个整数等价于引用特定输入的字符串形式，例如 “opinput:0”。\n\n你也可以用该参数引用一个 USD 文件（例如 “/path/to/file.usd”），或用 op: 前缀引用另一个 LOP 节点 cook 出来的 stage（例如 “op:/stage/lop_node”）。",
+    "primitive 的路径。",
+    "attribute 名称。"
+   ],
+   "returns_zh": "attribute 的值被创作的 time code 数组；如果 attribute 不存在或没有 time sample，则为空数组。",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "列出 attribute 的时间采样",
+     "note_zh": "取得 time code 数组后遍历打印，可确认该 attribute 在哪些帧上有关键值。",
+     "code": "// Detail Wrangle（Run Over: Detail，LOP 中）\nstring primpath = \"/geo/box1\";\n// 返回 float 数组，每个元素是一个 USD time code\nfloat times[] = usd_attribtimesamples(0, primpath, \"myvalue\");\nprintf(\"sample count = %d\\n\", len(times));\nforeach (float t; times)\n{\n    printf(\"sample at %g\\n\", t);\n}\n"
+    }
+   ]
+  },
+  {
+   "id": "usd_attribtypename",
+   "summary_zh": "返回 attribute 的类型名。",
+   "description_zh": [
+    "该函数返回 attribute 的类型名，即在 USD 值类型注册表中登记的名称。例如 “float”、“vector3d”、“double3” 等。"
+   ],
+   "arguments_zh": [
+    "在节点（例如 Wrangle LOP）上下文中运行时，该参数可以是一个整数，表示要读取 stage 的输入编号（从 0 开始）。这个整数等价于引用特定输入的字符串形式，例如 “opinput:0”。\n\n你也可以用该参数引用一个 USD 文件（例如 “/path/to/file.usd”），或用 op: 前缀引用另一个 LOP 节点 cook 出来的 stage（例如 “op:/stage/lop_node”）。",
+    "primitive 的路径。",
+    "attribute 名称。"
+   ],
+   "returns_zh": "值类型注册表中使用的 attribute 类型名，例如 “float”、“vector3d”、“double3” 等。",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "打印 attribute 的 USD 类型名",
+     "note_zh": "用 usd_attribtypename 拿到类型名字符串并打印，可先确认类型再决定如何读取取值。",
+     "code": "// Detail Wrangle（Run Over: Detail，LOP 中）\nstring primpath = \"/geo/box1\";\n// 名称来自 USD 值类型注册表，例如 \"float\"、\"vector3d\"、\"string\"\nstring typename = usd_attribtypename(0, primpath, \"myvalue\");\nprintf(\"attribute type = %s\\n\", typename);\n"
+    }
+   ]
+  },
+  {
+   "id": "usd_bindmaterial",
+   "summary_zh": "把材质绑定到指定的 primitive 上。",
+   "description_zh": [
+    "该函数把指定的材质赋给指定的 primitive。"
+   ],
+   "arguments_zh": [
+    "要写入的 stage 的句柄。目前唯一有效的值是 0，表示节点中的当前 stage。（该参数将来可能用于写入其他 stage。）",
+    "primitive 的路径。",
+    "要指定的材质 primitive 的路径。"
+   ],
+   "returns_zh": "成功时返回 stagehandle 的值，失败时返回 -1。",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "给当前 prim 绑定材质",
+     "note_zh": "在 LOP 的 Primitive Wrangle 中，把 /materials/mtl1 材质绑定到当前 prim；stagehandle 传 0 表示当前 stage，失败时返回 -1。",
+     "code": "// Primitive Wrangle（Run Over: Primitives，LOP 中）\n// @primpath 是当前 prim 的路径\nstring primpath = @primpath;\n// stagehandle 传 0，表示当前节点正在 cook 的 stage\nint ok = usd_bindmaterial(0, primpath, \"/materials/mtl1\");\nif (ok < 0)\n{\n    printf(\"bind material failed on %s\\n\", primpath);\n}\n"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,375 @@
+{
+  "batch_id": "batch_009",
+  "functions": [
+    {
+      "id": "geounwrap",
+      "summary_zh": "返回一个 oppath 字符串，用于按属性就地展开几何体。",
+      "description_zh": [
+        "返回一个 oppath 字符串，使文件或几何体能够基于某个 vector 属性就地展开。该函数会在 ‹path› 前添加“unwrap:attrname”前缀，后接 ‹unwrap_attribute›。‹path› 可以是文件名、带“op:”前缀的 oppath，或 opinput。也可以提供 ‹input› 索引来代替字符串。",
+        "在 oppath 前添加“unwrap:attrname”前缀会创建一份几何体副本，并根据展开属性覆盖 point 位置。如果该属性是 vertex 属性，拓扑也可能发生变化。",
+        "这样一来，所有作用于 point 位置的 VEX 函数都能在自定义空间（例如 UV 空间或颜色空间）中工作。"
+      ],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "按 UV 属性展开几何体",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 把输入 0 的几何按名为 \"uv\" 的 vector 属性展开，得到带 \"unwrap:uv\" 前缀的 oppath\nstring unwrapped = geounwrap(0, \"uv\");\n// 该 oppath 可传给其它读取几何的 VEX 函数，让它们在 UV 空间中工作\nint npts = npoints(unwrapped);\nprintf(\"unwrapped geometry has %d points\\n\", npts);",
+          "note_zh": "输入为带 uv point 属性的几何体，输出是可用于后续几何查询的 oppath 字符串；这里顺带读取展开后副本的点数。"
+        }
+      ]
+    },
+    {
+      "id": "implicitsurface",
+      "summary_zh": "计算复合隐式曲面的值。",
+      "description_zh": [
+        "隐式曲面由输入几何体上的 point 属性定义：",
+        "属性 / 类型 / 说明：P（vector）形状中心位置；orient（quaternion）形状朝向；implicit_surface_id（int）形状类型 ID；implicit_surface_parms（vector4）形状参数；implicit_surface_invert（int）非零时反转形状；implicit_surface_op_id（int）运算类型 ID；implicit_surface_op_parms（vector4）运算参数。"
+      ],
+      "arguments_zh": [
+        "当在节点（例如 wrangle SOP）的上下文中运行时，该参数可以是表示要读取的输入编号的整数（从 0 开始）；也可以是指定几何文件（例如 .bgeo）的字符串。在 Houdini 内运行时，还可以是 op:/path/to/sop 形式的引用。",
+        "用于计算隐式曲面的世界空间位置。",
+        "计算点处隐式曲面的空间梯度。梯度指向距离增大的方向。",
+        "计算点处隐式曲面的时间导数。它考虑了移动的形状（通过 v 和 w）以及变化的参数（通过 implicit_surface_dparms 和 implicit_surface_op_dparms）。法线速度为 -dparm / length(grad)。",
+        "隐式曲面 point 数组中最近的贡献形状的索引。没有有效形状贡献时返回 -1。",
+        "要从贡献形状插值的 point 属性名称。根据重载不同，该属性必须以 float 或 vector 形式存在。",
+        "pos 处插值得到的属性值。"
+      ],
+      "returns_zh": "pos 处到隐式曲面的有符号距离。负值表示在内部，正值表示在外部。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "查询隐式曲面距离与梯度",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 输入 0 是一组带 implicit_surface_* 属性的 point，定义复合隐式曲面\nvector pos = {0, 0, 0};\nvector grad;\n// 返回 pos 处的有符号距离，并输出梯度（指向距离增大方向）\nfloat d = implicitsurface(0, pos, grad);\nv@grad = grad;\n// 负值表示在曲面内部\nf@inside = (d < 0) ? 1.0 : 0.0;",
+          "note_zh": "输入为定义隐式曲面的点云，输出为查询位置的有符号距离、梯度方向以及是否在内部的标记。"
+        }
+      ]
+    },
+    {
+      "id": "implicitsurfacebounds",
+      "summary_zh": "返回某点周围球体内的 SDF 最小/最大区间。",
+      "description_zh": [
+        "此函数需要与 implicitsurface 相同的隐式曲面属性。"
+      ],
+      "arguments_zh": [
+        "当在节点（例如 wrangle SOP）的上下文中运行时，该参数可以是表示要读取的输入编号的整数（从 0 开始）；也可以是指定几何文件（例如 .bgeo）的字符串。在 Houdini 内运行时，还可以是 op:/path/to/sop 形式的引用。",
+        "世界空间中的球心。",
+        "球体半径。",
+        "球体内 SDF 值的下界（输出）。",
+        "球体内 SDF 值的上界（输出）。"
+      ],
+      "returns_zh": "成功时返回 1；没有可用的有效隐式曲面数据时返回 0。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "查询球体内的 SDF 范围",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 输入 0 为定义隐式曲面的 point 云\nvector center = {0, 0, 0};\nfloat smin, smax;\n// 查询以 center 为中心、半径 2 的球体内 SDF 值的范围\nint ok = implicitsurfacebounds(0, center, 2.0, smin, smax);\nif (ok)\n{\n    f@sdf_min = smin;\n    f@sdf_max = smax;\n}",
+          "note_zh": "以球体范围做保守估计，得到 SDF 的上下界，可用于空间划分或剔除判断。"
+        }
+      ]
+    },
+    {
+      "id": "implicitsurfacevel",
+      "summary_zh": "计算隐式曲面的 SDF、法线和曲面速度。",
+      "description_zh": [
+        "此函数需要与 implicitsurface 相同的隐式曲面属性。若要获得非零速度，需要包含每个形状的 v、w、implicitsurfacedparms 和 implicitsurfaceopdparms 属性。"
+      ],
+      "arguments_zh": [
+        "当在节点（例如 wrangle SOP）的上下文中运行时，该参数可以是表示要读取的输入编号的整数（从 0 开始）；也可以是指定几何文件（例如 .bgeo）的字符串。在 Houdini 内运行时，还可以是 op:/path/to/sop 形式的引用。",
+        "用于计算隐式曲面的世界空间位置。",
+        "输出的单位法线，由 SDF 梯度计算得到。",
+        "输出的曲面速度。该速度由 dparm 产生的法向运动与由形状 v/w 属性插值得到的刚体运动组合而成：vel = grad * dparm + tangent(interpolated_rigid_velocity)。"
+      ],
+      "returns_zh": "pos 处到隐式曲面的有符号距离。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "查询隐式曲面法线与速度",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 输入 0 为带 v、w、implicitsurfacedparms 等属性的隐式曲面点云\nvector pos = {0, 0.5, 0};\nvector N, vel;\n// 返回 SDF，同时输出单位法线与曲面速度\nfloat d = implicitsurfacevel(0, pos, N, vel);\nv@N = N;\nv@vel = vel;\nf@dist = d;",
+          "note_zh": "输出可直接用于把粒子或几何体贴在移动的隐式曲面上，法线决定方向，速度用于沿曲面运动。"
+        }
+      ]
+    },
+    {
+      "id": "inedgegroup",
+      "summary_zh": "如果由一对 point 指定的边属于指定 group，则返回 1。",
+      "description_zh": [
+        "如果由这对 point 指定的边属于字符串指定的 group，则返回 1。如果 group 不存在或该边不在 group 中，函数返回 0。",
+        "可以使用 p29-30 这类 ad-hoc group。它遵循 SOP 的 group 命名约定，特别是空字符串表示所有边。"
+      ],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "标记位于边界组中的边",
+          "code": "// Primitive Wrangle（Run Over: Primitive）\n// 输入 0 带有名为 \"border\" 的 edge group\nint pts[] = primpoints(0, @primnum);\nif (len(pts) >= 2)\n{\n    // 检查该 prim 的第一条边（pts[0]-pts[1]）是否在 group 中\n    int in_grp = inedgegroup(0, \"border\", pts[0], pts[1]);\n    i@on_border = in_grp;\n}",
+          "note_zh": "逐 primitive 检查其首条边是否属于 border 组，把结果写成 prim 属性，便于后续选择或着色。"
+        }
+      ]
+    },
+    {
+      "id": "intersect",
+      "summary_zh": "计算一条射线与几何体的第一个交点。",
+      "description_zh": [
+        "要获得沿射线的所有交点列表，请使用 intersect_all。",
+        "注意：对 metaball 几何体求交时，无法确定被击中的 metaball 的 primitive 编号。此时函数返回求交几何体中的 primitive 数量。"
+      ],
+      "arguments_zh": [
+        "当在节点（例如 wrangle SOP）的上下文中运行时，该参数可以是表示要读取的输入编号的整数（从 0 开始）；也可以是指定几何文件（例如 .bgeo）的字符串。在 Houdini 内运行时，还可以是 op:/path/to/sop 形式的引用。",
+        "如果给出，则只与该 group 中的 primitive 求交。",
+        "射线起点。",
+        "射线方向与最大距离。此函数不要求方向向量归一化，而是把向量的长度作为搜索的最大距离。",
+        "如果射线与某个 primitive 相交，该变量会被覆盖为世界空间中的交点位置。",
+        "如果射线与某个 primitive 相交，该变量会被覆盖为 primitive 上参数化的交点位置。"
+      ],
+      "returns_zh": "相交的 primitive 编号；如果出错或射线没有击中任何对象，则返回 -1。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "从每个点向下发射射线",
+          "code": "// Point Wrangle（Run Over: Points）\n// 从当前点沿 +Y 发射射线，向量长度 10 即最大搜索距离\nvector orig = @P;\nvector dir = {0, 10, 0};\nvector hitpos, uvw;\n// 返回第一个相交的 primitive 编号，-1 表示没有击中\nint hitprim = intersect(0, orig, dir, hitpos, uvw);\nif (hitprim >= 0)\n{\n    v@hitpos = hitpos;\n    i@hitprim = hitprim;\n}",
+          "note_zh": "每个 point 向上打一条射线，记录命中位置和 primitive 编号；未命中时保持默认值。"
+        }
+      ]
+    },
+    {
+      "id": "intersect_all",
+      "summary_zh": "计算指定射线与几何体的所有交点。",
+      "description_zh": [
+        "如果只要第一个交点，请使用 intersect。",
+        "注意：对 metaball 几何体求交时，无法确定被击中的 metaball 的 primitive 编号。此时函数返回求交几何体中的 primitive 数量。"
+      ],
+      "arguments_zh": [
+        "当在节点（例如 wrangle SOP）的上下文中运行时，该参数可以是表示要读取的输入编号的整数（从 0 开始）；也可以是指定几何文件（例如 .bgeo）的字符串。在 Houdini 内运行时，还可以是 op:/path/to/sop 形式的引用。",
+        "如果给出，则只与该 group 中的 primitive 求交。",
+        "射线起点。",
+        "射线方向与最大距离。此函数不要求方向向量归一化，而是把向量的长度作为搜索的最大距离。",
+        "函数会用每个交点的世界空间位置覆盖该数组。",
+        "函数会用射线击中的 primitive 编号覆盖该数组。",
+        "函数会用每个交点在 primitive 上发生处的参数化 UVW 坐标覆盖该数组。",
+        "tol 是 3D 容差。ttol 是射线容差，落在参数化射线容差 ttol 内的碰撞点会被合并，这通常有助于避免击中几何体边缘时产生多余的交点。要获得未合并的所有交点，请把 ttol 设为 -1。"
+      ],
+      "returns_zh": "交点的数量；如果射线没有击中任何东西，则返回 0。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "统计向下射线的所有交点",
+          "code": "// Point Wrangle（Run Over: Points）\n// 从当前点向下发射射线，收集所有交点\nvector orig = @P;\nvector dir = {0, -10, 0};\nvector pos[];\nint prim[];\nvector uvw[];\nint hits = intersect_all(0, \"\", orig, dir, pos, prim, uvw);\ni@nhits = hits;\nif (hits > 0)\n    v@first_hit = pos[0];",
+          "note_zh": "输出交点数量与最近一次命中的位置，可用于穿透统计或分层检测。"
+        }
+      ]
+    },
+    {
+      "id": "minpos",
+      "summary_zh": "给定世界空间中的位置，返回指定几何体上最近点的位置。",
+      "description_zh": [],
+      "arguments_zh": [
+        "当在节点（例如 wrangle SOP）的上下文中运行时，该参数可以是表示要读取的输入编号的整数（从 0 开始）；也可以是指定几何文件（例如 .bgeo）的字符串。在 Houdini 内运行时，还可以是 op:/path/to/sop 形式的引用。",
+        "如果指定，则只报告该组内的点。可以是几何体上的组名，也可以是 @Cd.x>0 这类组规范语法。空字符串会被忽略（匹配所有 primitive）。注意：如果在 Wrangle 节点片段中使用带 @ 的组语法，可能需要在 @ 前加反斜杠，以免 Wrangle 节点尝试解释它。",
+        "要在几何体上寻找最近点的位置（世界空间）。",
+        "最大搜索距离。它允许提前结束搜索，因此可以加速该函数。"
+      ],
+      "returns_zh": "几何体上最近点的位置；如果没有找到最近点，则返回 ‹point›。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "贴合最近的表面位置",
+          "code": "// Point Wrangle（Run Over: Points）\n// 在输入 0 的表面上找离当前点最近的位置，最大搜索距离 5\nvector p = minpos(0, @P, 5.0);\nv@nearest = p;\n// 记录当前点到该表面位置的距离\nf@surf_dist = distance(@P, p);",
+          "note_zh": "把每个点吸附到目标几何体的最近表面位置，并记录吸附距离，常用于碎片贴地或表面散布。"
+        }
+      ]
+    },
+    {
+      "id": "nearpoint",
+      "summary_zh": "查找几何体中最近的点。",
+      "description_zh": [
+        "返回几何体上最近点的编号。此函数只针对 point 搜索，而不是几何体的表面位置。要在曲面或曲线上找最近点，请使用 xyzdist。",
+        "如果在搜索距离内没有找到点，则返回 -1。"
+      ],
+      "arguments_zh": [
+        "当在节点（例如 wrangle SOP）的上下文中运行时，该参数可以是表示要读取的输入编号的整数（从 0 开始）；也可以是指定几何文件（例如 .bgeo）的字符串。在 Houdini 内运行时，还可以是 op:/path/to/sop 形式的引用。",
+        "用于限制搜索范围的 point group 模式。可以是 0-10 或 @Cd.x>0.5 这类 SOP 风格的组模式。空字符串会匹配所有 point。",
+        "要在几何体上寻找最近点的空间位置。",
+        "最大搜索距离。允许提前退出可以加快运算。"
+      ],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "查找最近的 point",
+          "code": "// Point Wrangle（Run Over: Points）\n// 在输入 0 中找离 @P 最近的 point，搜索半径限制为 2\nint pt = nearpoint(0, @P, 2.0);\nif (pt >= 0)\n{\n    i@nearpt = pt;\n    v@nearpt_pos = point(0, \"P\", pt);\n}",
+          "note_zh": "用半径限制最近点搜索，找到后保存编号和位置；超出半径时编号为 -1，不做写入。"
+        }
+      ]
+    },
+    {
+      "id": "nearpoints",
+      "summary_zh": "查找几何体中所有最近的点。",
+      "description_zh": [],
+      "arguments_zh": [
+        "当前节点的输入编号，0 表示第一个输入。",
+        "要引用的几何体文件名称。在 Houdini 内，可以是“op:full_path_to_sop”来引用某个 SOP。",
+        "用于限制搜索范围的 point group 模式。可以是 0-10 或 @Cd.x>0.5 这类 SOP 风格的组模式。空字符串会匹配所有 point。",
+        "要在几何体上寻找最近点的空间位置。",
+        "最大搜索距离。",
+        "要查找的最大点数。"
+      ],
+      "returns_zh": "point 编号数组。此函数只针对 point 搜索，而不是几何体的表面位置。要在曲面或曲线上找最近点，请使用 xyzdist。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "用邻居点求平均位置",
+          "code": "// Point Wrangle（Run Over: Points）\n// 找出半径 1.5 内最近的至多 8 个 point\nint pts[] = nearpoints(0, @P, 1.5, 8);\ni@count = len(pts);\n// 求这些邻居位置的平均值\nvector avg = {0, 0, 0};\nforeach (int pt; pts)\n    avg += point(0, \"P\", pt);\nif (len(pts) > 0)\n    v@avg_neighbour = avg / len(pts);",
+          "note_zh": "用限定半径和数量的最近点集合计算局部平均位置，可作为简易平滑或密度估计。"
+        }
+      ]
+    },
+    {
+      "id": "nedgesgroup",
+      "summary_zh": "返回 group 中边的数量。",
+      "description_zh": [],
+      "arguments_zh": [
+        "当在节点（例如 wrangle SOP）的上下文中运行时，该参数可以是表示要读取的输入编号的整数（从 0 开始）；也可以是指定几何文件（例如 .bgeo）的字符串。在 Houdini 内运行时，还可以是 op:/path/to/sop 形式的引用。",
+        "group 名称或 ad-hoc group，例如 0 或 p0-1。它遵循 SOP 的 group 命名约定，特别是空字符串表示所有边。"
+      ],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "比较组内边数与总边数",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 空字符串表示所有边，可用于得到整份几何体的边数\nint nall = nedgesgroup(0, \"\");\n// 统计名为 \"seams\" 的 edge group 中的边数\nint nseam = nedgesgroup(0, \"seams\");\ni@edges_all = nall;\ni@edges_seams = nseam;\nprintf(\"seams: %d / %d edges\\n\", nseam, nall);",
+          "note_zh": "分别用空字符串和具名组统计边数，输出到 detail 属性并打印，便于检查接缝组覆盖范围。"
+        }
+      ]
+    },
+    {
+      "id": "neighbour",
+      "summary_zh": "返回与指定 point 相连的下一个 point 的编号。",
+      "description_zh": [
+        "此函数可用于遍历与某个 point 相连的 point（由一条边分隔）。要一次性获得所有相连 point 的列表，请使用 neighbours。"
+      ],
+      "arguments_zh": [
+        "当在节点（例如 wrangle SOP）的上下文中运行时，该参数可以是表示要读取的输入编号的整数（从 0 开始）；也可以是指定几何文件（例如 .bgeo）的字符串。在 Houdini 内运行时，还可以是 op:/path/to/sop 形式的引用。",
+        "要查找其邻居的 point 编号。",
+        "要查找哪一个邻居。邻居没有特定顺序。使用 neighbourcount 可获得相连 point 的总数。"
+      ],
+      "returns_zh": "该 point 邻居的 point 索引。顺序未定义，但对于一致的几何体会保持一致。如果 neighbour_num 超出该 point 的范围、point 超出该输入的范围，或输入不存在，则返回 -1。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "遍历并累加邻居编号",
+          "code": "// Point Wrangle（Run Over: Points）\n// 遍历当前点的所有邻居，累加它们的 point 编号\nint n = neighbourcount(0, @ptnum);\nint total = 0;\nfor (int i = 0; i < n; i++)\n{\n    int nb = neighbour(0, @ptnum, i);\n    total += nb;\n}\ni@neighbour_sum = total;",
+          "note_zh": "先用 neighbourcount 取得邻居总数，再用 neighbour 按索引逐个访问，这是遍历点连通性的标准写法。"
+        }
+      ]
+    },
+    {
+      "id": "neighbourcount",
+      "summary_zh": "返回与指定 point 相连的 point 数量。",
+      "description_zh": [],
+      "arguments_zh": [
+        "当在节点（例如 wrangle SOP）的上下文中运行时，该参数可以是表示要读取的输入编号的整数（从 0 开始）；也可以是指定几何文件（例如 .bgeo）的字符串。在 Houdini 内运行时，还可以是 op:/path/to/sop 形式的引用。",
+        "要统计其邻居的 point 编号。"
+      ],
+      "returns_zh": "与指定 point 相连的 point 数量。若某 point 在某多边形中相邻、是 grid 或 NURBs 曲面周围四个点之一，或以其他方式与 point_num 直接共享一条边，则视为相连。如果没有输入，或 point 编号超出范围，则返回 0。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "标记网格边界点",
+          "code": "// Point Wrangle（Run Over: Points）\n// 统计每个点的邻居数量\nint nc = neighbourcount(0, @ptnum);\ni@nneighbours = nc;\n// 在四边形网格中，内部点的邻居数为 4，边界点更少\ni@is_border = (nc < 4) ? 1 : 0;",
+          "note_zh": "邻居数小于 4 即视为边界点，这是检测网格开放边缘的常用技巧。"
+        }
+      ]
+    },
+    {
+      "id": "neighbours",
+      "summary_zh": "返回某个 point 的邻居 point 编号数组。",
+      "description_zh": [
+        "这是 neighbourcount 与 neighbour 组合的、更简单的基于数组的替代方案。数组包含与 ptnum 共享一条边的所有 point 的编号。point 编号没有特定顺序。"
+      ],
+      "arguments_zh": [
+        "当在节点（例如 wrangle SOP）的上下文中运行时，该参数可以是表示要读取的输入编号的整数（从 0 开始）；也可以是指定几何文件（例如 .bgeo）的字符串。在 Houdini 内运行时，还可以是 op:/path/to/sop 形式的引用。"
+      ],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "求邻居中点位置",
+          "code": "// Point Wrangle（Run Over: Points）\n// 取得当前点的所有邻居 point 编号\nint nbs[] = neighbours(0, @ptnum);\n// 计算邻居位置的平均值\nvector avg = {0, 0, 0};\nforeach (int nb; nbs)\n    avg += point(0, \"P\", nb);\nif (len(nbs) > 0)\n    v@neighbour_center = avg / len(nbs);",
+          "note_zh": "neighbours 一次返回完整数组，省去两次调用；这里用邻居平均位置近似局部中心，可用于松弛或平滑。"
+        }
+      ]
+    },
+    {
+      "id": "npoints",
+      "summary_zh": "返回输入或几何体文件中的 point 数量。",
+      "description_zh": [],
+      "arguments_zh": [
+        "当在节点（例如 wrangle SOP）的上下文中运行时，该参数可以是表示要读取的输入编号的整数（从 0 开始）；也可以是指定几何文件（例如 .bgeo）的字符串。在 Houdini 内运行时，还可以是 op:/path/to/sop 形式的引用。"
+      ],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "输出点数",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 读取输入 0 的 point 总数\nint n = npoints(0);\ni@num_points = n;\nprintf(\"input 0 has %d points\\n\", n);",
+          "note_zh": "在 Detail 模式下把输入几何体的点数写成 detail 属性，并同时打印到控制台。"
+        }
+      ]
+    },
+    {
+      "id": "nprimitives",
+      "summary_zh": "返回输入或几何体文件中的 primitive 数量。",
+      "description_zh": [],
+      "arguments_zh": [
+        "当在节点（例如 wrangle SOP）的上下文中运行时，该参数可以是表示要读取的输入编号的整数（从 0 开始）；也可以是指定几何文件（例如 .bgeo）的字符串。在 Houdini 内运行时，还可以是 op:/path/to/sop 形式的引用。"
+      ],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "计算每个 primitive 的平均点数",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 读取输入 0 的 primitive 总数\nint nprim = nprimitives(0);\ni@num_prims = nprim;\n// 仅当存在 primitive 时才计算平均点数，避免除零\nf@avg_points_per_prim = (nprim > 0) ? (float)npoints(0) / nprim : 0.0;",
+          "note_zh": "结合 npoints 与 nprimitives 估计网格的平均点数，可用来判断几何体的密度或四边形/三角形比例。"
+        }
+      ]
+    },
+    {
+      "id": "nvertices",
+      "summary_zh": "返回输入或几何体文件中的 vertex 数量。",
+      "description_zh": [],
+      "arguments_zh": [
+        "当在节点（例如 wrangle SOP）的上下文中运行时，该参数可以是表示要读取的输入编号的整数（从 0 开始）；也可以是指定几何文件（例如 .bgeo）的字符串。在 Houdini 内运行时，还可以是 op:/path/to/sop 形式的引用。"
+      ],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "计算平均每个 primitive 的顶点数",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 读取输入 0 的 vertex 总数\nint nv = nvertices(0);\nint nprim = nprimitives(0);\ni@num_vertices = nv;\n// 顶点数除以 primitive 数得到平均每个 primitive 的顶点数\nf@verts_per_prim = (nprim > 0) ? (float)nv / nprim : 0.0;",
+          "note_zh": "vertex 数是所有 primitive 顶点数的总和，用它除以 primitive 数可快速判断几何体以三角形还是四边形为主。"
+        }
+      ]
+    },
+    {
+      "id": "nverticesgroup",
+      "summary_zh": "返回 group 中 vertex 的数量。",
+      "description_zh": [],
+      "arguments_zh": [
+        "当在节点（例如 wrangle SOP）的上下文中运行时，该参数可以是表示要读取的输入编号的整数（从 0 开始）；也可以是指定几何文件（例如 .bgeo）的字符串。在 Houdini 内运行时，还可以是 op:/path/to/sop 形式的引用。",
+        "group 名称或 ad-hoc group，例如 0-3 或 @Cd.x>0.5。它遵循 SOP 的 group 命名约定，特别是空字符串表示所有 vertex。"
+      ],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "统计顶点组中的顶点数",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 空字符串表示所有 vertex\nint nall = nverticesgroup(0, \"\");\n// 统计名为 \"keep\" 的 vertex group 中的顶点数\nint nkeep = nverticesgroup(0, \"keep\");\ni@vertices_all = nall;\ni@vertices_keep = nkeep;",
+          "note_zh": "用空字符串取全部 vertex 数以作对比，再把具名组的顶点数写成 detail 属性，便于检查组是否覆盖完整。"
+        }
+      ]
+    }
+  ]
+}

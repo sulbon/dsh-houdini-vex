@@ -1,0 +1,377 @@
+{
+  "batch_id": "batch_027",
+  "functions": [
+    {
+      "id": "pcsize",
+      "summary_zh": "返回 point cloud 中的点总数。",
+      "description_zh": [
+        "返回由 handle 指定的 point cloud 中的点总数，该 handle 来自之前对 pcopen 的调用。"
+      ],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "统计 pcopen 查询到的点数",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 从第二个输入打开 point cloud，查找 @P 周围半径 1.0 内的点\nint handle = pcopen(1, \"P\", @P, 1.0, 1000);\nint total = pcsize(handle);      // 句柄中包含的点总数\nf@pc_count = total;              // 把统计结果写成 attribute 便于查看\npcclose(handle);                 // 用完关闭句柄\n",
+          "note_zh": "pcsize 返回 pcopen 句柄里的 point 总数，适合确认查询规模；查询结束后要调用 pcclose 释放句柄。"
+        }
+      ]
+    },
+    {
+      "id": "pcunshaded",
+      "summary_zh": "遍历一个读写通道中尚未写入任何数据的点。",
+      "description_zh": [
+        "与 pciterate 类似，该函数可用于遍历 pcopen 查询中找到的点。第一个参数是 pcopen 返回的 handle。",
+        "不过，pciterate 会遍历所有点，而该函数只遍历在 channel_name 通道中尚未写入过数据的点。",
+        "当迭代循环中还有剩余点时函数返回 1，没有更多点时返回 0，因此可以把它用作 while 循环的条件。",
+        "警告：",
+        "• 在多线程 OP 中使用时该函数无法正确工作。不能对同一个 handle 嵌套 pcunshaded 或 pciterate 循环；也就是说，对一次 pcopen 调用只能进入一个 pcunshaded 或 pciterate 循环。\n• 在 pcunshaded 循环内进行涉及导数的计算，结果可能略有差别。如果需要的导数针对的不是由 pcimport 设置的变量，最好在进入 pcunshaded 循环之前预先算好。"
+      ],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "遍历尚未写入数据的点并累加距离",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 打开 point cloud，并准备一个可写通道 \"density\"\nint handle = pcopen(1, \"P\", @P, 2.0, 500);\nfloat dist_sum = 0;\nwhile (pcunshaded(handle, \"density\")) {\n    vector pos;\n    pcimport(handle, \"P\", pos);       // 读取当前点位置\n    dist_sum += length(pos - @P);     // 累加该点到中心点的距离\n    pcexport(handle, \"density\", 1.0); // 写入通道，标记该点已处理\n}\npcclose(handle);\nf@dist_sum = dist_sum;\n",
+          "note_zh": "pcunshaded 只在通道还没有被写过的点上循环，配合 pcexport 写入即可让已处理的点不再出现；示例用距离累加验证遍历过程。"
+        }
+      ]
+    },
+    {
+      "id": "pcwrite",
+      "summary_zh": "把数据写入 point cloud 文件。",
+      "description_zh": [],
+      "arguments_zh": [
+        "要写入的文件名。可以用 File surface node 把生成的文件读进 geometry network。文件应使用 .pc 扩展名，Houdini 会依据扩展名决定导入方式。",
+        "后续参数指定一对或多对通道名（字符串，命名要保存的 attribute，例如 \"P\"、\"N\"、\"v\"、\"area\"、\"u\" 等）和对应的值（要存储的数据）。\n\npcwrite(\"out.pc\", \"P\", P, \"N\", N)\n\n若要把变量按 vector 类型写入而不是按三元组写入，可以在通道名后追加 :vector。\n\npcwrite(\"out.pc\", \"P\", P, \"N:vector\", N)\n\n在 micropolygon 渲染中，点会与相邻点插值，因此角落和边上的重复 vertex 会在 point cloud 中被消除。如果想关闭该行为，请使用下面介绍的 \"interpolate\" 参数。",
+        "传入 1（默认值）时，会写入一个代表 micropolygon 四个角的插值点，从而避免写出重叠的值。\n\npcwrite(\"out.pc\", \"P\", P, \"interpolate\", 1)\n\n传入 0 会关闭插值，这在写入不基于 P 的点时很有用。在 raytracing 模式下插值不起作用。\n\n（注意：这也意味着不能把 interpolate 用作数据通道名。）",
+        "在 photon 生成模式下，把已存储的点数累加到 photon 总数中，用于进度报告以及判断 photon map 生成何时终止。",
+        "传入 1 时，函数会自动创建缺失的子目录/路径。"
+      ],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "把几何写成 .pc point cloud 文件",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 写出 point cloud：P 按三元组存，N 按 vector 存，并关闭插值\nstring file = \"$HIP/pc/out.pc\";\npcwrite(file, \"P\", @P, \"N:vector\", @N, \"interpolate\", 0, \"mkdir\", 1);\n// mkdir 传 1 会自动创建 $HIP/pc 目录，避免路径不存在导致写入失败\nprintf(\"point cloud written to %s\\n\", file);\n",
+          "note_zh": "pcwrite 以“通道名 + 值”成对追加参数；示例写入 P 与 N，并用 mkdir 自动建目录、用 interpolate 0 关闭 micropolygon 插值。"
+        }
+      ]
+    },
+    {
+      "id": "pgfind",
+      "summary_zh": "从文件中返回最近点的列表。",
+      "description_zh": [
+        "这些函数与 pcfind 系列非常相似，区别在于它们使用基于 grid 的加速结构。只要 grid 尺寸这个调参合适，初始化和查找都能更快。",
+        "如果用 point cloud 搜索时半径基本固定，可以直接把这个半径用作 division size。",
+        "注意\n\ndivision size 不能逐点变化。\n\n注意\n\ndivision size 会被限制在 3.0×10^5 以内。",
+        "ptgroup 是一个 point group，用于限定搜索范围。它是 SOP 风格的 group pattern，可以写成 0-10 或 @Cd.x>0.5 这样的形式。空白字符串视为匹配所有点。"
+      ],
+      "arguments_zh": [
+        "在节点（例如 wrangle SOP）上下文中运行时，该参数可以是一个整数，表示要读取的输入编号（从 0 开始）。\n\n也可以是一个字符串，指定要读取的 geometry 文件（例如 .bgeo）。在 Houdini 内部运行时，还可以使用 op:/path/to/sop 引用。"
+      ],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "在 grid 加速结构中查找最近点",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 在第二个输入中查找 @P 周围半径 0.5 内最近的 8 个点\n// 最后一个参数是 grid 分格尺寸，半径固定时可取与半径接近的值\nint near_pts[] = pgfind(1, @P, 0.5, 8, 0.25);\nfloat best = 1e9;\nforeach (int pt; near_pts) {\n    vector pos = point(1, \"P\", pt);\n    best = min(best, length(pos - @P));  // 找出最近距离\n}\ni@found = len(near_pts);\nf@nearest_dist = best;\n",
+          "note_zh": "pgfind 用 grid 加速结构代替 kd-tree，参数与 pcfind 类似；示例返回点索引数组，再逐个求距离。"
+        }
+      ]
+    },
+    {
+      "id": "photonmap",
+      "summary_zh": "从 photon map 中采样颜色。",
+      "description_zh": [
+        "可变参数",
+        "可以指定额外的 keyword,value 参数对来控制求值行为。这些参数必须在载入时确定（字面量或参数）。\n\n要指定某个额外参数，先传 keyword 字符串，紧接着传该 keyword 的值。例如 ..., \"wrap\", \"clamp\", \"border\", {.1,1,1})。\n\nKeyword　Type　Value\n\"nphotons\" int：生成最终颜色时参与过滤的 photon 最大数量，默认 50。\n\"type\" string：photon 的解释方式。\"diffuse\"（默认）按 Lambertian 余弦定律对每个 photon 缩放；\"irradiance\" 使用每个 photon 的原始能量而不做过滤。\n\"error\" float：求值允许的误差。数值越大求值越不精确（扫描的地图区域越小），数值越小扫描的区域越大。误差容限越低，渲染时间越长。默认 0.001。\n\"filter\" string：指定由 photon 计算 irradiance 时使用的 filter。求值 photon 贡献时，入射 radiance 会除以 photon 覆盖的面积（以确定 flux），面积有三种算法：sphere（默认）用所有 photon 的最小包围球估算面积，会得到柔软块状的 photon 求值结果，在 primitive 边缘附近可能不准确；volume 与 sphere 类似，但用最小包围球的体积而不是面积来归一化 photon tracing 结果，使用 volume filtering 时通常需要用 photon 查找结果除以体积密度，以校正体积中出现的密度加权 photon 分布，此时传给 photonmap 的 normal 会被忽略；convex 用所有 photon 的凸包估算面积，求值结果边缘更“锐利”，在 primitive 边缘附近更准确，但由于边缘更锐利，也可能产生很大的噪声；direct 用于已经预过滤的 photon map（例如已被 pcfilter 工具过滤过的 map），它直接对 photon 能量取平均，不做面积估算。"
+      ],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "从 photon map 采样间接光照",
+          "code": "// Surface Shading context（cvex/mantra 着色器）中使用 photonmap\nstring mapfile = \"$HIP/photonmap.pc\";\nvector pos = @P;\nvector nrm = normalize(@N);\n// 过滤 100 个 photon，用默认的球面面积估算\nvector indir = photonmap(mapfile, pos, nrm, \"nphotons\", 100, \"filter\", \"sphere\");\n// 把采样结果作为自发光颜色输出，便于观察\n@Cd = indir;\n",
+          "note_zh": "photonmap 需要 photon map 文件和有向着色点；示例取 diffuse 类型、100 个 photon 的球面过滤结果，输出到 Cd 观察。"
+        }
+      ]
+    },
+    {
+      "id": "texture3d",
+      "summary_zh": "返回 3d image 在 P 指定位置处的值。",
+      "description_zh": [
+        "返回 3d image 在 P 指定位置处的值。如果 P 在图像包围盒之外，返回值为 0。如果指定通道包含的值多于返回类型（例如返回类型是 float 而通道是 vector），则返回该 vector 的第一个分量；如果通道包含的值少于返回类型，缺少的分量会用最后一个有效通道填充。",
+        "纹理文件会在 HOUDINI_TEXTURE_PATH 环境变量指定的路径中搜索。",
+        "可以传入额外参数来控制求值（参见 colormap）：",
+        "\"filter\" 指定求值使用的 filter。\"width\" 指定求值使用的 filter 宽度。"
+      ],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "读取 3D 纹理的 float 与 vector 通道",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 假设已有 $HIP/noise.i3d，其中包含 density（float）与 vel（vector）通道\nstring file = \"$HIP/noise.i3d\";\nvector p = @P;\n// 返回类型由接收变量决定：float 取通道首个分量，vector 取三分量\nfloat density = texture3d(file, \"density\", p);\nvector vel = texture3d(file, \"vel\", p);\nf@density = density;\nv@vel = vel;\n",
+          "note_zh": "texture3d 是泛型返回：赋给 float 得到首个分量，赋给 vector 得到三分量；P 超出包围盒时返回 0。"
+        }
+      ]
+    },
+    {
+      "id": "texture3dBox",
+      "summary_zh": "查询指定的 3D 纹理贴图，返回该文件的包围盒信息。",
+      "description_zh": [],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "查询 3D 纹理的包围盒并归一化坐标",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 读取 3D 纹理的包围盒，用于把世界坐标映射到 0-1 纹理空间\nstring file = \"$HIP/noise.i3d\";\nvector bmin, bmax;\ntexture3dBox(file, \"density\", bmin, bmax);   // 后两个参数是输出\nvector size = bmax - bmin;\nvector safe_size = max(size, set(1e-6, 1e-6, 1e-6));  // 防止除零\nvector uvw = (@P - bmin) / safe_size;\nv@tex_bbox_min = bmin;\nv@tex_bbox_max = bmax;\nv@tex_uvw = uvw;\n",
+          "note_zh": "texture3dBox 通过引用参数返回包围盒的最小/最大角，常用来把 P 归一化成纹理坐标。"
+        }
+      ]
+    },
+    {
+      "id": "create_cdf",
+      "summary_zh": "由一组概率密度函数（PDF）值数组创建累积分布函数（CDF）。",
+      "description_zh": [
+        "概述",
+        "CDF 在从分布中采样时很有用。例如可以为光源功率建立一个 CDF，这样就可以按功率概率对灯光采样。这是离散 CDF 的一个例子：采样会在固定的概率集合中进行选择（见下方示例）。\n\n使用 sample_cdf 函数从返回的 CDF 数组中采样值。",
+        "用法",
+        "float [] create_cdf(float pdf[])\n\n返回输入 PDF 对应的 CDF，类型为 float 数组。\n\npdf\n\n用于创建 CDF 的 PDF 值数组。"
+      ],
+      "arguments_zh": [
+        "用于创建 CDF 的 PDF 值数组。"
+      ],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "按灯光功率构造 CDF 并采样灯光",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 四个灯光的功率：数值越大被选中的概率越高\nfloat power[] = {1.0, 2.0, 4.0, 8.0};\nfloat cdf[] = create_cdf(power);        // 由 PDF 得到 CDF\nfloat u = rand(@ptnum + 0.5);           // [0,1) 上的均匀随机数\nint idx = sample_cdf(cdf, u);           // 按功率概率选出灯光索引\ni@light = idx;\nf@pick = u;\n",
+          "note_zh": "create_cdf 把未归一化的值累加成 CDF，配合 sample_cdf 就能按权重随机选择；示例用灯光功率做权重。"
+        }
+      ]
+    },
+    {
+      "id": "create_pdf",
+      "summary_zh": "由一组输入值数组创建概率密度函数。",
+      "description_zh": [
+        "为输入的 values 数组创建 PDF，并以 float 数组返回。"
+      ],
+      "arguments_zh": [
+        "用于创建 PDF 的值数组。"
+      ],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "把采样计数归一化成 PDF",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 三个 bin 的计数，create_pdf 会把它归一化成和为 1 的概率\nfloat counts[] = {2.0, 3.0, 5.0};\nfloat pdf[] = create_pdf(counts);\n// 逐个检查归一化后的概率\nfloat total = 0;\nforeach (float p; pdf) {\n    total += p;\n}\nf@p0 = pdf[0];\nf@p2 = pdf[2];\nf@pdf_total = total;   // 应为 1\n",
+          "note_zh": "create_pdf 只是按总和归一化输入值，得到的数组可直接喂给 create_cdf 或 sample_cdf。"
+        }
+      ]
+    },
+    {
+      "id": "limit_sample_space",
+      "summary_zh": "以保持均匀性和区间内一致性的方式限制一个单位区间内的值。",
+      "description_zh": [
+        "如果 u 在 [minu,maxu] 之外，会以某种方式在空间中对 u 做 wrap 后返回，使 [0,1) 上的均匀随机 u 产生 [minu,maxu] 上的均匀随机采样。这样既避免了 clamp 到区间时在两端引入额外采样，也避免了 fit 到区间时改变区间内的采样——如果 u 本来就在区间内，返回值恰好就是 u。",
+        "不过它比 fit 或 clamp 慢得多，因此只在同时需要均匀性和一致性时使用。例如它可以用于去掉概率分布中的 outlier，而不影响不是 outlier 的采样。它也会带来结果不再随 u 单调递增的问题。通常 fit 也足以避免 outlier，代价是略微影响不是 outlier 的采样。",
+        "若已知某个概率分布的 minvalue 与 maxvalue，要找出 minu 和 maxu，可令 minu = CDF(minvalue)、maxu = CDF(maxvalue)，其中 CDF 是该概率分布的累积分布函数（不是反函数）。sample_exponential、sample_cauchy、sample_normal、sample_lognormal 和 sample_lognormal_by_median 中接受 minvalue 或 maxvalue 的版本使用的是 fit 而不是这种限制，因为 fit 能保持单调性；不过可以在采样前先对 u 应用本函数，让区间内的采样有更好的一致性。"
+      ],
+      "arguments_zh": [
+        "期望的 u 最小值。minu 会被 clamp 到 0 与 1 之间，未指定时为 0。",
+        "期望的 u 最大值。maxu 会被 clamp 到 0 与 1 之间。",
+        "0 到 1 之间的数。"
+      ],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "把随机数限制到采样区间内",
+          "code": "// Detail Wrangle（Run Over: Detail）\nfloat u = rand(@ptnum + 1.0);              // 原始 [0,1) 随机数\nfloat a = limit_sample_space(0.1, 0.9, u); // 限制到 [0.1,0.9]\nfloat b = limit_sample_space(0.2, u);      // 两参数重载：minu 默认为 0\nf@u_raw = u;\nf@u_limited = a;\nf@u_two_arg = b;\n",
+          "note_zh": "limit_sample_space 在区间外时做 wrap，区间内则原样返回，因此不会像 clamp 那样在端点堆积采样。"
+        }
+      ]
+    },
+    {
+      "id": "newsampler",
+      "summary_zh": "为 nextsample 函数初始化一个采样序列。",
+      "description_zh": [],
+      "arguments_zh": [
+        "可以为序列指定 seed 值。使用相同的 seed 会生成相同的序列。在对 point cloud 做随机采样时很有用，可以得到一致的结果。"
+      ],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "用固定 seed 初始化采样序列",
+          "code": "// Mantra 着色上下文（surface/fog shader）示例，SOP wrangle 中不可用\nsurface main() {\n    // 固定 seed：每次渲染都得到同一组采样，便于复现\n    int sid = newsampler(42);\n    float sx, sy;\n    for (int i = 0; i < 8; i++) {\n        nextsample(sid, sx, sy, \"mode\", \"qstrat\");\n        // 这里用 sx / sy 驱动任意的随机采样逻辑\n    }\n    Cf = set(sx, sy, 0.5);   // 输出最后一次采样值，便于观察\n}\n",
+          "note_zh": "newsampler 返回一个序列 id，之后用 nextsample 逐个取值；相同 seed 得到完全相同的序列。该函数属于 mantra 着色上下文，SOP wrangle 中无法调用。"
+        }
+      ]
+    },
+    {
+      "id": "nextsample",
+      "summary_zh": "由 newsampler 初始化的序列中取出下一个采样。",
+      "description_zh": [
+        "newsampler 与该函数暴露了 mantra 用于像素抗锯齿的高质量确定性采样模式。在 raytracing 模式下渲染时，可以用 SID 全局变量初始化采样序列，从而通过 nextsample 生成确定性的 2D 采样。",
+        "该方法可以生成 2D 或 3D 采样模式。要生成 2D 采样，使用带 2 个 float 只写参数的签名；要生成 3D 采样，使用带一个 vector 只写参数的签名。",
+        "可以再添加一个参数 \"mode\"，后接以下值之一：",
+        "int nsamples = 10;\nint sid = israytrace ? SID : newsampler();\n\nfor (i = 0; i < nsamples; i++)\n{\nif (israytrace)\nnextsample(sid, sx, sy, \"mode\", \"nextpixel\");\nelse\nnextsample(sid, sx, sy, \"mode\", \"qstrat\");\n// Sample something using sx/sy...\n}"
+      ],
+      "arguments_zh": [
+        "前进到模式中的下一个采样。使用 newsampler 时应选用该模式。",
+        "前进到新的像素采样模式。在 raytracing 中配合 SID 生成像素内的高质量采样模式时应选用该模式。该模式会考虑当前像素内的其他采样，并相应地进行分层。若使用 micropolygon 渲染，\"nextpixel\" 的行为与 \"qstrat\" 相同。",
+        "前进到一个去相关的采样。应使用该模式确定性地生成一个与现有序列无关的新采样序列。与 \"nextpixel\" 类似，该模式在配合 SID 和 raytracing 使用时仍能保持高质量的像素采样。"
+      ],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "取 2D 与 3D 采样",
+          "code": "// Mantra 着色上下文（surface/fog shader）示例，SOP wrangle 中不可用\nsurface main() {\n    int sid = newsampler(7);                    // 初始化采样序列\n    float sx, sy;\n    nextsample(sid, sx, sy, \"mode\", \"qstrat\");  // 2D 采样\n    // 3D 重载：用一个 vector 只写参数接收三个分量\n    vector svec;\n    nextsample(sid, svec, \"mode\", \"qstrat\");\n    Cf = set(sx, svec.y, svec.z);               // 输出采样值便于查看\n}\n",
+          "note_zh": "nextsample 有两种签名：两个 float 输出 2D 采样，一个 vector 输出 3D 采样；\"qstrat\" 用于 newsampler 序列。该函数只在 mantra 着色上下文中可用。"
+        }
+      ]
+    },
+    {
+      "id": "sample_cauchy",
+      "summary_zh": "采样 Cauchy（Lorentz）分布。",
+      "description_zh": [
+        "采样中位数为零、具有指定 scale 的 Cauchy 分布，可选地限定 minvalue 与 maxvalue。给定 [0,1) 上的均匀随机 u，将返回符合 Cauchy 分布的随机数。",
+        "注意，不加限制时 Cauchy 分布没有定义均值和方差，如果不谨慎处理会带来统计问题。",
+        "若要在保持分布各向同性的同时增加距原点的最大距离，可以使用：",
+        "!vex\nsample_cauchy(1,0,maxdist,u.x) * sample_direction_uniform(set(u.y,u.z))",
+        "2D Cauchy 分布描述的是从距平面 scale 远的点光源出发、打到平面上的 photon 的分布。"
+      ],
+      "arguments_zh": [
+        "[0,1) 范围内的一个或多个数。",
+        "分布的 scale，未指定时为 1。它是第 50 百分位与第 75 百分位之间的差。",
+        "在不考虑 minvalue 与 maxvalue 限制范围的情况下，分布本应具有的 scale。",
+        "给出时，不采样完整的 Cauchy 分布，而是采样范围被限制在 [minvalue,maxvalue] 内的分布。"
+      ],
+      "returns_zh": "随 u 单调递增的值。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "用 Cauchy 分布抖动点位置",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 每个点用一个均匀随机数采样 1D Cauchy 分布\nfloat u = rand(@ptnum + 0.5);\nfloat d = sample_cauchy(0.5, u);              // scale = 0.5\nfloat d_limited = sample_cauchy(1.0, -2.0, 2.0, u);  // 限制在 [-2,2]\n// 2D 版本：用一对随机数采样，得到圆盘上的抖动方向\nvector2 u2 = set(rand(@ptnum + 1.0), rand(@ptnum + 2.0));\nvector2 d2 = sample_cauchy(1.0, u2);\nf@cauchy = d;\nf@cauchy_limited = d_limited;\nv@cauchy_2d = set(d2.x, d2.y, 0.0);\n",
+          "note_zh": "sample_cauchy 支持带 scale、带范围限制以及 2D 重载；因为 Cauchy 尾部很重，实际使用通常需要设置 maxvalue 避免极端值。"
+        }
+      ]
+    },
+    {
+      "id": "sample_cdf",
+      "summary_zh": "对累积分布函数（CDF）进行采样。",
+      "description_zh": [
+        "概述",
+        "用该函数从 create_cdf 创建的 CDF 数组中采样值。更多信息参见 create_cdf。\n\n示例代码参见 create_cdf 的函数文档。",
+        "用法",
+        "int sample_cdf(float cdf[], float uniform_rand)\n\n返回采样到的 CDF 索引。\n\nvoid sample_cdf(float cdf[], float uniform_rand, int &index, float &x)\n\n把采样到的 CDF 索引与值写入输出参数。\n\nvoid sample_cdf(float cdf[], float uniform_rand, int &index, float &x, float &pdf)\n\n把采样到的 CDF 索引、采样值和对应的 PDF 写入输出参数。\n\ncdf\n\n要采样的 CDF（用 create_cdf 创建）。\n\nuniform_rand\n\n均匀随机变量（必须在 0 到 1 范围内）。\n\n&index\n\n输出采样到的 CDF 元素索引。\n\n&x\n\n输出采样到的 CDF 元素值。\n\n&pdf\n\n输出采样到的 CDF 元素的 PDF。\n\n返回值\n\n第一种形式返回采样值的索引，其余形式则把索引写入输出参数。"
+      ],
+      "arguments_zh": [
+        "要采样的 CDF（用 create_cdf 创建）。",
+        "均匀随机变量（必须在 0 到 1 范围内）。",
+        "输出采样到的 CDF 元素索引。",
+        "输出采样到的 CDF 元素值。",
+        "输出采样到的 CDF 元素的 PDF。"
+      ],
+      "returns_zh": "第一种形式返回采样值的索引，其余形式把索引写入输出参数。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "从 CDF 采样索引、值与 PDF",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 三个 bin 的权重，先构造 CDF\nfloat weights[] = {1.0, 3.0, 6.0};\nfloat cdf[] = create_cdf(weights);\nfloat u = rand(@ptnum + 0.25);\n// 返回索引的写法\nint idx = sample_cdf(cdf, u);\n// 同时取出索引、值与 PDF 的写法\nint idx2; float x; float pdf;\nsample_cdf(cdf, u, idx2, x, pdf);\ni@idx = idx;\nf@value = x;\nf@pdf = pdf;\n",
+          "note_zh": "sample_cdf 有返回索引和写输出参数两类重载；示例对同一个 u 取索引、采样值与对应 PDF。"
+        }
+      ]
+    },
+    {
+      "id": "sample_circle_arc",
+      "summary_zh": "给定 0 到 1 的均匀数，生成 center 方向 maxangle 范围内的均匀单位 vector2。",
+      "description_zh": [
+        "返回一个单位 vector2（长度为 1 的 vector2），由 u 决定。给定 [0,1) 上的均匀随机 u，返回的单位向量将在单位圆边缘、center 指示方向的 maxangle 范围内，随 u 均匀且连续地分布。"
+      ],
+      "arguments_zh": [
+        "弧中心的方向。不需要归一化。",
+        "采样点偏离 center 的最大角度（弧度）；只要 u 在 0 到 1 之间，采样就不会超出该范围。",
+        "0 到 1 之间的数。"
+      ],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "在圆上取一段弧内的方向",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 以 +X 为中心、半角 30 度，在单位圆上取一个方向\nvector2 center = set(1.0, 0.0);\nfloat u = rand(@ptnum + 0.3);\nvector2 dir = sample_circle_arc(center, radians(30.0), u);\n// dir 长度为 1，可直接当作平面上的偏移方向\nv@arc_dir = set(dir.x, dir.y, 0.0);\nf@arc_angle = atan2(dir.y, dir.x);\n",
+          "note_zh": "sample_circle_arc 返回单位长度方向，u 决定在弧上的位置；角度用弧度，示例用 radians() 转换。"
+        }
+      ]
+    },
+    {
+      "id": "sample_circle_edge_uniform",
+      "summary_zh": "给定 0 到 1 的均匀数，生成均匀分布的单位 vector2。",
+      "description_zh": [
+        "返回一个单位 vector2（长度为 1 的 vector2），由 u 决定。给定 [0,1) 上的均匀随机 u，返回的单位向量将沿单位圆边缘随 u 均匀且连续地分布。具体返回 (cos(angle),sin(angle))，其中 angle 为 2*pi*u。"
+      ],
+      "arguments_zh": [
+        "0 到 1 之间的数。"
+      ],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "均匀取单位圆上的方向",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 每个点取一个 [0,1) 随机数，映射到单位圆上均匀分布的方向\nfloat u = rand(@ptnum + 0.7);\nvector2 dir = sample_circle_edge_uniform(u);\n// dir 的长度恒为 1\nv@circle_dir = set(dir.x, dir.y, 0.0);\nf@dir_length = length(dir);\nf@dir_angle = atan2(dir.y, dir.x);\n",
+          "note_zh": "sample_circle_edge_uniform 等价于 (cos(2*pi*u), sin(2*pi*u))，适合需要圆周上均匀方向的场合。"
+        }
+      ]
+    },
+    {
+      "id": "sample_circle_ring_uniform",
+      "summary_zh": "给定 0 到 1 的均匀数对，生成 alpha < 长度 < 1 的均匀 vector2。",
+      "description_zh": [
+        "返回一个长度 < 1 的 vector2，由 u 决定。给定 [0,1) 上均匀随机的 u 数对，以及 [0,1] 内的 alpha，返回的向量将在内半径为 alpha 的单位圆环内随 u 均匀且连续地分布。具体返回 scale*(cos(angle),sin(angle))，其中 angle 为 2*pi*u.x，scale 为 sqrt((1-alpha^2)*u.y+alpha^2)。"
+      ],
+      "arguments_zh": [
+        "0 到 1 之间的一对数。",
+        "要受约束的内半径，为 0 到 1 之间的数。"
+      ],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "在圆环内均匀取点",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 一对随机数：u.x 决定角度，u.y 决定半径\nvector2 u = set(rand(@ptnum + 0.1), rand(@ptnum + 0.9));\nvector2 p = sample_circle_ring_uniform(u, 0.4);  // 内半径 0.4\n// p 的长度落在 (0.4, 1) 之间\nv@ring_pos = set(p.x, p.y, 0.0);\nf@ring_radius = length(p);\n",
+          "note_zh": "sample_circle_ring_uniform 用 sqrt 变换保证面积均匀，alpha 是内半径，避免在圆心附近堆积采样。"
+        }
+      ]
+    },
+    {
+      "id": "sample_circle_slice",
+      "summary_zh": "给定 0 到 1 的均匀数对，生成 center 方向 maxangle 范围内、长度 < 1 的均匀 vector2。",
+      "description_zh": [
+        "返回一个长度 < 1 的 vector2，由 u 决定。给定 [0,1) 上均匀随机的 u 数对，返回的向量将在单位圆内、center 指示方向的 maxangle 范围扇区内，随 u 均匀且连续地分布。"
+      ],
+      "arguments_zh": [
+        "扇区中心的方向。不需要归一化。",
+        "采样点偏离 center 的最大角度（弧度）；只要所有 u 值在 0 到 1 之间，采样就不会超出该范围。",
+        "0 到 1 之间的一对数。"
+      ],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "在圆内扇形区域均匀取点",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 以 +Y 为中心、半角 45 度的扇形区域内取点\nvector2 center = set(0.0, 1.0);\nvector2 u = set(rand(@ptnum + 0.2), rand(@ptnum * 1.7));\nvector2 p = sample_circle_slice(center, radians(45.0), u);\n// p 的长度小于 1，方向落在扇形内\nv@slice_pos = set(p.x, p.y, 0.0);\nf@slice_angle = degrees(atan2(p.y, p.x));\n",
+          "note_zh": "sample_circle_slice 在单位圆内的扇形上按面积均匀取点；u 的第一个分量控制角度，第二个控制半径。"
+        }
+      ]
+    }
+  ]
+}

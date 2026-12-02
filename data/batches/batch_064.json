@@ -1,0 +1,466 @@
+{
+  "batch_id": "batch_064",
+  "count": 12,
+  "functions": [
+    {
+      "id": "volumesamplep",
+      "name": "volumesamplep",
+      "category": "volume",
+      "summary_en": "Samples the volume primitive’s vector4 value.",
+      "signatures": [
+        "vector4 volumesamplep(<geometry>geometry, int primnum, vector pos)",
+        "vector4 volumesamplep(<geometry>geometry, string volumename, vector pos)"
+      ],
+      "description_en": [],
+      "arguments": [
+        {
+          "name": "<geometry>",
+          "description_en": "When running in the context of a node (such as a wrangle SOP), this argument can be an integer representing the input number (starting at 0) to read the geometry from.\n\nAlternatively, the argument can be a string specifying a geometry file (for example, a .bgeo) to read from. When running inside Houdini, this can be an op:/path/to/sop reference."
+        }
+      ],
+      "returns_en": "The volume primitive’s sampled value at the given position. Values between voxels will be trilinearly interpolated.\n\nFor scalar volumes and vdbs, if Cd is the volumename, the function will try to evaluate Cd.x, Cd.y, Cd.z, and Cd.w and report the joined values. (rgba can also be used as extensions)\n\nReturns 0 if primnum or inputnum is out of range, the geometry is invalid, or the given primitive is not a vdb or volume primitive.",
+      "related": [
+        "gradient",
+        "volume",
+        "volumecubicsample",
+        "volumecubicsamplev",
+        "volumegradient",
+        "volumeindex",
+        "volumeindexactive",
+        "volumeindexi",
+        "volumeindexorigin",
+        "volumeindexp",
+        "volumeindextopos",
+        "volumeindexu",
+        "volumeindexv",
+        "volumepostoindex",
+        "volumeres",
+        "volumesample",
+        "volumesamplei",
+        "volumesampleu",
+        "volumesamplev",
+        "volumesmoothsample",
+        "volumesmoothsamplev",
+        "volumetransform",
+        "volumetypeid",
+        "volumevoxeldiameter"
+      ],
+      "official_examples": []
+    },
+    {
+      "id": "volumesampleu",
+      "name": "volumesampleu",
+      "category": "volume",
+      "summary_en": "Samples the volume primitive’s vector2 value.",
+      "signatures": [
+        "vector2 volumesampleu(<geometry>geometry, int primnum, vector pos)",
+        "vector2 volumesampleu(<geometry>geometry, string volumename, vector pos)"
+      ],
+      "description_en": [],
+      "arguments": [
+        {
+          "name": "<geometry>",
+          "description_en": "When running in the context of a node (such as a wrangle SOP), this argument can be an integer representing the input number (starting at 0) to read the geometry from.\n\nAlternatively, the argument can be a string specifying a geometry file (for example, a .bgeo) to read from. When running inside Houdini, this can be an op:/path/to/sop reference."
+        }
+      ],
+      "returns_en": "The volume primitive’s sampled value at the given position. Values between voxels will be trilinearly interpolated.\n\nFor scalar volumes and vdbs, if Cd is the volumename, the function will try to evaluate Cd.x and Cd.y and report the joined values. (rg and uv can also be used as extensions)\n\nReturns 0 if primnum or inputnum is out of range, the geometry is invalid, or the given primitive is not a vdb or volume primitive.",
+      "related": [
+        "gradient",
+        "volume",
+        "volumecubicsample",
+        "volumecubicsamplev",
+        "volumegradient",
+        "volumeindex",
+        "volumeindexactive",
+        "volumeindexi",
+        "volumeindexorigin",
+        "volumeindexp",
+        "volumeindextopos",
+        "volumeindexu",
+        "volumeindexv",
+        "volumepostoindex",
+        "volumeres",
+        "volumesample",
+        "volumesamplei",
+        "volumesamplep",
+        "volumesamplev",
+        "volumesmoothsample",
+        "volumesmoothsamplev",
+        "volumetransform",
+        "volumetypeid",
+        "volumevoxeldiameter"
+      ],
+      "official_examples": []
+    },
+    {
+      "id": "volumesamplev",
+      "name": "volumesamplev",
+      "category": "volume",
+      "summary_en": "Samples the volume primitive’s vector value.",
+      "signatures": [
+        "vector volumesamplev(<geometry>geometry, int primnum, vector pos)",
+        "vector volumesamplev(<geometry>geometry, string volumename, vector pos)"
+      ],
+      "description_en": [],
+      "arguments": [
+        {
+          "name": "<geometry>",
+          "description_en": "When running in the context of a node (such as a wrangle SOP), this argument can be an integer representing the input number (starting at 0) to read the geometry from.\n\nAlternatively, the argument can be a string specifying a geometry file (for example, a .bgeo) to read from. When running inside Houdini, this can be an op:/path/to/sop reference."
+        }
+      ],
+      "returns_en": "The volume primitive’s sampled value at the given position. Values between voxels will be trilinearly interpolated.\n\nFor scalar volumes and vdbs, if Cd is the volumename, the function will try to evaluate Cd.x, Cd.y, and Cd.z and report the joined values. (rgb and uv can also be used as extensions)\n\nReturns 0 if primnum or inputnum is out of range, the geometry is invalid, or the given primitive is not a vdb or volume primitive.",
+      "related": [
+        "gradient",
+        "volume",
+        "volumecubicsample",
+        "volumecubicsamplev",
+        "volumegradient",
+        "volumeindex",
+        "volumeindexactive",
+        "volumeindexi",
+        "volumeindexorigin",
+        "volumeindexp",
+        "volumeindextopos",
+        "volumeindexu",
+        "volumeindexv",
+        "volumepostoindex",
+        "volumeres",
+        "volumesample",
+        "volumesamplei",
+        "volumesamplep",
+        "volumesampleu",
+        "volumesmoothsample",
+        "volumesmoothsamplev",
+        "volumetransform",
+        "volumetypeid",
+        "volumevoxeldiameter"
+      ],
+      "official_examples": []
+    },
+    {
+      "id": "volumesmoothsample",
+      "name": "volumesmoothsample",
+      "category": "volume",
+      "summary_en": "Samples the volume primitive’s value.",
+      "signatures": [
+        "float volumesmoothsample(<geometry>geometry, int primnum, vector pos)",
+        "float volumesmoothsample(<geometry>geometry, string volumename, vector pos)",
+        "float volumesmoothsample(<geometry>geometry, int primnum, vector pos, vector &grad)",
+        "float volumesmoothsample(<geometry>geometry, string volumename, vector pos, vector &grad)",
+        "float volumesmoothsample(<geometry>geometry, int primnum, vector pos, vector &grad, matrix3 &hess)",
+        "float volumesmoothsample(<geometry>geometry, string volumename, vector pos, vector &grad, matrix3 &hess)"
+      ],
+      "description_en": [
+        "Example of interpolation of one and two dimensional data using volumesmoothsample. The visualized normal is computed using the grad parameter."
+      ],
+      "arguments": [
+        {
+          "name": "<geometry>",
+          "description_en": "When running in the context of a node (such as a wrangle SOP), this argument can be an integer representing the input number (starting at 0) to read the geometry from.\n\nAlternatively, the argument can be a string specifying a geometry file (for example, a .bgeo) to read from. When running inside Houdini, this can be an op:/path/to/sop reference."
+        }
+      ],
+      "returns_en": "The volume primitive’s sampled value at the given position. Values between voxels are evaluated with smooth interpolation.\n\nThe grad and hess arguments return the gradient or the hessian of this sampling function which can be computed at the same time as the value.\n\nReturns 0 if primnum or inputnum is out of range, the geometry is invalid, or the given primitive is not a volume or vdb primitive.",
+      "related": [
+        "gradient",
+        "volume",
+        "volumecubicsample",
+        "volumecubicsamplev",
+        "volumegradient",
+        "volumeindex",
+        "volumeindexactive",
+        "volumeindexi",
+        "volumeindexorigin",
+        "volumeindexp",
+        "volumeindextopos",
+        "volumeindexu",
+        "volumeindexv",
+        "volumepostoindex",
+        "volumeres",
+        "volumesample",
+        "volumesamplei",
+        "volumesamplep",
+        "volumesampleu",
+        "volumesamplev",
+        "volumesmoothsamplev",
+        "volumetransform",
+        "volumetypeid",
+        "volumevoxeldiameter"
+      ],
+      "official_examples": []
+    },
+    {
+      "id": "volumesmoothsamplev",
+      "name": "volumesmoothsamplev",
+      "category": "volume",
+      "summary_en": "Samples the volume primitive’s value.",
+      "signatures": [
+        "vector volumesmoothsamplev(<geometry>geometry, int primnum, vector pos)",
+        "vector volumesmoothsamplev(<geometry>geometry, string volumename, vector pos)",
+        "vector volumesmoothsamplev(<geometry>geometry, int primnum, vector pos, matrix3 &grad)",
+        "vector volumesmoothsamplev(<geometry>geometry, string volumename, vector pos, matrix3 &grad)",
+        "vector volumesmoothsamplev(<geometry>geometry, int primnum, vector pos, matrix3 &grad, matrix3 &hessX, matrix3 &hessY, matrix3 &hessZ)",
+        "vector volumesmoothsamplev(<geometry>geometry, string volumename, vector pos, matrix3 &grad, matrix3 &hessX, matrix3 &hessY, matrix3 &hessZ)"
+      ],
+      "description_en": [],
+      "arguments": [
+        {
+          "name": "<geometry>",
+          "description_en": "When running in the context of a node (such as a wrangle SOP), this argument can be an integer representing the input number (starting at 0) to read the geometry from.\n\nAlternatively, the argument can be a string specifying a geometry file (for example, a .bgeo) to read from. When running inside Houdini, this can be an op:/path/to/sop reference."
+        }
+      ],
+      "returns_en": "The volume primitive’s sampled value at the given position. Values between voxels are evaluated with smooth interpolation.\n\nThe grad is a matrix whose i-th column is the gradient of the i-th component of the volume.\n\nMatrices hessX, hessY, hessZ are second derivatives of x, y and z component respectively.\n\nReturns 0 if primnum or inputnum is out of range, the geometry is invalid, or the given primitive is not a volume or vdb primitive.",
+      "related": [
+        "gradient",
+        "volume",
+        "volumecubicsample",
+        "volumecubicsamplev",
+        "volumegradient",
+        "volumeindex",
+        "volumeindexactive",
+        "volumeindexi",
+        "volumeindexorigin",
+        "volumeindexp",
+        "volumeindextopos",
+        "volumeindexu",
+        "volumeindexv",
+        "volumepostoindex",
+        "volumeres",
+        "volumesample",
+        "volumesamplei",
+        "volumesamplep",
+        "volumesampleu",
+        "volumesamplev",
+        "volumesmoothsample",
+        "volumetransform",
+        "volumetypeid",
+        "volumevoxeldiameter"
+      ],
+      "official_examples": []
+    },
+    {
+      "id": "volumetransform",
+      "name": "volumetransform",
+      "category": "volume",
+      "summary_en": "Returns transform between various spaces connected to a volume.",
+      "signatures": [
+        "matrix volumetransform(<geometry>geometry, int primnum, string src, string trg)",
+        "matrix volumetransform(<geometry>geometry, string volumename, string src, string trg)"
+      ],
+      "description_en": [
+        "For a given volume, this function returns the transformation matrix from src space to trg space. Both spaces must be one of \"texture\", \"local\", \"voxel\", \"index\", or \"world\".",
+        "This function is very similar to primintrinsic(geo, \"transform\", primnum), which returns a transform from a reference space to world space. However, volumetransform provides more precise control about the source and target spaces of the transform.",
+        "Spaces",
+        "Here are visualizations of all the different spaces. For illustration purposes we show only 2D volume.\n\n• \"texture\" – Unit cube [0,1]³.\n• \"local\" – Reference cube [-1,1]³.\n• \"voxel\" – Voxel space [0,xres]×[0,yres]×[0,zres] with voxels centered at half-integer coordinates.\n• \"index\" – Index space [-0.5,xres-0.5]×[-0.5,yres-0.5]×[-0.5,zres-0.5] with voxels centered at integer coordinates.\n• \"world\" – World space.",
+        "Arguments",
+        "<geometry>\n\nWhen running in the context of a node (such as a wrangle SOP), this argument can be an integer representing the input number (starting at 0) to read the geometry from.\n\nAlternatively, the argument can be a string specifying a geometry file (for example, a .bgeo) to read from. When running inside Houdini, this can be an op:/path/to/sop reference.\n\nprimnum\n\nThe index of the volume primitive.\n\nvolumename\n\nThe name of the volume primitive.\n\nsrc\n\nSource coordinate space to transform from. Must be one of: \"texture\", \"local\", \"voxel\", \"index\", or \"world\".\n\ntrg\n\nTarget coordinate space to transform to. Must be one of: \"texture\", \"local\", \"voxel\", \"index\", or \"world\".\n\nReturns\n\nThe transform matrix between src and trg spaces of a given volume.\n\nReturns 0 if primnum or inputnum is out of range, the geometry is invalid, the given primitive is not a volume primitive, or the source or target space are invalid.",
+        "Relation to intrinsic transform",
+        "The primitive intrinsic \"transform\" behaves differently for volumes and VDBs.\n\nFor volumes, the intrinsic returns \"local\" to \"world\" 3×3 matrix which is missing the translation by the volume position.\n\nmatrix3 A = primintrinsic(geo, \"transform\", vol);\nmatrix B = volumetransform(geo, vol, \"local\", \"world\");\n\nmatrix3(B) == A;\n\nFor VDBs, the intrinsic returns \"index\" to \"world\" 4×4 matrix.\n\nmatrix A = primintrinsic(geo, \"transform\", vdb);\nmatrix B = volumetransform(geo, vdb, \"index\", \"world\");\n\nB == A;"
+      ],
+      "arguments": [
+        {
+          "name": "<geometry>",
+          "description_en": "When running in the context of a node (such as a wrangle SOP), this argument can be an integer representing the input number (starting at 0) to read the geometry from.\n\nAlternatively, the argument can be a string specifying a geometry file (for example, a .bgeo) to read from. When running inside Houdini, this can be an op:/path/to/sop reference."
+        },
+        {
+          "name": "primnum",
+          "description_en": "The index of the volume primitive."
+        },
+        {
+          "name": "volumename",
+          "description_en": "The name of the volume primitive."
+        },
+        {
+          "name": "src",
+          "description_en": "Source coordinate space to transform from. Must be one of: \"texture\", \"local\", \"voxel\", \"index\", or \"world\"."
+        },
+        {
+          "name": "trg",
+          "description_en": "Target coordinate space to transform to. Must be one of: \"texture\", \"local\", \"voxel\", \"index\", or \"world\"."
+        }
+      ],
+      "returns_en": "The transform matrix between src and trg spaces of a given volume.\n\nReturns 0 if primnum or inputnum is out of range, the geometry is invalid, the given primitive is not a volume primitive, or the source or target space are invalid.",
+      "related": [
+        "gradient",
+        "volume",
+        "volumecubicsample",
+        "volumecubicsamplev",
+        "volumegradient",
+        "volumeindex",
+        "volumeindexactive",
+        "volumeindexi",
+        "volumeindexorigin",
+        "volumeindexp",
+        "volumeindextopos",
+        "volumeindexu",
+        "volumeindexv",
+        "volumepostoindex",
+        "volumeres",
+        "volumesample",
+        "volumesamplei",
+        "volumesamplep",
+        "volumesampleu",
+        "volumesamplev",
+        "volumesmoothsample",
+        "volumesmoothsamplev",
+        "volumetypeid",
+        "volumevoxeldiameter"
+      ],
+      "official_examples": []
+    },
+    {
+      "id": "volumetypeid",
+      "name": "volumetypeid",
+      "category": "volume",
+      "summary_en": "Gets the typeid of the data of a volume or VDB primitive.",
+      "signatures": [
+        "int volumetypeid(<geometry>geometry, int primnum)",
+        "int volumetypeid(<geometry>geometry, string volumename)"
+      ],
+      "description_en": [],
+      "arguments": [
+        {
+          "name": "<geometry>",
+          "description_en": "When running in the context of a node (such as a wrangle SOP), this argument can be an integer representing the input number (starting at 0) to read the geometry from.\n\nAlternatively, the argument can be a string specifying a geometry file (for example, a .bgeo) to read from. When running inside Houdini, this can be an op:/path/to/sop reference."
+        }
+      ],
+      "returns_en": "The integer typeid for the data stored in the volume or VDB. This will match the result of the VEX typeid() function with the same type.\n\nReturns -1 if it isn’t a volume or VDB, or isn’t a VEX compatible type.",
+      "related": [
+        "gradient",
+        "volume",
+        "volumecubicsample",
+        "volumecubicsamplev",
+        "volumegradient",
+        "volumeindex",
+        "volumeindexactive",
+        "volumeindexi",
+        "volumeindexorigin",
+        "volumeindexp",
+        "volumeindextopos",
+        "volumeindexu",
+        "volumeindexv",
+        "volumepostoindex",
+        "volumeres",
+        "volumesample",
+        "volumesamplei",
+        "volumesamplep",
+        "volumesampleu",
+        "volumesamplev",
+        "volumesmoothsample",
+        "volumesmoothsamplev",
+        "volumetransform",
+        "volumevoxeldiameter"
+      ],
+      "official_examples": []
+    },
+    {
+      "id": "volumevoxeldiameter",
+      "name": "volumevoxeldiameter",
+      "category": "volume",
+      "summary_en": "Computes the approximate diameter of a voxel.",
+      "signatures": [
+        "float volumevoxeldiameter(<geometry>geometry, int primnum)",
+        "float volumevoxeldiameter(<geometry>geometry, string primname)"
+      ],
+      "description_en": [],
+      "arguments": [
+        {
+          "name": "<geometry>",
+          "description_en": "When running in the context of a node (such as a wrangle SOP), this argument can be an integer representing the input number (starting at 0) to read the geometry from.\n\nAlternatively, the argument can be a string specifying a geometry file (for example, a .bgeo) to read from. When running inside Houdini, this can be an op:/path/to/sop reference."
+        }
+      ],
+      "returns_en": "The diameter of a voxel in the given primitive. To find the length of a side of a voxel, divide by sqrt(3).\n\nReturns 0 if primnum or inputnum is out of range, the geometry is invalid, or the given primitive is not a vector volume primitive.",
+      "related": [
+        "gradient",
+        "volume",
+        "volumecubicsample",
+        "volumecubicsamplev",
+        "volumegradient",
+        "volumeindex",
+        "volumeindexactive",
+        "volumeindexi",
+        "volumeindexorigin",
+        "volumeindexp",
+        "volumeindextopos",
+        "volumeindexu",
+        "volumeindexv",
+        "volumepostoindex",
+        "volumeres",
+        "volumesample",
+        "volumesamplei",
+        "volumesamplep",
+        "volumesampleu",
+        "volumesamplev",
+        "volumesmoothsample",
+        "volumesmoothsamplev",
+        "volumetransform",
+        "volumetypeid"
+      ],
+      "official_examples": []
+    },
+    {
+      "id": "weightarrayblend",
+      "name": "weightarrayblend",
+      "category": "weightarray",
+      "summary_en": "Blends an existing name/weight array pair with another array or named item.",
+      "signatures": [
+        "void weightarrayblend(string &names[], float &weights[], string newname, float blend)",
+        "void weightarrayblend(int &indices[], float &weights[], string newindex, float blend)",
+        "void weightarrayblend(string &names[], float &weights[], string newnames[], float newweights[], float blend)",
+        "void weightarrayblend(string &indices[], float &weights[], string newindices[], float newweights[], float blend)"
+      ],
+      "description_en": [
+        "The new named item is assumed to weight 1.0."
+      ],
+      "arguments": [],
+      "returns_en": "",
+      "related": [],
+      "official_examples": []
+    },
+    {
+      "id": "weightarrayfromname",
+      "name": "weightarrayfromname",
+      "category": "weightarray",
+      "summary_en": "Initializes an index array and weight array pair with a single named entry.",
+      "signatures": [
+        "void weightarrayfromname(string &names[], float &weights[], string name)"
+      ],
+      "description_en": [
+        "The weight of the entry is initialized to 1.0."
+      ],
+      "arguments": [],
+      "returns_en": "",
+      "related": [],
+      "official_examples": []
+    },
+    {
+      "id": "weightarraynormalize",
+      "name": "weightarraynormalize",
+      "category": "weightarray",
+      "summary_en": "Normalizes an array of floats so it sums to 1.0.",
+      "signatures": [
+        "void weightarraynormalize(float &weights[])"
+      ],
+      "description_en": [
+        "If the sum of the input array is 0.0, the weights are still normalized and all set to the same value of 1.0 divided by the number of values."
+      ],
+      "arguments": [],
+      "returns_en": "",
+      "related": [],
+      "official_examples": []
+    },
+    {
+      "id": "weightarraythreshold",
+      "name": "weightarraythreshold",
+      "category": "weightarray",
+      "summary_en": "Discards any weights below a threshold from an name/weight array pair.",
+      "signatures": [
+        "void weightarraythreshold(string &names[], float &weights[], float threshold)"
+      ],
+      "description_en": [],
+      "arguments": [],
+      "returns_en": "",
+      "related": [],
+      "official_examples": []
+    }
+  ]
+}

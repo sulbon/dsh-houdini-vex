@@ -1,0 +1,168 @@
+{
+ "batch_id": "batch_053",
+ "functions": [
+  {
+   "id": "usd_ismodel",
+   "summary_zh": "检查 primitive 是否为 model。",
+   "description_zh": [
+    "该函数根据 primitive 的 kind 元数据，检查给定的 primitive 是否为 model。"
+   ],
+   "arguments_zh": [
+    "在节点（例如 Wrangle LOP）的上下文中运行时，该参数可以是一个整数，表示要从哪个输入读取 stage（从 0 开始）。该整数等同于以字符串形式引用某个特定输入，例如 \"opinput:0\"。\n\n也可以用该参数指向一个 USD 文件（例如 \"/path/to/file.usd\"），或用 op: 前缀指向另一个 LOP 节点 cook 出来的 stage（例如 \"op:/stage/lop_node\"）。",
+    "primitive 的路径。"
+   ],
+   "returns_zh": "如果该 primitive 的 kind 属于 model，则返回 1，否则返回 0。",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "判断 prim 是否为 model",
+     "code": "// Detail Wrangle（Run Over: Detail，LOP 中）\n// 0 表示从该节点的第 0 个输入读取 stage\n// 把路径换成你要检查的 prim\nstring primpath = \"/World/geo\";\n// 根据 kind 元数据判断该 prim 是否为 model\nint ismodel = usd_ismodel(0, primpath);\nprintf(\"prim %s is model: %d\\n\", primpath, ismodel);",
+     "note_zh": "输入是一个 prim 路径，返回 1 表示该 prim 的 kind 属于 model，0 表示不是；适合在批量处理 stage 之前筛选出 model 层级的根 prim。"
+    }
+   ]
+  },
+  {
+   "id": "usd_isprim",
+   "summary_zh": "检查路径是否指向有效的 primitive。",
+   "description_zh": [
+    "该函数检查路径是否指向一个有效的 USD primitive。"
+   ],
+   "arguments_zh": [
+    "在节点（例如 Wrangle LOP）的上下文中运行时，该参数可以是一个整数，表示要从哪个输入读取 stage（从 0 开始）。该整数等同于以字符串形式引用某个特定输入，例如 \"opinput:0\"。\n\n也可以用该参数指向一个 USD 文件（例如 \"/path/to/file.usd\"），或用 op: 前缀指向另一个 LOP 节点 cook 出来的 stage（例如 \"op:/stage/lop_node\"）。",
+    "primitive 的路径。"
+   ],
+   "returns_zh": "如果给定路径上的 primitive 有效，则返回 1，否则返回 0。",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "在读取前验证 prim 路径",
+     "code": "// Detail Wrangle（Run Over: Detail，LOP 中）\n// 待检查的 prim 路径；不存在的路径同样会返回 0\nstring primpath = \"/World/geo/cube1\";\n// 先确认路径指向有效的 USD primitive\nif (usd_isprim(0, primpath))\n{\n    printf(\"found prim: %s\\n\", primpath);\n    // 路径有效后再做后续读取，避免 USD 函数报错\n}\nelse\n{\n    printf(\"missing prim: %s\\n\", primpath);\n}",
+     "note_zh": "usd_isprim 在路径无效时返回 0，因此可以先判断再访问；示例中有效路径打印 found，无效路径打印 missing。"
+    }
+   ]
+  },
+  {
+   "id": "usd_isprimvar",
+   "summary_zh": "检查 primitive 是否具有指定名称的 primvar。",
+   "description_zh": [
+    "该函数检查 primitive 上是否存在指定名称的 primvar。"
+   ],
+   "arguments_zh": [
+    "在节点（例如 Wrangle LOP）的上下文中运行时，该参数可以是一个整数，表示要从哪个输入读取 stage（从 0 开始）。该整数等同于以字符串形式引用某个特定输入，例如 \"opinput:0\"。\n\n也可以用该参数指向一个 USD 文件（例如 \"/path/to/file.usd\"），或用 op: 前缀指向另一个 LOP 节点 cook 出来的 stage（例如 \"op:/stage/lop_node\"）。",
+    "primitive 的路径。",
+    "Primvar 名称（不带命名空间）。"
+   ],
+   "returns_zh": "如果该 primvar 直接存在于给定 primitive 上，则返回 1，否则返回 0。",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "检查 prim 上是否存在 Cd primvar",
+     "code": "// Detail Wrangle（Run Over: Detail，LOP 中）\nstring primpath = \"/World/geo/cube1\";\n// primvar 名称不带命名空间，例如 \"Cd\"、\"uv\"\nstring primvar_name = \"Cd\";\n// 只检查该 primvar 是否直接存在于指定 prim 上\nint has_cd = usd_isprimvar(0, primpath, primvar_name);\nif (has_cd)\n{\n    printf(\"prim %s has primvar %s\\n\", primpath, primvar_name);\n}\nelse\n{\n    printf(\"prim %s has no primvar %s\\n\", primpath, primvar_name);\n}",
+     "note_zh": "该函数只检查直接存在于该 prim 上的 primvar，不会查找继承或来自父级的 primvar；返回 1 表示存在，0 表示不存在。"
+    }
+   ]
+  },
+  {
+   "id": "usd_isrelationship",
+   "summary_zh": "检查 primitive 是否具有指定名称的 relationship。",
+   "description_zh": [
+    "该函数检查 primitive 上是否存在指定名称的 relationship。"
+   ],
+   "arguments_zh": [
+    "在节点（例如 Wrangle LOP）的上下文中运行时，该参数可以是一个整数，表示要从哪个输入读取 stage（从 0 开始）。该整数等同于以字符串形式引用某个特定输入，例如 \"opinput:0\"。\n\n也可以用该参数指向一个 USD 文件（例如 \"/path/to/file.usd\"），或用 op: 前缀指向另一个 LOP 节点 cook 出来的 stage（例如 \"op:/stage/lop_node\"）。",
+    "primitive 的路径。",
+    "relationship 名称。"
+   ],
+   "returns_zh": "如果 primitive 上存在这样的 relationship，则返回 1，否则返回 0。",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "检查材质绑定 relationship 是否存在",
+     "code": "// Detail Wrangle（Run Over: Detail，LOP 中）\nstring primpath = \"/World/geo/cube1\";\n// relationship 名称，例如材质绑定 \"material:binding\"\nint bound = usd_isrelationship(0, primpath, \"material:binding\");\nif (bound)\n{\n    // 存在绑定关系时，可继续用 usd_relationshiptargets 读取目标\n    printf(\"material:binding exists on %s\\n\", primpath);\n}\nelse\n{\n    printf(\"no material:binding relationship on %s\\n\", primpath);\n}",
+     "note_zh": "输入为 stage、prim 路径和 relationship 名称；返回 1 表示该 prim 上存在此 relationship。示例用它判断材质绑定关系是否已经建立。"
+    }
+   ]
+  },
+  {
+   "id": "usd_isstage",
+   "summary_zh": "检查 stage 是否有效。",
+   "description_zh": [
+    "该函数检查给定的输入是否包含有效的 USD stage。如果是，其他所有 USD 函数都能访问它来执行查询和操作；否则这些函数会失败。"
+   ],
+   "arguments_zh": [
+    "在节点（例如 Wrangle LOP）的上下文中运行时，该参数可以是一个整数，表示要从哪个输入读取 stage（从 0 开始）。该整数等同于以字符串形式引用某个特定输入，例如 \"opinput:0\"。\n\n也可以用该参数指向一个 USD 文件（例如 \"/path/to/file.usd\"），或用 op: 前缀指向另一个 LOP 节点 cook 出来的 stage（例如 \"op:/stage/lop_node\"）。"
+   ],
+   "returns_zh": "如果 stage 有效，则返回 1，否则返回 0。",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "先验证输入 stage 是否有效",
+     "code": "// Detail Wrangle（Run Over: Detail，LOP 中）\n// 0 表示第 0 个输入；也可改用 \"op:/stage/lop_node\" 或 USD 文件路径\nint ok = usd_isstage(0);\nif (ok)\n{\n    // stage 有效时，其他 USD 函数才能正常查询\n    printf(\"input stage is valid\\n\");\n}\nelse\n{\n    printf(\"no valid USD stage on input 0\\n\");\n}",
+     "note_zh": "usd_isstage 用来确认输入是否真的包含 USD stage；返回 0 时，后续 usd_* 查询都会失败，所以适合放在脚本开头做保护。"
+    }
+   ]
+  },
+  {
+   "id": "usd_istransformreset",
+   "summary_zh": "检查 primitive 的变换是否被重置。",
+   "description_zh": [
+    "该函数检查 primitive 的变换是否被重置，即它是以世界坐标系作为初始空间，还是（默认情况下）从父级继承空间变换。"
+   ],
+   "arguments_zh": [
+    "在节点（例如 Wrangle LOP）的上下文中运行时，该参数可以是一个整数，表示要从哪个输入读取 stage（从 0 开始）。该整数等同于以字符串形式引用某个特定输入，例如 \"opinput:0\"。\n\n也可以用该参数指向一个 USD 文件（例如 \"/path/to/file.usd\"），或用 op: 前缀指向另一个 LOP 节点 cook 出来的 stage（例如 \"op:/stage/lop_node\"）。",
+    "primitive 的路径。"
+   ],
+   "returns_zh": "如果 primitive 的变换被重置（即 primitive 使用世界空间），则返回 1；如果它从父级继承空间（默认行为），则返回 0。",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "查询 prim 的变换是否重置",
+     "code": "// Detail Wrangle（Run Over: Detail，LOP 中）\nstring primpath = \"/World/geo/cube1\";\n// 1 表示变换被重置为世界空间，0 表示继承父级空间（默认）\nint reset = usd_istransformreset(0, primpath);\nif (reset)\n{\n    printf(\"%s uses world space (transform reset)\\n\", primpath);\n}\nelse\n{\n    printf(\"%s inherits space from parent\\n\", primpath);\n}",
+     "note_zh": "返回值反映该 prim 的变换是否被重置：1 表示以世界坐标为初始空间，0 表示沿用父级变换，这也是默认行为。"
+    }
+   ]
+  },
+  {
+   "id": "usd_istype",
+   "summary_zh": "检查 primitive 是否为给定类型。",
+   "description_zh": [
+    "该函数检查给定的 primitive 是否为某一类型，或派生自某一类型，例如 Cube、UsdGeomBoundable 等。"
+   ],
+   "arguments_zh": [
+    "在节点（例如 Wrangle LOP）的上下文中运行时，该参数可以是一个整数，表示要从哪个输入读取 stage（从 0 开始）。该整数等同于以字符串形式引用某个特定输入，例如 \"opinput:0\"。\n\n也可以用该参数指向一个 USD 文件（例如 \"/path/to/file.usd\"），或用 op: 前缀指向另一个 LOP 节点 cook 出来的 stage（例如 \"op:/stage/lop_node\"）。",
+    "primitive 的路径。",
+    "要检查的类型名称或类型别名。"
+   ],
+   "returns_zh": "如果 primitive 属于给定类型，则返回 1，否则返回 0。",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "按类型筛选 Cube primitive",
+     "code": "// Detail Wrangle（Run Over: Detail，LOP 中）\nstring primpath = \"/World/geo/cube1\";\n// 类型名也可以写基类，例如 \"UsdGeomBoundable\"\nint is_cube = usd_istype(0, primpath, \"Cube\");\nif (is_cube)\n{\n    printf(\"%s is a Cube\\n\", primpath);\n}\nelse\n{\n    printf(\"%s is not a Cube\\n\", primpath);\n}",
+     "note_zh": "usd_istype 不仅匹配精确类型，也匹配基类类型；示例检查 prim 是否为 Cube，返回 1 表示是。"
+    }
+   ]
+  },
+  {
+   "id": "usd_isvisible",
+   "summary_zh": "检查 primitive 是否可见。",
+   "description_zh": [
+    "该函数检查给定的 primitive 是否可见。"
+   ],
+   "arguments_zh": [
+    "在节点（例如 Wrangle LOP）的上下文中运行时，该参数可以是一个整数，表示要从哪个输入读取 stage（从 0 开始）。该整数等同于以字符串形式引用某个特定输入，例如 \"opinput:0\"。\n\n也可以用该参数指向一个 USD 文件（例如 \"/path/to/file.usd\"），或用 op: 前缀指向另一个 LOP 节点 cook 出来的 stage（例如 \"op:/stage/lop_node\"）。",
+    "primitive 的路径。",
+    "用于求值该 attribute 的 USD time code。USD time code 大致对应 Houdini 中的一帧；如果不指定，则使用当前帧对应的 time code。"
+   ],
+   "returns_zh": "如果 primitive 可见，则返回 1，否则返回 0。",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "在多个 time code 上检查可见性",
+     "code": "// Detail Wrangle（Run Over: Detail，LOP 中）\nstring primpath = \"/World/geo/cube1\";\n// 不带 timecode：按当前帧对应的时间码求值\nint now_visible = usd_isvisible(0, primpath);\n// 带 timecode：在第 1 帧对应的时间码上求值\nint frame1_visible = usd_isvisible(0, primpath, 1.0);\nprintf(\"visible now = %d, at timecode 1 = %d\\n\", now_visible, frame1_visible);",
+     "note_zh": "示例同时演示两个重载：省略 timecode 时使用当前帧，指定 timecode 时在该时间码上求值。返回 1 表示 prim 可见，0 表示被隐藏。"
+    }
+   ]
+  }
+ ]
+}

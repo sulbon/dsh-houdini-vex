@@ -1,0 +1,328 @@
+{
+  "batch_id": "batch_031",
+  "functions": [
+    {
+      "id": "relpath",
+      "summary_zh": "返回文件的相对路径。",
+      "description_zh": [
+        "把传入的路径转换为相对路径，以 Houdini 的当前工作目录为基准来表示。该文件不必真实存在。"
+      ],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "用 relpath 把绝对路径转成相对路径",
+          "note_zh": "在 Detail Wrangle 中把一条绝对路径转换为相对当前工作目录的路径，并用 printf 对比输出；文件本身无需存在。",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 把一条绝对路径转换为相对 Houdini 当前工作目录的路径\nstring abspath = \"/jobs/shot010/geo/hero.bgeo\";\nstring rel = relpath(abspath);        // 文件无需真实存在\nprintf(\"absolute: %s\\n\", abspath);\nprintf(\"relative: %s\\n\", rel);"
+        }
+      ]
+    },
+    {
+      "id": "replace",
+      "summary_zh": "替换子串的所有出现。",
+      "description_zh": [
+        "返回把字符串中所有 old 出现处替换成 new 之后的副本。"
+      ],
+      "arguments_zh": [
+        "如果指定该参数，则只替换前 count 次出现。"
+      ],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "用 replace 替换字符串中的子串",
+          "note_zh": "在 Detail Wrangle 中演示全部替换与限定次数替换两种重载：带 count 参数的是 4 参数版本。",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 替换字符串中的子串：先全部替换，再只替换前 1 次\nstring src = \"asset_asset_body\";\nstring all = replace(src, \"asset\", \"prop\");       // 全部替换\nstring once = replace(src, \"asset\", \"prop\", 1);   // 只替换第一次出现\nprintf(\"all:  %s\\n\", all);\nprintf(\"once: %s\\n\", once);"
+        }
+      ]
+    },
+    {
+      "id": "replace_match",
+      "summary_zh": "用另一个模式替换匹配到的字符串模式。",
+      "description_zh": [
+        "如果字符串匹配 pattern_from，则将其替换为 pattern_to，并代入匹配到的通配符。",
+        "模式可以使用 str* 或 str? 之类的通配符，与 match 函数类似。通配符也可以用索引（例如 (2)）引用，从而调整顺序。"
+      ],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "用 replace_match 按通配符模式改名",
+          "note_zh": "在 Detail Wrangle 中把文件名前缀 diffuse 换成 spec 并保留通配符内容，再用 (1)/(2) 索引演示通配符重排。",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 按通配符模式替换：pattern_to 中的 * 会代入匹配到的内容\nstring src = \"diffuse_4k.png\";\nstring dst = replace_match(src, \"diffuse_*\", \"spec_*\");  // 保留通配符内容\nprintf(\"%s -> %s\\n\", src, dst);\n// 通配符也可用 (1)、(2) 按索引重新排序\nstring swapped = replace_match(\"a_b\", \"*_*\", \"(2)_(1)\");\nprintf(\"%s\\n\", swapped);"
+        }
+      ]
+    },
+    {
+      "id": "rstrip",
+      "summary_zh": "去掉字符串尾部的空白。",
+      "description_zh": [
+        "返回去掉尾部空白后的字符串。如果提供 whitespace，它是要被去掉的字符集合。"
+      ],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "用 rstrip 清理行尾空白",
+          "note_zh": "在 Detail Wrangle 中演示两种重载：默认去掉行尾空白，以及用自定义字符集合去掉结尾的点号。",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 去掉尾部空白，或去掉尾部指定的字符集合\nstring raw = \"  camera_01   \";\nstring trimmed = rstrip(raw);\nstring dots = rstrip(\"value...\", \".\");\nprintf(\"[%s]\\n\", trimmed);\nprintf(\"[%s]\\n\", dots);"
+        }
+      ]
+    },
+    {
+      "id": "split",
+      "summary_zh": "把字符串拆分成 token。",
+      "description_zh": [
+        "通过删除字符串中的分隔符来拆分成 token，并为每个被分隔符界定的子串创建一个数组元素。未提供分隔符字符串时，按空白（空格、制表符和回车）拆分。",
+        "maxsplits 选项限制拆分的次数，这适合从较长的字符串中一次剥出一个 token。",
+        "注意\n\n这与 Python 的 split() 不同：它接受的是分隔符字符列表，而不是用作分隔符的单个字符串。\n\n注意\n\n它更像是 tokenize 方法而不是 split 方法。特别是，如果出现连续的分隔符，它们会被合并，只执行一次拆分。"
+      ],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "用 split 把逗号分隔的列表拆成数组",
+          "note_zh": "在 Detail Wrangle 中按字符集合拆分，遍历结果数组，并用 maxsplits=1 只拆出第一个 token。",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 按分隔符字符集合拆分字符串；连续分隔符会被合并\nstring src = \"group_a, group_b, group_c\";\nstring tokens[] = split(src, \", \");   // 逗号和空格都是分隔符\nprintf(\"count: %d\\n\", len(tokens));\nforeach (string t; tokens) printf(\"  %s\\n\", t);\nstring head[] = split(\"a/b/c\", \"/\", 1);   // maxsplits=1，只拆一次\nprintf(\"head: %d tokens\\n\", len(head));"
+        }
+      ]
+    },
+    {
+      "id": "splitpath",
+      "summary_zh": "把文件路径拆分成目录与名称两部分。",
+      "description_zh": [
+        "把表示路径的字符串拆分为目录和名称两部分。"
+      ],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "用 splitpath 拆出目录与文件名",
+          "note_zh": "在 Detail Wrangle 中用两个输出参数接收拆分结果，分别打印目录和文件名。",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 把完整路径拆成目录部分和文件名部分\nstring full = \"/jobs/shot010/geo/hero.bgeo\";\nstring dir, name;\nsplitpath(full, dir, name);      // 两个输出参数由函数写回\nprintf(\"dir:  %s\\n\", dir);\nprintf(\"name: %s\\n\", name);"
+        }
+      ]
+    },
+    {
+      "id": "sprintf",
+      "summary_zh": "像 printf 一样格式化字符串，但返回结果字符串。",
+      "description_zh": [
+        "提示\n\n可以用它给数字补零（例如文件名中的帧号，类似 padzero 表达式函数），格式如 sprintf(\"texture%04d.exr\", @Frame)。"
+      ],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "用 sprintf 拼接带补零帧号的文件名",
+          "note_zh": "在 Detail Wrangle 中用 %04d 给帧号补零生成序列文件名，再用 %.2f 格式化浮点数并拼接成信息字符串。",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 用 sprintf 拼文件名并补零帧号，再格式化浮点数\nint frame = int(@Frame);\nstring path = sprintf(\"/jobs/shot010/render/beauty.%04d.exr\", frame);\nfloat shutter = 0.5;\nstring info = sprintf(\"%s  shutter=%.2f\", path, shutter);\nprintf(\"%s\\n\", info);"
+        }
+      ]
+    },
+    {
+      "id": "startswith",
+      "summary_zh": "如果字符串以指定字符串开头则返回 1。",
+      "description_zh": [
+        "如果字符串以给定字符串开头则返回 1，否则返回 0。"
+      ],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "用 startswith 筛选指定前缀的名称",
+          "note_zh": "在 Detail Wrangle 中遍历名称数组，只打印以 box 开头的项，演示前缀判断的返回值用法。",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 用 startswith 筛选以指定前缀开头的名称\nstring names[] = {\"box_a\", \"sphere_b\", \"box_c\"};\nforeach (string n; names)\n{\n    if (startswith(n, \"box\")) printf(\"%s starts with box\\n\", n);\n}"
+        }
+      ]
+    },
+    {
+      "id": "strip",
+      "summary_zh": "去掉字符串首尾的空白。",
+      "description_zh": [
+        "返回去掉首尾空白后的字符串。如果提供 whitespace，它是要被去掉的字符集合。",
+        "这也等价于对字符串同时执行 rstrip 和 lstrip。"
+      ],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "用 strip 清理首尾空白与填充字符",
+          "note_zh": "在 Detail Wrangle 中演示默认去除首尾空白，以及用 '-' 字符集合去掉两端填充的横线。",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// strip 同时去掉首尾空白，或去掉首尾指定的字符\nstring raw = \"   /obj/geo1   \";\nstring clean = strip(raw);\nstring dashes = strip(\"---hero---\", \"-\");\nprintf(\"[%s]\\n\", clean);\nprintf(\"[%s]\\n\", dashes);"
+        }
+      ]
+    },
+    {
+      "id": "strlen",
+      "summary_zh": "返回字符串的长度。",
+      "description_zh": [
+        "返回字符串的字节长度。"
+      ],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "用 strlen 检查名称的字节长度",
+          "note_zh": "在 Detail Wrangle 中统计字符串的字节数，并据此做长度判断，适合校验命名规范。",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// strlen 返回字符串的字节数，可用于检查命名长度\nstring name = \"hero_prop_A\";\nint bytes = strlen(name);\nprintf(\"%s -> %d bytes\\n\", name, bytes);\nif (bytes > 8) printf(\"name is longer than 8 bytes\\n\");"
+        }
+      ]
+    },
+    {
+      "id": "titlecase",
+      "summary_zh": "返回输入字符串的标题大小写版本。",
+      "description_zh": [
+        "把普通句子转换成标题大小写。所用规则如下：",
+        "• 首词和末词始终大写\n• 副标题大写\n• 除冠词、介词和连词之外的所有单词都大写。\n• 带连字符且需要大写的单词，其第二部分也应大写\n• 已经包含大写字母的单词不做修改",
+        "这大致遵循 2024 年之前的芝加哥风格。"
+      ],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "用 titlecase 生成标题大小写",
+          "note_zh": "在 Detail Wrangle 中把普通英文句子转成标题大小写，并演示已经含大写字母的词不会被改写。",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 把普通句子转换成标题大小写（pre-2024 Chicago 风格）\nstring sentence = \"the quick brown fox jumps over the lazy dog\";\nstring title = titlecase(sentence);\nprintf(\"%s\\n\", title);\n// 已含大写字母的单词不会被改写\nprintf(\"%s\\n\", titlecase(\"using the OpenGL renderer\"));"
+        }
+      ]
+    },
+    {
+      "id": "tolower",
+      "summary_zh": "将字符串中的所有字符转为小写。",
+      "description_zh": [
+        "返回把 A-Z 替换为 a-z 后的字符串。"
+      ],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "用 tolower 做不区分大小写的名称比较",
+          "note_zh": "在 Detail Wrangle 中先把名称统一转小写，再与全小写的期望值比较，避免大小写差异导致匹配失败。",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 统一转为小写，便于做不区分大小写的比较\nstring raw = \"Hero_Prop_A\";\nstring lower = tolower(raw);\nprintf(\"%s -> %s\\n\", raw, lower);\nif (lower == \"hero_prop_a\") printf(\"name matched\\n\");"
+        }
+      ]
+    },
+    {
+      "id": "toupper",
+      "summary_zh": "将字符串中的所有字符转为大写。",
+      "description_zh": [
+        "返回把 a-z 替换为 A-Z 后的字符串。"
+      ],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "用 toupper 生成规范化的键名",
+          "note_zh": "在 Detail Wrangle 中把名称转成大写作为字典键，随后用 strlen 打印键长。",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 统一转为大写，常用于生成规范化的键名\nstring name = \"hero_prop_a\";\nstring key = toupper(name);\nprintf(\"%s -> %s\\n\", name, key);\nprintf(\"key length: %d\\n\", strlen(key));"
+        }
+      ]
+    },
+    {
+      "id": "osd_facecount",
+      "summary_zh": "返回细分外壳（coarse hull）中的面数。",
+      "description_zh": [
+        "返回细分外壳中粗网格面的数量。它与细分曲面中 patch 的数量不同。"
+      ],
+      "arguments_zh": [
+        "当在节点上下文（例如 wrangle SOP）中运行时，该参数可以是一个整数，表示要读取的输入编号（从 0 开始）。\n\n也可以是一个字符串，指定要读取的几何文件（例如 .bgeo）。在 Houdini 内部运行时，还可以是 op:/path/to/sop 引用。"
+      ],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "用 osd_facecount 统计细分外壳面数",
+          "note_zh": "在 Detail Wrangle 中读取第 0 个输入，统计可被 Open Subdiv 转换的粗网格面数，并对转换失败做提示。",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 统计细分外壳（coarse hull）的面数，它不同于细分后的 patch 数\nint faces = osd_facecount(0);   // 读取第 0 个输入的几何体\nif (faces > 0)\n    printf(\"coarse faces: %d\\n\", faces);\nelse\n    printf(\"input is not a convertible subdivision hull\\n\");"
+        }
+      ]
+    },
+    {
+      "id": "osd_firstpatch",
+      "summary_zh": "返回某个粗网格面对应的第一个 patch 编号。",
+      "description_zh": [
+        "对于粗网格中的给定面，返回与该面关联的第一个 patch 的编号。由于外壳中的每个面可能生成多个 patch，此函数返回该面生成的第一个 patch。另请参阅 osd_patchcount 以了解该面生成的 patch 数量。"
+      ],
+      "arguments_zh": [
+        "当在节点上下文（例如 wrangle SOP）中运行时，该参数可以是一个整数，表示要读取的输入编号（从 0 开始）。\n\n也可以是一个字符串，指定要读取的几何文件（例如 .bgeo）。在 Houdini 内部运行时，还可以是 op:/path/to/sop 引用。"
+      ],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "用 osd_firstpatch 查询每个面的首个 patch",
+          "note_zh": "在 Primitive Wrangle 中对每个粗网格面查询其第一个 patch 编号，打印面号与 patch 号的对应关系。",
+          "code": "// Primitive Wrangle（Run Over: Primitives）\n// 对每个粗网格面，查询它生成的第一个 patch 编号\nint first = osd_firstpatch(0, @primnum);\nprintf(\"prim %d -> first patch %d\\n\", @primnum, first);\n// 该面的 patch 数量可用 osd_patchcount 查询"
+        }
+      ]
+    },
+    {
+      "id": "osd_limit",
+      "summary_zh": "用 Open Subdiv 在细分极限面上计算 point attribute，并同时求出一阶与二阶偏导数。",
+      "description_zh": [
+        "osd_limit 计算指定为细分曲面的几何体上的 point attribute，以及全部一阶和二阶偏导数。"
+      ],
+      "arguments_zh": [
+        "当在节点上下文（例如 wrangle SOP）中运行时，该参数可以是一个整数，表示要读取的输入编号（从 0 开始）。\n\n也可以是一个字符串，指定要读取的几何文件（例如 .bgeo）。在 Houdini 内部运行时，还可以是 op:/path/to/sop 引用。",
+        "计算出的属性值会存入传给此参数的变量。所有输出变量的类型应与所读取属性的类型一致。",
+        "计算出的属性值沿 U 参数方向的一阶偏导数。",
+        "计算出的属性值沿 V 参数方向的一阶偏导数。",
+        "计算出的属性值沿 U 参数方向的二阶偏导数。",
+        "计算出的属性值的二阶混合偏导数。",
+        "计算出的属性值沿 V 参数方向的二阶偏导数。"
+      ],
+      "returns_zh": "计算属性成功返回 1，失败返回 0。\n\n失败的可能原因包括：\n\n• 几何体不包含多边形，或拓扑无法用 Open Subdiv 转换\n• 输入几何体上不存在该 attribute。\n• attribute 的尺寸/类型与结果参数的 VEX 类型不匹配。",
+      "example_notes_zh": [
+        ""
+      ],
+      "generated_examples": []
+    },
+    {
+      "id": "osd_limitcurvature",
+      "summary_zh": "用 Open Subdiv 在细分极限面上计算 point attribute 处的主曲率值与方向。",
+      "description_zh": [
+        "osd_limitcurvature 计算指定为细分曲面的几何体上，某个 point attribute 处的曲率值与主方向。"
+      ],
+      "arguments_zh": [
+        "当在节点上下文（例如 wrangle SOP）中运行时，该参数可以是一个整数，表示要读取的输入编号（从 0 开始）。\n\n也可以是一个字符串，指定要读取的几何文件（例如 .bgeo）。在 Houdini 内部运行时，还可以是 op:/path/to/sop 引用。",
+        "相对于给定属性值处细分极限面的最大主曲率值会存入传给此参数的 float。",
+        "相对于给定属性值处细分极限面的最小主曲率值会存入传给此参数的 float。",
+        "相对于给定属性值处细分极限面的最大主曲率方向会存入传给此参数的 vector。",
+        "相对于给定属性值处细分极限面的最小主曲率方向会存入传给此参数的 vector。"
+      ],
+      "returns_zh": "计算属性成功返回 1，失败返回 0。\n\n失败的可能原因包括：\n\n• 几何体不包含多边形，或拓扑无法用 Open Subdiv 转换\n• 输入几何体上不存在该 attribute。\n• attribute 的尺寸/类型与结果参数的 VEX 类型不匹配。",
+      "example_notes_zh": [
+        ""
+      ],
+      "generated_examples": []
+    },
+    {
+      "id": "osd_limitgradient",
+      "summary_zh": "用 Open Subdiv 在细分极限面上计算标量 point attribute 的梯度，并映射到给定 vector point attribute 的切空间。",
+      "description_zh": [
+        "osd_limitgradient 计算指定为细分曲面的几何体上某个标量 point attribute 的梯度，并把该梯度映射到给定 vector point attribute 的切空间中。"
+      ],
+      "arguments_zh": [
+        "当在节点上下文（例如 wrangle SOP）中运行时，该参数可以是一个整数，表示要读取的输入编号（从 0 开始）。\n\n也可以是一个字符串，指定要读取的几何文件（例如 .bgeo）。在 Houdini 内部运行时，还可以是 op:/path/to/sop 引用。",
+        "相对于给定属性值处细分极限面的梯度向量会存入传给此参数的 vector。"
+      ],
+      "returns_zh": "计算属性成功返回 1，失败返回 0。\n\n失败的可能原因包括：\n\n• 几何体不包含多边形，或拓扑无法用 Open Subdiv 转换。\n• 输入几何体上不存在该 attribute。\n• attribute 的尺寸/类型与结果参数的 VEX 类型不匹配。\n• 用于求梯度的 attribute 不是标量类型。",
+      "example_notes_zh": [
+        ""
+      ],
+      "generated_examples": []
+    }
+  ]
+}

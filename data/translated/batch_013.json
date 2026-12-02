@@ -1,0 +1,311 @@
+{
+ "batch_id": "batch_013",
+ "functions": [
+  {
+   "id": "fit01",
+   "summary_zh": "将 (0, 1) 区间内的值映射到新区间中的对应值。",
+   "description_zh": [],
+   "arguments_zh": [],
+   "returns_zh": "",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "把归一化位置映射到高度区间",
+     "note_zh": "在 Detail Wrangle 中按点索引生成 0..1 的参数，再用 fit01 映射到 -1..1 并写回 P.y。",
+     "code": "// Detail Wrangle（Run Over: Detail）\n// 把 0..1 的归一化位置映射到 -1..1 的高度区间\nint npts = npoints(0);\nfor (int i = 0; i < npts; i++) {\n    float u = i / float(max(npts - 1, 1));   // 0..1 的归一化参数\n    float h = fit01(u, -1.0, 1.0);           // 0..1 → -1..1\n    vector p = point(0, \"P\", i);\n    p.y = h;\n    setpointattrib(0, \"P\", i, p);\n}"
+    }
+   ]
+  },
+  {
+   "id": "fit10",
+   "summary_zh": "将 (1, 0) 区间内的值映射到新区间中的对应值。",
+   "description_zh": [],
+   "arguments_zh": [],
+   "returns_zh": "",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "用反向区间做衰减权重",
+     "note_zh": "fit10 把输入按 1 到 0 的方向解释，示例用它把“离地高度”转成从强到弱的权重并写入颜色。",
+     "code": "// Point Wrangle（Run Over: Points）\n// fit10 把输入按 1→0 的方向解释，用于“越高权重越小”的衰减\nfloat fall = 1.0 - clamp(@P.y, 0.0, 1.0);   // 底部为 1，顶部为 0\nfloat w = fit10(fall, 0.2, 1.0);            // fall=1 → 0.2，fall=0 → 1.0\nv@Cd = set(w, 0.4, 1.0 - w);                // 写入颜色便于观察\nf@weight = w;"
+    }
+   ]
+  },
+  {
+   "id": "fit11",
+   "summary_zh": "将 (-1, 1) 区间内的值映射到新区间中的对应值。",
+   "description_zh": [],
+   "arguments_zh": [],
+   "returns_zh": "",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "把噪声信号从 -1..1 映回 0..1",
+     "note_zh": "先由 noise 取得 0..1 的值并转换成 -1..1 信号，再用 fit11 重新映射为色带权重。",
+     "code": "// Point Wrangle（Run Over: Points）\n// 把 -1..1 的噪声信号重映射到 0..1 的色带位置\nfloat n = noise(@P * 2.0);        // 0..1\nfloat s = n * 2.0 - 1.0;          // 转换为 -1..1\nfloat t = fit11(s, 0.0, 1.0);     // -1..1 → 0..1\nv@Cd = set(t, 0.5, 1.0 - t);"
+    }
+   ]
+  },
+  {
+   "id": "invlerp",
+   "summary_zh": "对数值之间的线性插值做逆运算。",
+   "description_zh": [],
+   "arguments_zh": [],
+   "returns_zh": "",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "把点位置反算成归一化参数",
+     "note_zh": "invlerp 把实际数值反算成插值参数，示例用它在 0..1.5 的高度范围内求 t 并写入颜色。",
+     "code": "// Point Wrangle（Run Over: Points）\n// invlerp 把实际数值反算成 0..1 的插值参数\nfloat ymin = 0.0;\nfloat ymax = 1.5;\nfloat t = invlerp(@P.y, ymin, ymax);    // 位置 → 归一化参数\nf@height_t = t;\nfloat c = clamp(t, 0.0, 1.0);\nv@Cd = set(c, 0.2, 1.0 - c);"
+    }
+   ]
+  },
+  {
+   "id": "lerp",
+   "summary_zh": "在数值之间执行线性插值。",
+   "description_zh": [],
+   "arguments_zh": [
+    "如果 amount 超出 0 到 1 的范围，数值会被线性外推。\n\n如果 amount 为 0，返回第一个值；如果为 1，返回第二个值。"
+   ],
+   "returns_zh": "",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "按高度混合两种颜色与半径",
+     "note_zh": "amount 由高度得到，lerp 的 amount 为 0 时取第一个值、为 1 时取第二个值，示例同时演示 vector 与 float 重载。",
+     "code": "// Point Wrangle（Run Over: Points）\n// 按高度在上下两种颜色之间做线性插值\nvector cBottom = {1.0, 0.1, 0.0};\nvector cTop = {0.0, 0.4, 1.0};\nfloat t = clamp(@P.y, 0.0, 1.0);        // amount：0 取 cBottom，1 取 cTop\nv@Cd = lerp(cBottom, cTop, t);\nf@radius = lerp(0.02, 0.2, t);          // float 重载同样可用"
+    }
+   ]
+  },
+  {
+   "id": "lkspline",
+   "summary_zh": "在关键点之间对折线进行采样。",
+   "description_zh": [
+    "如果只需要等距分布的关键点，请改用 lspline。",
+    "提示\n\nspline 函数是本函数更灵活的超集。"
+   ],
+   "arguments_zh": [
+    "沿曲线采样的位置。",
+    "要定义曲线形状，需要依次传入若干 value/position 配对，指定曲线经过的关键点。\n\n关键点位置必须按升序给出，否则结果不可预测。"
+   ],
+   "returns_zh": "曲线在采样位置处的值。",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "用不等距关键点定义高度曲线",
+     "note_zh": "关键点位置 0、1、4 与数值 0、1、0.5 交替传入，lkspline 在这些点之间对折线采样得到 @P.x 处的高度。",
+     "code": "// Point Wrangle（Run Over: Points）\n// 关键点位置不等距：0、1、4 处的高度分别为 0、1、0.5\nfloat u = clamp(@P.x, 0.0, 4.0);\nfloat h = lkspline(u, 0.0, 0.0, 1.0, 1.0, 0.5, 4.0);  // 交替传 value, key_pos\n@P.y = h;                                             // 用采样结果抬高该点\nf@spline_h = h;"
+    }
+   ]
+  },
+  {
+   "id": "lspline",
+   "summary_zh": "对由等距数值定义的折线进行采样。",
+   "description_zh": [
+    "如果需要不等距分布的关键点，请改用 lkspline。",
+    "提示\n\nspline 函数是本函数更灵活的超集。"
+   ],
+   "arguments_zh": [
+    "沿曲线采样数值的位置。",
+    "要定义曲线形状，需要传入若干数值，指定曲线经过的关键点；函数会自动将这些关键点等距分布。"
+   ],
+   "returns_zh": "",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "用等距关键点定义高度曲线",
+     "note_zh": "只传入数值，lspline 会把关键点等距分布在 0..1 之间，示例取三个值 0、1、0.25 采样高度。",
+     "code": "// Point Wrangle（Run Over: Points）\n// 三个等距关键点的值依次为 0、1、0.25\nfloat u = clamp(@P.x, 0.0, 1.0);\nfloat h = lspline(u, 0.0, 1.0, 0.25);   // 关键点自动等距分布在 0..1\n@P.y = h;                               // 用采样结果抬高该点\nf@spline_h = h;"
+    }
+   ]
+  },
+  {
+   "id": "slerp",
+   "summary_zh": "基于 bias 在 q1 与 q2 之间做四元数混合。",
+   "description_zh": [],
+   "arguments_zh": [],
+   "returns_zh": "",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "在两个四元数旋转之间插值",
+     "note_zh": "两个旋转由 quaternion 构造，slerp 按高度 bias 混合后得到中间朝向，再用 qrotate 旋转点位置。",
+     "code": "// Point Wrangle（Run Over: Points）\n// 在两个四元数旋转之间球面插值，再旋转点位置\nvector4 q1 = quaternion(0.0, {0, 1, 0});              // 初始朝向\nvector4 q2 = quaternion(radians(90.0), {0, 1, 0});    // 绕 Y 轴转 90 度\nfloat bias = clamp(@P.y, 0.0, 1.0);                   // 混合权重\nvector4 q = slerp(q1, q2, bias);                      // 中间朝向\n@P = qrotate(q, @P);                                  // 应用旋转"
+    }
+   ]
+  },
+  {
+   "id": "slerpv",
+   "summary_zh": "基于 bias 在两个向量之间做球面混合。",
+   "description_zh": [],
+   "arguments_zh": [],
+   "returns_zh": "",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "在两个方向之间做球面混合",
+     "note_zh": "slerpv 保留向量的长度与方向关系，适合混合法线或朝向；示例把混合结果同时写入方向属性与 @N。",
+     "code": "// Point Wrangle（Run Over: Points）\n// 在两个单位方向之间做球面混合，得到中间方向\nvector dirA = normalize({0, 1, 0});       // 起始方向\nvector dirB = normalize({1, 0, 0});       // 结束方向\nfloat bias = clamp(@P.y, 0.0, 1.0);       // 混合权重\nvector d = slerpv(dirA, dirB, bias);\nv@direction = d;                          // 保存混合后的方向\n@N = d;                                   // 也可直接当作法线使用"
+    }
+   ]
+  },
+  {
+   "id": "smooth",
+   "summary_zh": "计算数值之间的缓入缓出（ease in/out）插值。",
+   "description_zh": [
+    "返回 0 到 1 之间的数。如果传入的 amount 小于或等于 value1，返回 0；如果大于或等于 value2，返回 1。",
+    "如果 amount 位于 value1 与 value2 之间，则计算平滑（ease in/ease out）插值。如果指定了 rolloff，混合的拐点会被移动。",
+    "如果 rolloff 大于 1，拐点向右移；如果 rolloff 小于 1（且大于 0），拐点向左移。"
+   ],
+   "arguments_zh": [],
+   "returns_zh": "",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "用 smooth 做缓入缓出过渡",
+     "note_zh": "smooth 在 0.2..0.8 之间平滑过渡，超出范围时返回 0 或 1；加入 rolloff 可把拐点右移。",
+     "code": "// Point Wrangle（Run Over: Points）\n// 在 0.2..0.8 之间做 ease in/out，超出范围时钳制到 0 或 1\nfloat t = smooth(0.2, 0.8, @P.y);\nfloat tShift = smooth(0.2, 0.8, @P.y, 2.0);   // rolloff > 1，拐点右移\nv@Cd = set(t, tShift, 0.3);                   // 两种过渡结果写入颜色\nf@ease = smooth(0.0, 1.0, t);                 // 再平滑一次，得到的过渡更柔和"
+    }
+   ]
+  },
+  {
+   "id": "Du",
+   "summary_zh": "返回给定值对 U 的导数。",
+   "description_zh": [
+    "在着色环境中，这表示变量在着色面积上的变化量。",
+    "导数选项",
+    "计算导数的函数支持额外参数，用于调整导数的计算方式。\n\n\"extrapolate\"，int =0\n\n导数在 patch 边界上是否“平滑”。多数情况下应开启；开启外推时，对 C2 曲面的导数计算应当是精确的。但当 VEX 变量高频变化时（例如高频置换贴图使 P 变量高频变化），外推导数计算可能放大了 patch 边界之间的不连续。\n\n\"smooth\"，int =1\n\n在 patch 上以非均匀方式调整微分量的幅度。这通常会减少置换/纹理着色器中 patch 之间的不连续。但在少数情况下你可能希望关闭此功能。\n\nN = computenormal(P, \"extrapolate\", 1, \"smooth\", 0);"
+   ],
+   "arguments_zh": [
+    "导数在 patch 边界上是否“平滑”。多数情况下应开启；开启外推时，对 C2 曲面的导数计算应当是精确的。但当 VEX 变量高频变化时（例如高频置换贴图使 P 变量高频变化），外推导数计算可能放大了 patch 边界之间的不连续。",
+    "在 patch 上以非均匀方式调整微分量的幅度。这通常会减少置换/纹理着色器中 patch 之间的不连续。但在少数情况下你可能希望关闭此功能。"
+   ],
+   "returns_zh": "n 对 U 的导数。",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "用 U 方向导数自适应位移细节",
+     "note_zh": "在 displacement shader 中 Du 返回变量沿 U 的变化率，示例据此缩放高频噪声的位移幅度，避免 UV 过密时闪烁。",
+     "code": "// Displacement Shader（Surface Displacement）\n// Du 返回变量沿 U 方向的变化率，用来让位移细节随 UV 密度自适应\nfloat du = Du(@u, \"extrapolate\", 1, \"smooth\", 1);\nfloat bump = noise(set(@u * 8.0, @v * 8.0, 0.0));\nfloat amp = clamp(du * 400.0, 0.0, 1.0) * 0.05;  // UV 越密，幅度越小\n@P += normalize(@N) * bump * amp;"
+    }
+   ]
+  },
+  {
+   "id": "Dv",
+   "summary_zh": "返回给定值对 V 的导数。",
+   "description_zh": [
+    "在着色环境中，这表示变量在着色面积上的变化量。",
+    "导数选项",
+    "计算导数的函数支持额外参数，用于调整导数的计算方式。\n\n\"extrapolate\"，int =0\n\n导数在 patch 边界上是否“平滑”。多数情况下应开启；开启外推时，对 C2 曲面的导数计算应当是精确的。但当 VEX 变量高频变化时（例如高频置换贴图使 P 变量高频变化），外推导数计算可能放大了 patch 边界之间的不连续。\n\n\"smooth\"，int =1\n\n在 patch 上以非均匀方式调整微分量的幅度。这通常会减少置换/纹理着色器中 patch 之间的不连续。但在少数情况下你可能希望关闭此功能。\n\nN = computenormal(P, \"extrapolate\", 1, \"smooth\", 0);"
+   ],
+   "arguments_zh": [
+    "导数在 patch 边界上是否“平滑”。多数情况下应开启；开启外推时，对 C2 曲面的导数计算应当是精确的。但当 VEX 变量高频变化时（例如高频置换贴图使 P 变量高频变化），外推导数计算可能放大了 patch 边界之间的不连续。",
+    "在 patch 上以非均匀方式调整微分量的幅度。这通常会减少置换/纹理着色器中 patch 之间的不连续。但在少数情况下你可能希望关闭此功能。"
+   ],
+   "returns_zh": "n 对 V 的导数。",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "用 V 方向导数控制条纹位移",
+     "note_zh": "Dv 给出变量沿 V 的变化率，示例把它作为幅度系数作用在沿 U 的条纹上，写入位移与 @N 方向。",
+     "code": "// Displacement Shader（Surface Displacement）\n// Dv 返回变量沿 V 方向的变化率，用来估计纹理在 V 方向的拉伸\nfloat dv = Dv(@v, \"extrapolate\", 1, \"smooth\", 1);\nfloat stripe = sin(@u * 40.0);                   // 沿 U 的高频条纹\nfloat amp = clamp(dv * 400.0, 0.0, 1.0) * 0.05;\n@P += normalize(@N) * stripe * amp;"
+    }
+   ]
+  },
+  {
+   "id": "Dw",
+   "summary_zh": "返回给定值对第 3 个轴（W）的导数（用于体积渲染）。",
+   "description_zh": [
+    "在着色环境中，这表示变量在被着色的体积中的变化量。",
+    "导数选项",
+    "计算导数的函数支持额外参数，用于调整导数的计算方式。\n\n\"extrapolate\"，int =0\n\n导数在 patch 边界上是否“平滑”。多数情况下应开启；开启外推时，对 C2 曲面的导数计算应当是精确的。但当 VEX 变量高频变化时（例如高频置换贴图使 P 变量高频变化），外推导数计算可能放大了 patch 边界之间的不连续。\n\n\"smooth\"，int =1\n\n在 patch 上以非均匀方式调整微分量的幅度。这通常会减少置换/纹理着色器中 patch 之间的不连续。但在少数情况下你可能希望关闭此功能。\n\nN = computenormal(P, \"extrapolate\", 1, \"smooth\", 0);"
+   ],
+   "arguments_zh": [
+    "导数在 patch 边界上是否“平滑”。多数情况下应开启；开启外推时，对 C2 曲面的导数计算应当是精确的。但当 VEX 变量高频变化时（例如高频置换贴图使 P 变量高频变化），外推导数计算可能放大了 patch 边界之间的不连续。",
+    "在 patch 上以非均匀方式调整微分量的幅度。这通常会减少置换/纹理着色器中 patch 之间的不连续。但在少数情况下你可能希望关闭此功能。"
+   ],
+   "returns_zh": "p 对 W 的导数。\n\n渲染表面时该函数返回 0。",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "用 W 方向导数估计体积密度梯度",
+     "note_zh": "在体积着色上下文中 Dw 返回变量沿第 3 轴（W）的导数，示例用它判断噪声密度场的变化剧烈程度。",
+     "code": "// Volume Shader（CVEX 着色上下文，用于体积渲染）\n// Dw 返回变量沿第 3 轴（W）的导数，这里用密度场的梯度找等值面\nfloat dens = noise(@P * 3.0);                     // 只依赖 P 的密度场\nfloat dw = Dw(dens, \"extrapolate\", 1, \"smooth\", 1);\nfloat edge = clamp(abs(dw) * 40.0, 0.0, 1.0);     // 变化越剧烈越接近等值面\n@Cd = set(edge, edge * 0.5, 0.0);                 // 写出颜色便于可视化"
+    }
+   ]
+  },
+  {
+   "id": "abs",
+   "summary_zh": "返回参数的绝对值。",
+   "description_zh": [],
+   "arguments_zh": [],
+   "returns_zh": "",
+   "example_notes_zh": [
+    "",
+    ""
+   ],
+   "generated_examples": []
+  },
+  {
+   "id": "acos",
+   "summary_zh": "返回参数的反余弦。",
+   "description_zh": [],
+   "arguments_zh": [],
+   "returns_zh": "",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "求点方向与 Y 轴的夹角",
+     "note_zh": "把点位置归一化后与单位 Y 轴做点积，结果钳制到 -1..1 再送入 acos，得到以弧度表示的夹角。",
+     "code": "// Point Wrangle（Run Over: Points）\n// 用 acos 求向量与 Y 轴之间的夹角\nvector up = normalize({0, 1, 0});\nfloat c = clamp(dot(up, normalize(@P)), -1.0, 1.0);  // 点积需钳制到 -1..1\nfloat angle = acos(c);                               // 弧度，范围 0..PI\nv@Cd = set(angle / PI, 0.3, 0.3);                    // 归一化后写入颜色\nf@angle_deg = degrees(angle);"
+    }
+   ]
+  },
+  {
+   "id": "acospi",
+   "summary_zh": "返回参数的反余弦值除以 Pi。",
+   "description_zh": [],
+   "arguments_zh": [],
+   "returns_zh": "",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "用 acospi 得到 0..1 的夹角权重",
+     "note_zh": "acospi 返回 acos(x)/PI，结果天然落在 0..1：同向为 0、反向为 1，示例直接拿它当颜色权重。",
+     "code": "// Point Wrangle（Run Over: Points）\n// acospi 返回 acos(x)/PI，结果天然落在 0..1，可直接当权重\nvector up = normalize({0, 1, 0});\nfloat c = clamp(dot(up, normalize(@P)), -1.0, 1.0);\nfloat w = acospi(c);                 // 0：与 Y 轴同向，1：反向\nv@Cd = set(w, 0.2, 1.0 - w);"
+    }
+   ]
+  },
+  {
+   "id": "asin",
+   "summary_zh": "返回参数的反正弦。",
+   "description_zh": [],
+   "arguments_zh": [],
+   "returns_zh": "",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "由高度求反正弦角度",
+     "note_zh": "asin 的输入必须位于 -1..1，示例先钳制 @P.y 再求弧度角，并除以 PI/2 归一化后写入颜色。",
+     "code": "// Point Wrangle（Run Over: Points）\n// asin 求正弦值对应的角度（弧度），输入需在 -1..1\nfloat y = clamp(@P.y, -1.0, 1.0);\nfloat angle = asin(y);                     // 弧度，范围 -PI/2..PI/2\nfloat t = abs(angle) / (PI * 0.5);         // 归一化到 0..1\nf@angle_t = t;\nv@Cd = set(t, 0.3, 0.3);"
+    }
+   ]
+  },
+  {
+   "id": "asinpi",
+   "summary_zh": "返回参数的反正弦值除以 Pi。",
+   "description_zh": [],
+   "arguments_zh": [],
+   "returns_zh": "",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "用 asinpi 构造 0..1 渐变",
+     "note_zh": "asinpi 返回 asin(x)/PI，范围是 -0.5..0.5，加上 0.5 后正好成为 0..1 的渐变权重。",
+     "code": "// Point Wrangle（Run Over: Points）\n// asinpi 返回 asin(x)/PI，范围 -0.5..0.5，加 0.5 后变为 0..1\nfloat y = clamp(@P.y, -1.0, 1.0);\nfloat t = asinpi(y) + 0.5;\nf@angle_t = t;\nv@Cd = set(t, 0.3, 1.0 - t);"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,357 @@
+{
+ "batch_id": "batch_035",
+ "functions": [
+  {
+   "id": "getbbox_min",
+   "summary_zh": "返回几何体包围盒的最小角。",
+   "description_zh": [],
+   "arguments_zh": [
+    "在节点上下文（例如 wrangle SOP）中运行时，该参数可以是整数，表示要读取的输入几何体编号（从 0 开始）。\n\n该参数也可以是字符串，指定要读取的几何体文件（例如 .bgeo）。在 Houdini 内部运行时，还可以是 op:/path/to/sop 形式的引用。"
+   ],
+   "returns_zh": "",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "用 getbbox_min 把模型底角对齐到原点",
+     "note_zh": "在 Point Wrangle 中读取输入 0 的包围盒最小角，把整列点平移过去，同时演示只统计某个图元组的重载。",
+     "code": "// Point Wrangle（Run Over: Points）\n// 读取输入 0 包围盒的最小角，把点群整体平移到底角位于原点\nvector bmin = getbbox_min(0);\n// 也可以只统计某个图元组：getbbox_min(0, \"wall\")\n@P -= bmin;\nv@bbox_min = bmin;\nprintf(\"bbox min = %g, %g, %g\\n\", bmin.x, bmin.y, bmin.z);"
+    }
+   ]
+  },
+  {
+   "id": "getbbox_size",
+   "summary_zh": "返回几何体包围盒的尺寸。",
+   "description_zh": [],
+   "arguments_zh": [
+    "在节点上下文（例如 wrangle SOP）中运行时，该参数可以是整数，表示要读取的输入几何体编号（从 0 开始）。\n\n该参数也可以是字符串，指定要读取的几何体文件（例如 .bgeo）。在 Houdini 内部运行时，还可以是 op:/path/to/sop 形式的引用。"
+   ],
+   "returns_zh": "",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "用 getbbox_size 把模型归一到单位立方体",
+     "note_zh": "在 Point Wrangle 中用最小角与尺寸把输入 0 归一化到 0–1 空间，并顺便记录包围盒对角线长度。",
+     "code": "// Point Wrangle（Run Over: Points）\n// 用包围盒尺寸把模型缩放到边长约为 1 的立方体内\nvector bmin = getbbox_min(0);\nvector bsize = getbbox_size(0);\n@P = (@P - bmin) / (bsize + 1e-6);\nf@bbox_diag = length(bsize);\nprintf(\"bbox size = %g, %g, %g\\n\", bsize.x, bsize.y, bsize.z);"
+    }
+   ]
+  },
+  {
+   "id": "getbounds",
+   "summary_zh": "返回由 filename 指定的几何体的包围盒。",
+   "description_zh": [
+    "返回由 filename 指定的几何体的包围盒。包围盒最小角对应的点会写入 ‹min›，最大角写入 ‹max›。该函数总是返回 1。",
+    "如果指定了 group，则只使用该组内的图元。group 字段的行为与 SOP 中一致，空字符串会包含所有图元。像 0-10 和 @Cd.x>0 这样的临时模式（ad-hoc pattern）也是合法的。",
+    "建议改用 getbbox() 函数。"
+   ],
+   "arguments_zh": [],
+   "returns_zh": "",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "用 getbounds 读取 bgeo 文件的包围盒",
+     "note_zh": "在 Detail Wrangle 中分别用两种重载读取磁盘文件的整体包围盒和指定图元组的包围盒；路径也可以是 op:/ 引用。",
+     "code": "// Detail Wrangle（Run Over: Detail）\n// 读取外部 bgeo 文件的包围盒（文件路径也可以是 op:/obj/geo1 这样的引用）\nvector bmin, bmax;\nint ok = getbounds(\"$HIP/geo/hero.bgeo\", bmin, bmax);\n// 带图元组的重载：只统计 \"body\" 组\nvector gmin, gmax;\ngetbounds(\"$HIP/geo/hero.bgeo\", \"body\", gmin, gmax);\nprintf(\"ok = %d\\n\", ok);\nprintf(\"min = %g,%g,%g  max = %g,%g,%g\\n\", bmin.x, bmin.y, bmin.z, bmax.x, bmax.y, bmax.z);\nprintf(\"body min = %g,%g,%g\\n\", gmin.x, gmin.y, gmin.z);"
+    }
+   ]
+  },
+  {
+   "id": "getpointbbox",
+   "summary_zh": "把几何体包围盒的最小角和最大角分别写入两个 vector。",
+   "description_zh": [],
+   "arguments_zh": [
+    "在节点上下文（例如 wrangle SOP）中运行时，该参数可以是整数，表示要读取的输入几何体编号（从 0 开始）。\n\n该参数也可以是字符串，指定要读取的几何体文件（例如 .bgeo）。在 Houdini 内部运行时，还可以是 op:/path/to/sop 形式的引用。"
+   ],
+   "returns_zh": "",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "用 getpointbbox 做高度渐变",
+     "note_zh": "在 Point Wrangle 中取输入 0 的点包围盒，按点的相对高度染色；再演示只用 rim 组计算包围盒的重载。",
+     "code": "// Point Wrangle（Run Over: Points）\n// 取所有点的包围盒，用相对高度做颜色渐变\nvector pmin, pmax;\ngetpointbbox(0, pmin, pmax);\nfloat h = (@P.y - pmin.y) / (pmax.y - pmin.y + 1e-6);\n@Cd = set(h, 0.2, 1.0 - h);\n// 组内重载：只用 \"rim\" 组的点计算包围盒\nvector rmin, rmax;\ngetpointbbox(0, \"rim\", rmin, rmax);\nf@rim_height = rmax.y - rmin.y;"
+    }
+   ]
+  },
+  {
+   "id": "getpointbbox_center",
+   "summary_zh": "返回几何体点包围盒的中心。",
+   "description_zh": [],
+   "arguments_zh": [
+    "在节点上下文（例如 wrangle SOP）中运行时，该参数可以是整数，表示要读取的输入几何体编号（从 0 开始）。\n\n该参数也可以是字符串，指定要读取的几何体文件（例如 .bgeo）。在 Houdini 内部运行时，还可以是 op:/path/to/sop 形式的引用。"
+   ],
+   "returns_zh": "",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "用 getpointbbox_center 把模型居中",
+     "note_zh": "在 Point Wrangle 中取 body 组点集的包围盒中心，把整组点平移到原点，同时输出全部点的包围盒中心。",
+     "code": "// Point Wrangle（Run Over: Points）\n// 把 \"body\" 组点集的包围盒中心移到原点\nvector center = getpointbbox_center(0, \"body\");\n@P -= center;\n// 不带图元组时统计全部点\nv@group_center = getpointbbox_center(0);\nprintf(\"center = %g, %g, %g\\n\", center.x, center.y, center.z);"
+    }
+   ]
+  },
+  {
+   "id": "getpointbbox_max",
+   "summary_zh": "返回几何体包围盒的最大角。",
+   "description_zh": [],
+   "arguments_zh": [
+    "在节点上下文（例如 wrangle SOP）中运行时，该参数可以是整数，表示要读取的输入几何体编号（从 0 开始）。\n\n该参数也可以是字符串，指定要读取的几何体文件（例如 .bgeo）。在 Houdini 内部运行时，还可以是 op:/path/to/sop 形式的引用。"
+   ],
+   "returns_zh": "",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "用 getpointbbox_max 让模型顶面贴到 y=0",
+     "note_zh": "在 Point Wrangle 中读取点包围盒的最大角，用它的高度把整个模型下移，使顶面落在 y=0 平面上。",
+     "code": "// Point Wrangle（Run Over: Points）\n// 把所有点下移，使模型顶面贴到 y = 0\nvector pmax = getpointbbox_max(0);\n// 只考虑 \"body\" 组时可用：getpointbbox_max(0, \"body\")\n@P.y -= pmax.y;\nf@top_y = pmax.y;"
+    }
+   ]
+  },
+  {
+   "id": "getpointbbox_min",
+   "summary_zh": "返回几何体包围盒的最小角。",
+   "description_zh": [],
+   "arguments_zh": [
+    "在节点上下文（例如 wrangle SOP）中运行时，该参数可以是整数，表示要读取的输入几何体编号（从 0 开始）。\n\n该参数也可以是字符串，指定要读取的几何体文件（例如 .bgeo）。在 Houdini 内部运行时，还可以是 op:/path/to/sop 形式的引用。"
+   ],
+   "returns_zh": "",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "用 getpointbbox_min 把模型底面放到 y=0",
+     "note_zh": "在 Point Wrangle 中读取点包围盒的最小角，用它的高度把模型抬起，使底面落在 y=0 上。",
+     "code": "// Point Wrangle（Run Over: Points）\n// 用点包围盒的最小角把模型底面挪到 y = 0\nvector pmin = getpointbbox_min(0);\n// 只统计 \"body\" 组时：vector pmin = getpointbbox_min(0, \"body\");\n@P.y -= pmin.y;\nf@base_y = pmin.y;"
+    }
+   ]
+  },
+  {
+   "id": "getpointbbox_size",
+   "summary_zh": "返回几何体包围盒的尺寸。",
+   "description_zh": [],
+   "arguments_zh": [
+    "在节点上下文（例如 wrangle SOP）中运行时，该参数可以是整数，表示要读取的输入几何体编号（从 0 开始）。\n\n该参数也可以是字符串，指定要读取的几何体文件（例如 .bgeo）。在 Houdini 内部运行时，还可以是 op:/path/to/sop 形式的引用。"
+   ],
+   "returns_zh": "",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "用 getpointbbox_size 按包围盒尺寸设 pscale",
+     "note_zh": "在 Point Wrangle 中读取点包围盒尺寸，用对角线长度的百分比设置每个点的 pscale，便于后续 copy 时整体成比例。",
+     "code": "// Point Wrangle（Run Over: Points）\n// 按点包围盒尺寸给每个点设置 pscale，便于后续 copy 时成比例\nvector size = getpointbbox_size(0);\nfloat diag = length(size);\n@pscale = diag * 0.01;\nprintf(\"size = %g, %g, %g   diag = %g\\n\", size.x, size.y, size.z, diag);"
+    }
+   ]
+  },
+  {
+   "id": "planepointdistance",
+   "summary_zh": "计算点到无限平面的最近距离与最近点。",
+   "description_zh": [
+    "给定三维点 point_pos，以及一个过三维点 plane_pos、法线为 plane_normal 的三维平面，返回该平面与点之间的最近距离和最近位置。"
+   ],
+   "arguments_zh": [],
+   "returns_zh": "",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "用 planepointdistance 把点投影到平面上",
+     "note_zh": "在 Point Wrangle 中定义一个过 (0,1,0)、法线朝上的无限平面，求每个点到它的距离与最近点，并把点吸附到平面上。",
+     "code": "// Point Wrangle（Run Over: Points）\n// 平面：过点 (0, 1, 0)，法线朝上；求点到平面的距离与最近点\nvector plane_pos = set(0, 1, 0);\nvector plane_normal = set(0, 1, 0);\nvector hit;\nfloat dist = planepointdistance(plane_pos, plane_normal, @P, hit);\n@P = hit;              // 最近点：点投影到平面后的位置\nf@plane_dist = dist;   // 点到平面的距离\nprintf(\"dist = %g  hit = %g, %g, %g\\n\", dist, hit.x, hit.y, hit.z);"
+    }
+   ]
+  },
+  {
+   "id": "relbbox",
+   "summary_zh": "返回给定点相对于几何体包围盒的相对位置。",
+   "description_zh": [],
+   "arguments_zh": [
+    "在节点上下文（例如 wrangle SOP）中运行时，该参数可以是整数，表示要读取的输入几何体编号（从 0 开始）。\n\n该参数也可以是字符串，指定要读取的几何体文件（例如 .bgeo）。在 Houdini 内部运行时，还可以是 op:/path/to/sop 形式的引用。"
+   ],
+   "returns_zh": "",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "用 relbbox 把位置转成 0–1 相对坐标",
+     "note_zh": "在 Point Wrangle 中把每个点的位置换算成包围盒内的相对坐标，直接当作颜色使用，并单独输出高度分量。",
+     "code": "// Point Wrangle（Run Over: Points）\n// 把位置换算成 0–1 的包围盒相对坐标，并直接当颜色使用\nvector rel = relbbox(0, @P);\n@Cd = rel;\nf@height = rel.y;\n// 不带 geometry 的重载等价于对输入 0 求相对坐标：relbbox(@P)\nprintf(\"relative = %g, %g, %g\\n\", rel.x, rel.y, rel.z);"
+    }
+   ]
+  },
+  {
+   "id": "relpointbbox",
+   "summary_zh": "返回给定点相对于几何体包围盒的相对位置。",
+   "description_zh": [],
+   "arguments_zh": [
+    "在节点上下文（例如 wrangle SOP）中运行时，该参数可以是整数，表示要读取的输入几何体编号（从 0 开始）。\n\n该参数也可以是字符串，指定要读取的几何体文件（例如 .bgeo）。在 Houdini 内部运行时，还可以是 op:/path/to/sop 形式的引用。"
+   ],
+   "returns_zh": "",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "用 relpointbbox 把模型压到 0–1 高度",
+     "note_zh": "在 Point Wrangle 中用点包围盒的相对坐标把模型高度归一到 0–1，同时把水平相对坐标写成 uv 供后续使用。",
+     "code": "// Point Wrangle（Run Over: Points）\n// 只按点位置计算包围盒，把模型高度压缩到 0–1\nvector rel = relpointbbox(0, @P);\n@P.y = rel.y;\nf@u = rel.x;\nf@v = rel.z;\n// 限定点组的重载：relpointbbox(0, \"body\", @P)"
+    }
+   ]
+  },
+  {
+   "id": "surfacedist",
+   "summary_zh": "求一个点沿几何体表面到一组点的距离。",
+   "description_zh": [
+    "返回从搜索点到该点组中最近点的距离。"
+   ],
+   "arguments_zh": [
+    "在节点上下文（例如 wrangle SOP）中运行时，该参数可以是整数，表示要读取的输入几何体编号（从 0 开始）。\n\n该参数也可以是字符串，指定要读取的几何体文件（例如 .bgeo）。在 Houdini 内部运行时，还可以是 op:/path/to/sop 形式的引用。",
+    "点组名或用于生成点组的模式。语义与 SOP 组一致，因此空字符串会匹配所有点。也可以使用 @Cd.x>0 这类属性组，但要注意在 Snippet VOP 中 @ 可能需要用反斜杠转义。",
+    "用于测量相连点之间距离的 vector 属性名。使用 “P” 会得到沿表面的世界空间距离；换用自定义属性则可以沿另一种度量测量。",
+    "要为其测量距离的点。",
+    "测量表面距离的最大半径。它允许在点不在半径内时提前终止搜索，从而加快速度。超出半径的点，其距离与目标点都会返回 -1。",
+    "源点组中最近点的编号。\n\n如果没有找到最近点，则为 -1。",
+    "测量距离的方法。可用值为 edge 和 surface。edge 距离沿模型的边测量，surface 距离沿边并跨越单个多边形测量。surface 距离更接近真实的测地距离，但计算开销也更大。"
+   ],
+   "returns_zh": "从搜索点到点组中最近点的距离。\n\n如果没有找到最近点，返回 -1。",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "用 surfacedist 计算沿表面的测地距离",
+     "note_zh": "在 Point Wrangle 中求每个点到 target 点组的表面测地距离，并用带最大半径的 edge 度量重载做快速查询，超出半径返回 -1。",
+     "code": "// Point Wrangle（Run Over: Points）\n// 求每个点到 \"target\" 点组沿表面的距离\nint closest;\nfloat dist = surfacedist(0, \"target\", \"P\", @ptnum, closest, \"surface\");\n// 带最大半径的重载：超出半径返回 -1，并可提前结束搜索\nfloat dist_r = surfacedist(0, \"target\", \"P\", @ptnum, 1.0, closest, \"edge\");\nf@surf_dist = dist;\nprintf(\"pt %d  surface = %g  edge(<=1) = %g  closest = %d\\n\", @ptnum, dist, dist_r, closest);"
+    }
+   ]
+  },
+  {
+   "id": "uvdist",
+   "summary_zh": "在 uv 空间中求 uv 坐标到几何体的距离。",
+   "description_zh": [
+    "返回 uv 空间中到几何体上最近 uv 坐标的距离。它会找到几何体表面上的位置，而不只是点位置。"
+   ],
+   "arguments_zh": [
+    "在节点上下文（例如 wrangle SOP）中运行时，该参数可以是整数，表示要读取的输入几何体编号（从 0 开始）。\n\n该参数也可以是字符串，指定要读取的几何体文件（例如 .bgeo）。在 Houdini 内部运行时，还可以是 op:/path/to/sop 形式的引用。",
+    "图元组名或用于生成图元组的模式。语义与 SOP 组一致，因此空字符串会匹配所有图元。也可以使用 @Cd.x>0 这类属性组，但要注意在 Snippet VOP 中 @ 可能需要用反斜杠转义。",
+    "geometry 上用作 uv 空间的点属性或顶点属性名。几何体会根据该属性就地展开。该属性可以是 2D UV、3D UVW，也可以是任意 vector 属性。",
+    "要在几何体上寻找最近位置的 uv 空间坐标。",
+    "最近图元的编号。没有找到图元时为 -1。",
+    "最近图元上的图元 uv 坐标。可以用 primuv 函数在该位置求值属性。",
+    "在 uv 空间中搜索的最大距离。允许提前退出可以加快运算。"
+   ],
+   "returns_zh": "",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "用 uvdist 在 uv 空间找最近表面位置",
+     "note_zh": "在 Point Wrangle 中查询 uv 坐标 (0.5, 0.5) 在几何体上最近的位置，再用 primuv 取回该处的 P，并演示带 maxdist 的重载。",
+     "code": "// Point Wrangle（Run Over: Points）\n// 在 uv 空间里找离 (0.5, 0.5) 最近的表面位置\nint prim;\nvector huv;\nfloat dist = uvdist(0, \"uv\", set(0.5, 0.5, 0), prim, huv);\nvector pos = primuv(0, \"P\", prim, huv);\n// 限定 uv 空间最大搜索距离的重载\nfloat dist_max = uvdist(0, \"uv\", set(0.5, 0.5, 0), prim, huv, 0.25);\nf@uv_dist = dist;\nv@uv_hit_pos = pos;"
+    }
+   ]
+  },
+  {
+   "id": "windingnumber",
+   "summary_zh": "计算网格绕某点的 winding number。",
+   "description_zh": [
+    "计算 winding number。winding number 表示一个几何体绕某点“缠绕”了多少圈，适合做内外判定：网格内部约为 1，外部约为 0。被开放曲面覆盖一半的点，其 winding number 约为 0.5，因此可以把“内部”稳健地定义为 winding number 大于等于 0.5。表面朝向反转时，内部的 winding number 会是负值。"
+   ],
+   "arguments_zh": [
+    "在节点上下文（例如 wrangle SOP）中运行时，该参数可以是整数，表示要读取的输入几何体编号（从 0 开始）。\n\n该参数也可以是字符串，指定要读取的几何体文件（例如 .bgeo）。在 Houdini 内部运行时，还可以是 op:/path/to/sop 形式的引用。",
+    "可选：只对 primgroup 指定的网格子集计算 winding number。",
+    "用于计算 winding number 的空间位置。",
+    "winding number 只是近似计算。默认值 2.0 在大多数情况下足够；把 ‹accuracy› 设为 12.0 可得到达到浮点精度的结果。"
+   ],
+   "returns_zh": "几何体在某点处的 winding number。",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "用 windingnumber 做内外判定",
+     "note_zh": "在 Point Wrangle 中用输入 1 的封闭网格判断输入 0 的每个点是否在内部，再演示限定图元组并使用高精度的重载。",
+     "code": "// Point Wrangle（Run Over: Points）\n// 用输入 1 的封闭网格判断输入 0 的点是否在内部\nfloat wn = windingnumber(1, @P);\n// 限定图元组并使用更高精度的重载\nfloat wn_hi = windingnumber(1, \"shell\", @P, 12.0);\ni@inside = wn > 0.5;\n@Cd = wn > 0.5 ? set(1, 0.4, 0.1) : set(0.1, 0.5, 1);\nf@wn = wn_hi;"
+    }
+   ]
+  },
+  {
+   "id": "windingnumber2d",
+   "summary_zh": "计算 XY 平面内曲线绕某点的 winding number。",
+   "description_zh": [
+    "计算 XY 平面内曲线绕某点的 winding number。winding number 表示曲线绕某点“缠绕”了多少圈，适合做内外判定：曲线内部约为 1，外部约为 0。被开放曲线覆盖一半的点，其 winding number 约为 0.5，因此可以把“内部”稳健地定义为 winding number 大于等于 0.5。曲线方向反转时，内部的 winding number 会是负值。"
+   ],
+   "arguments_zh": [
+    "在节点上下文（例如 wrangle SOP）中运行时，该参数可以是整数，表示要读取的输入几何体编号（从 0 开始）。\n\n该参数也可以是字符串，指定要读取的几何体文件（例如 .bgeo）。在 Houdini 内部运行时，还可以是 op:/path/to/sop 形式的引用。",
+    "可选：只对 primgroup 指定的曲线子集计算 winding number。",
+    "用于计算 winding number 的空间位置。",
+    "winding number 只是近似计算。默认值 2.0 在大多数情况下足够；把 ‹accuracy› 设为 12.0 可得到达到浮点精度的结果。"
+   ],
+   "returns_zh": "XY 平面内曲线在某点处的 winding number。",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "用 windingnumber2d 判断点是否在闭合曲线内",
+     "note_zh": "在 Point Wrangle 中把点投影到 XY 平面，用输入 1 的曲线做内外判定，并演示限定曲线组、提高精度的重载。",
+     "code": "// Point Wrangle（Run Over: Points）\n// 在 XY 平面上用输入 1 的曲线判断点是否在闭合曲线内部\nvector origin = set(@P.x, @P.y, 0);\nfloat wn = windingnumber2d(1, origin);\ni@inside2d = wn > 0.5;\n// 只统计 \"outline\" 曲线组，并使用更高精度\nfloat wn_group = windingnumber2d(1, \"outline\", origin, 12.0);\nf@wn2d = wn_group;"
+    }
+   ]
+  },
+  {
+   "id": "xyzdist",
+   "summary_zh": "求点到几何体表面最近位置的距离。",
+   "description_zh": [
+    "注意：对于 packed 图元，以及使用非等比缩放的 sphere/tube/circle 图元，返回的距离可能并不代表实际的最近点，因为最近点是在未变换的空间中求得的。"
+   ],
+   "arguments_zh": [
+    "在节点上下文（例如 wrangle SOP）中运行时，该参数可以是整数，表示要读取的输入几何体编号（从 0 开始）。\n\n该参数也可以是字符串，指定要读取的几何体文件（例如 .bgeo）。在 Houdini 内部运行时，还可以是 op:/path/to/sop 形式的引用。",
+    "图元组名或用于生成图元组的模式。语义与 SOP 组一致，因此空字符串会匹配所有图元。也可以使用 @Cd.x>0 这类属性组，但要注意在 Snippet VOP 中 @ 可能需要用反斜杠转义。",
+    "要在几何体上寻找最近位置的空间位置。",
+    "函数会把该变量覆盖为最近图元的编号；没有找到图元时为 -1。",
+    "函数会把该变量覆盖为最近图元上最近点的 UV 坐标。可以用 primuv 在该位置采样属性值。",
+    "搜索的最大距离。指定它可以允许函数提前退出，从而加快速度。"
+   ],
+   "returns_zh": "从 origin 点到几何体上最近位置的距离。",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "用 xyzdist 找表面最近点",
+     "note_zh": "在 Point Wrangle 中求每个点到输入 1 表面的距离、最近的 prim 与其 primuv，再用 primuv 取回表面上的位置。",
+     "code": "// Point Wrangle（Run Over: Points）\n// 求每个点到输入 1 表面的最近距离、所在 prim 与 primuv\nint prim;\nvector uv;\nfloat dist = xyzdist(1, @P, prim, uv);\nvector hitpos = primuv(1, \"P\", prim, uv);\n// 限定最大搜索距离：xyzdist(1, @P, prim, uv, 0.5)\nf@dist = dist;\nv@hitpos = hitpos;\ni@hitprim = prim;"
+    }
+   ]
+  },
+  {
+   "id": "metaimport",
+   "summary_zh": "在 metastart/metanext 拿到 metaball 的 handle 后，用 metaimport 查询该 metaball 的属性。",
+   "description_zh": [
+    "用 metastart 和 metanext 拿到 metaball 的 handle 后，就可以用 metaimport 查询该 metaball 的属性。",
+    "有三个“特殊”属性可以查询：",
+    "float meta:density : 当前 metaball 的密度",
+    "float meta:prim : 当前 metaball 的图元编号",
+    "matrix meta:transform : 与当前 metaball 关联的变换。应用它的逆矩阵可以把点变换到该 metaball 的“空间”中。",
+    "例如，metaweight 函数可以写成下面这样：",
+    "float\nmetaweight(string file; vector P)\n{\nint        handle;\nfloat    density, tmp;\n\ndensity = 0;\nhandle = metastart(file, P);\nwhile (metanext(handle))\n{\nif (metaimport(handle, \"meta:density\", P, tmp))\ndensity += tmp;\n}\nreturn density;\n}",
+    "被求值的属性并没有预先乘上 metaball 在该位置的权重，混合时必须自行相乘。例如，要在 metaball 上求值一个 vector 属性（比如 color），可以使用下面这样的函数："
+   ],
+   "arguments_zh": [],
+   "returns_zh": "",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "用 metaimport 累加 metaball 密度",
+     "note_zh": "在 Detail Wrangle 中用 metastart/metanext 遍历当前帧的所有 metaball，用 metaimport 读取每个球的密度并累加，同时取出它的变换矩阵。",
+     "code": "// Detail Wrangle（Run Over: Detail）\n// 遍历当前帧的 metaball，用 metaimport 读取每个球的密度\nstring file = \"op:/obj/metaball1\";\nvector P = set(0, 0, 0);\nint handle = metastart(file, P);\nfloat total = 0;\nwhile (metanext(handle)) {\n    float density;\n    matrix xform;\n    if (metaimport(handle, \"meta:density\", P, density))\n        total += density;                          // 未乘权重的球密度\n    metaimport(handle, \"meta:transform\", P, xform);  // 该球的变换矩阵\n}\nprintf(\"total density = %g\\n\", total);"
+    }
+   ]
+  },
+  {
+   "id": "metamarch",
+   "summary_zh": "把 p0、p1 定义的射线细分成若干与 metaball 簇相交的子区间。",
+   "description_zh": [
+    "把 ‹p0› 和 ‹p1› 定义的射线细分成零个或多个子区间，每个子区间都与 filename 中某个 metaball 簇相交。区间实际上可能并不与任何 metaball 相交，但会给出该簇相当紧凑的边界。",
+    "这样光线步进（ray marching）算法就能“跳过”无趣的区域，只在可能找到 metaball 的区域里步进。",
+    "第一次调用时把 ‹index› 设为 -1，并把 ‹p0›、‹p1› 设为射线的两个端点。如果函数找到区间，就返回 1，把 ‹p0›、‹p1› 改为该区间的端点并递增 ‹index›；否则返回 0，且不修改参数。",
+    "因此可以反复调用该函数，把 ‹index›、‹p0›、‹p1› 的变量传进去，在感兴趣的区域中步进，跳过空白区域：",
+    "int    index;\nvector    p0, p1;\n// Initialize input values\nindex = -1;\np0 = Eye; p1 = P;\nresult = 0;\nwhile (metamarch(index, metaball_file, p0, p1, displace_bound))\n{\nresult += ray_march(metaball_file, p0, p1);\n}"
+   ],
+   "arguments_zh": [],
+   "returns_zh": "",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "用 metamarch 跳过射线上的空白区域",
+     "note_zh": "在 Detail Wrangle 中沿一条射线反复调用 metamarch，拿到每段可能命中 metaball 的子区间，从而只在这些区间里做步进。",
+     "code": "// Detail Wrangle（Run Over: Detail）\n// 沿射线切分区间，只处理可能命中 metaball 的子区间\nstring file = \"op:/obj/metaball1\";\nint index = -1;                  // 第一次调用必须为 -1\nvector p0 = set(0, 5, 0);\nvector p1 = set(0, -5, 0);\nint intervals = 0;\nwhile (metamarch(index, file, p0, p1, 0.1)) {\n    intervals++;                 // p0/p1 已被改写为当前子区间端点\n}\nprintf(\"metaball intervals = %d\\n\", intervals);"
+    }
+   ]
+  }
+ ]
+}

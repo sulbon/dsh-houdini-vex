@@ -1,0 +1,345 @@
+{
+  "batch_id": "batch_024",
+  "functions": [
+    {
+      "id": "mx_perlin",
+      "summary_zh": "MaterialX 兼容的 Perlin 噪声",
+      "description_zh": [],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "用 mx_perlin 生成 MaterialX 兼容的噪声遮罩",
+          "note_zh": "在 Point Wrangle 中按点位置采样 MaterialX 版 Perlin 噪声，输出 0-1 标量并同时写入 Cd 与自定义属性，便于和 MaterialX 节点对拍。",
+          "code": "// Point Wrangle（Run Over: Points）\n// MaterialX 兼容的 Perlin 噪声，可与 MaterialX 节点对拍\nvector p = @P * 1.5;\nfloat n = mx_perlin(p);               // 3D 采样，返回 0-1 标量\nvector c = set(n, n, n);\n@Cd = c;\nf@noise = n;"
+        }
+      ]
+    },
+    {
+      "id": "mx_voronoi",
+      "summary_zh": "MaterialX 兼容的 Voronoi 噪声",
+      "description_zh": [],
+      "arguments_zh": [
+        "噪声的采样位置。",
+        "抖动值通常应钳制在 0 到 1 之间。",
+        "metric 是一个整数，表示 Worley 噪声的距离度量方式\n\n• 0 - 欧氏距离\n• 1 - 距离平方\n• 2 - 曼哈顿距离\n• 3 - 切比雪夫距离",
+        "这些变量会被覆写为到最近 cell 点的距离，按由近到远排序。",
+        "这些变量会被覆写为 cell 的位置，按与输入位置的远近排序。"
+      ],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "用 mx_voronoi 的距离输出做细胞纹理",
+          "note_zh": "在 Point Wrangle 中把 XZ 平面坐标作为 2D 采样位置，取最近三个 cell 的距离 d1/d2/d3 直接作为颜色，得到 Voronoi 细胞纹理。",
+          "code": "// Point Wrangle（Run Over: Points）\n// 用 Voronoi 的最近 cell 距离做细胞纹理\nvector2 uv = set(@P.x, @P.z) * 1.5;   // 2D 采样位置\nfloat d1, d2, d3;                     // 最近三个 cell 的距离\nvector2 p1, p2, p3;                   // 对应的 cell 位置\nmx_voronoi(uv, 0.8, 0, d1, d2, d3, p1, p2, p3);\n@Cd = set(d1, d2, d3);                // 距离直接作为颜色通道"
+        }
+      ]
+    },
+    {
+      "id": "mx_worley",
+      "summary_zh": "MaterialX 兼容的 Worley 噪声",
+      "description_zh": [],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "用 mx_worley 生成细胞状遮罩",
+          "note_zh": "在 Point Wrangle 中采样 MaterialX 版 Worley 噪声，jitter 取 0.5、metric 取 0（欧氏距离），结果作为单通道遮罩写入 Cd。",
+          "code": "// Point Wrangle（Run Over: Points）\n// MaterialX 兼容的 Worley 噪声，用作细胞状遮罩\nvector p = @P * 1.2;\nfloat w = mx_worley(p, 0.5, 0);       // jitter 0.5，metric 0 = 欧氏距离\n@Cd = set(w, w, w);                   // 单通道细胞噪声\nf@mask = w;"
+        }
+      ]
+    },
+    {
+      "id": "noise",
+      "summary_zh": "Perlin 风格噪声：在 N 维空间中随机变化，或在一定空间范围内重复。",
+      "description_zh": [
+        "Perlin 风格噪声有两种形式：一种是在 N 维空间中随机变化的非周期噪声，另一种是在给定空间范围内重复的周期形式。",
+        "注意\n\n此函数生成非周期噪声。若要生成周期性 Perlin 噪声，请使用 pnoise 函数。",
+        "各个重载返回 4D（vector4 参数）、3D（vector 参数）、2D（两个 float 参数）或 1D（float 参数）位置处的噪声值。你既可以得到一个随机 float 值，也可以得到一个三分量各自随机的 vector。",
+        "噪声范围是 0-1，中位数为 0.5。噪声的分布取决于维度，维度越高越接近高斯分布。"
+      ],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "用 noise 生成缓慢变化的噪声场",
+          "note_zh": "在 Point Wrangle 中对缩放后的 @P 采样 3D Perlin 噪声，并叠加时间偏移让噪声场缓慢流动；同时演示标量与向量两种返回形式。",
+          "code": "// Point Wrangle（Run Over: Points）\n// 3D Perlin 噪声：缓慢变化的云雾状随机场\nvector p = @P * 0.5 + set(0, @Time * 0.1, 0);\nfloat n = noise(p);                   // 标量版本，范围 0-1\nvector nv = noise(p + 10.0);          // 向量版本，三个分量彼此独立\n@Cd = set(n, nv.y, 1.0 - n);"
+        }
+      ]
+    },
+    {
+      "id": "noised",
+      "summary_zh": "Perlin 噪声及其解析导数。",
+      "description_zh": [
+        "此函数同时计算 Perlin 噪声值以及噪声沿各轴的导数。由于存在解析导数，这一计算相当高效。",
+        "更多信息请参见 VEX 语言指南中的 noise and randomness 一节。"
+      ],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "用 noised 同时取噪声值与梯度",
+          "note_zh": "在 Point Wrangle 中调用 noised，一次拿到噪声值和三个轴向导数；噪声值写入 Cd，梯度写入自定义向量属性并用于微调 N。",
+          "code": "// Point Wrangle（Run Over: Points）\n// noised 同时给出噪声值与其解析导数\nvector p = @P * 1.2;\nfloat v, dx, dy, dz;\nnoised(p, v, dx, dy, dz);             // 位置 + 噪声值 + 三轴导数\n@Cd = set(v, v, v);                   // 噪声值本身\nv@grad = set(dx, dy, dz);             // 梯度可用于扰动法线\nv@N = normalize(v@N + v@grad * 0.01);"
+        }
+      ]
+    },
+    {
+      "id": "nrandom",
+      "summary_zh": "非确定性随机数生成函数。",
+      "description_zh": [
+        "这些随机数生成器如果在完全相同的顺序下调用，会生成相同的随机数序列。但由于不涉及种子，无法多次重现同一个随机数或同一段序列。"
+      ],
+      "arguments_zh": [
+        "可以选择传入一个字符串参数来指定随机数生成方式。该字符串可以是：\n\n• default：高效的随机数生成方式，与 Houdini 早期版本向后兼容。\n• mersenne 或 twister：使用 Mersenne Twister，它具有一些很好的性质（Copyright (C) 1997 - 2002, Makoto Matsumoto and Takuji Nishimura, All rights reserved.）。\n• qstrat：使用准分层（quasi-stratified）随机数生成器。它倾向于均匀分布随机数，减少聚集和间隔不均。"
+      ],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "用 nrandom 取得不可复现的随机数",
+          "note_zh": "在 Detail Wrangle 中演示 nrandom 的几种用法：默认方式、指定 qstrat 方式，以及一次写入多个随机数的引用参数形式。",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// nrandom 无需种子，每次运行都会得到不同序列\nfloat r = nrandom();                  // 默认方式，0-1\nvector v = nrandom(\"qstrat\");         // 指定准分层方式\nfloat a, b;\nnrandom(a, b);                        // 一次写入两个随机数\nprintf(\"r=%f v.x=%f a=%f b=%f\\n\", r, v.x, a, b);"
+        }
+      ]
+    },
+    {
+      "id": "onoise",
+      "summary_zh": "支持湍流的 3D 噪声，取值范围约为 (-1, 1)。",
+      "description_zh": [
+        "这些函数与 wnoise、vnoise 类似。不过它们计算效率略低，噪声特性也不完全相同。噪声的取值范围大致为 (-1, 1)。仅支持 3D 噪声。但这种噪声能够基于粗糙度（roughness）和衰减（attenuation）计算湍流（turbulence）。"
+      ],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "用 onoise 生成带湍流的噪声并重映射到颜色",
+          "note_zh": "在 Point Wrangle 中对比 onoise 的纯噪声与湍流版本：turbulence 3 层、rough 0.5、atten 0.7。onoise 值约为 -1..1，需重映射到 0-1 才能直接当颜色。",
+          "code": "// Point Wrangle（Run Over: Points）\n// onoise 支持湍流（turbulence），边界约为 -1..1\nvector p = @P * 0.7;\nfloat f = onoise(p, 3, 0.5, 0.7);     // 3 层，rough 0.5，atten 0.7\nvector v = onoise(p);                 // 纯 3D 噪声版本\n@Cd = set(f, f, f) * 0.5 + 0.5;       // 重映射到 0-1\nv@v = v * 0.1;"
+        }
+      ]
+    },
+    {
+      "id": "pnoise",
+      "summary_zh": "Perlin 风格噪声的周期形式，可在给定空间范围内无缝重复。",
+      "description_zh": [
+        "Perlin 风格噪声有两种形式：一种是在 N 维空间中随机变化的非周期噪声，另一种是在给定空间范围内重复的周期形式。",
+        "此函数生成周期噪声。若要生成非周期 Perlin 噪声，请使用 noise 函数。",
+        "各个重载返回 4D（vector4 参数）、3D（vector 参数）、2D（两个 float 参数）或 1D（float 参数）位置处的噪声值。你既可以得到一个随机 float 值，也可以得到一个三分量各自随机的 vector。",
+        "参数 p（int 或 vector）指定周期性范围。例如，如果你在制作一张 2D 图像并希望它可平铺：",
+        "clr = pnoise(X * 4, Y * 5, _4, 5_)",
+        "在这个例子中，X 的范围是 0-4，Y 的范围是 0-5，噪声在该区间内是周期的。",
+        "如果周期参数为 0，VEX 会将其视为无周期性。可以用它在某个维度上保持周期、而在另一个维度上不周期。",
+        "噪声的分布取决于维度，维度越高越接近高斯分布。"
+      ],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "用 pnoise 做无缝平铺噪声",
+          "note_zh": "在 Point Wrangle 中以 4 为周期采样噪声，图案每隔 4 个单元无缝重复；第二个调用把 y、z 周期设为 0，只在 x 方向周期。",
+          "code": "// Point Wrangle（Run Over: Points）\n// 周期噪声让图案在 4x4x4 个单元内无缝平铺\nvector uvw = @P * 0.25;\nfloat n = pnoise(uvw, set(4, 4, 4));  // 三个方向周期均为 4\nvector nv = pnoise(uvw, set(4, 0, 0));// 周期参数为 0 表示该轴不周期\n@Cd = set(n, nv.y, 1.0 - n);"
+        }
+      ]
+    },
+    {
+      "id": "pxnoised",
+      "summary_zh": "Simplex 噪声的周期形式及其解析导数。",
+      "description_zh": [
+        "此函数同时计算 simplex 噪声值以及噪声沿各轴的导数。由于存在解析导数，这一计算相当高效。",
+        "xnoise 的其他版本请参见 xnoise 和 pxnoise。",
+        "更多信息请参见 VEX 语言指南中的 noise and randomness 一节。"
+      ],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "用 pxnoised 取周期 simplex 噪声与导数",
+          "note_zh": "在 Point Wrangle 中以 4x4x4 为周期调用 pxnoised，噪声值写入 Cd，三个轴向导数组成梯度并小幅扰动 N。",
+          "code": "// Point Wrangle（Run Over: Points）\n// pxnoised：周期 simplex 噪声的值 + 解析导数\nvector p = @P * 0.5;\nfloat v, dx, dy, dz;\npxnoised(p, 4, 4, 4, v, dx, dy, dz);   // x/y/z 周期均为 4\n@Cd = set(v, v, v);\nv@N = normalize(v@N + set(dx, dy, dz) * 0.01);"
+        }
+      ]
+    },
+    {
+      "id": "rand",
+      "summary_zh": "由种子生成 0 到 1 之间的随机数。",
+      "description_zh": [
+        "根据给定的种子创建一个随机数。该数位于 0 到 1 之间，具体是左闭右开区间 [0, 1)。相同的种子会产生相同的数值，因此要得到不同的随机数就需要改变种子。",
+        "注意，即使种子值只有极小的变化，也会产生完全不同的数值，所以在不同操作系统或编译器上结果可能不同。",
+        "提示\n\n要得到 -1 到 1 之间的随机数，可以使用 fit01：\n\nfit01(rand(seed), -1, 1);",
+        "如果结果类型是 vector2、vector 或 vector4，则每个分量都是不同的随机数。因此，如果有如下代码：",
+        "vector        pos = 1;\nfloat        seed = 0;\n\npos *= rand(seed);",
+        "pos 的 .x、.y、.z 分量会得到不同的值。如果你希望进行统一缩放，请使用 float() 转换：",
+        "vector        pos = 1;\nfloat        seed = 0;\n\npos *= float(rand(seed));",
+        "注意 VEX 有返回值类型转换，因此在表达式中使用 rand 时，它可能出乎意料地变成标量。"
+      ],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "用点号作种子生成稳定的随机属性",
+          "note_zh": "在 Point Wrangle 中以 @ptnum 为种子，每次运行都能得到相同结果；同一段代码演示标量、向量与 fit01 映射到 -1..1 三种用法。",
+          "code": "// Point Wrangle（Run Over: Points）\n// 每个点用自身编号作种子，得到稳定的随机值\nfloat r = rand(float(@ptnum));        // 标量，[0,1)\nvector rv = rand(set(@ptnum, 0, 0));  // 三分量各自随机\n@Cd = set(r, r, r);\nv@scale = rv * 0.5 + 1.0;             // 用随机向量做非均匀缩放\nf@r01 = fit01(rand(@ptnum), -1, 1);   // 映射到 -1..1"
+        }
+      ]
+    },
+    {
+      "id": "random",
+      "summary_zh": "根据 1-4D 空间中的整数位置生成随机数。",
+      "description_zh": [
+        "根据 N 维空间（N 为 1 到 4）中的整数位置生成随机数。与噪声函数不同，random 函数不会在整数晶格点之间平滑插值随机值。random() 函数是实现类似 noise(floor(position)) 效果的高效方式。",
+        "虽然 random() 接受 float 输入，但它只在整数变化时才改变随机效果。若希望随机结果随最微小的 float 变化而变化，请使用 rand()。",
+        "结果位于左闭右开区间 [0, 1)。"
+      ],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "用 random 按整数网格取值",
+          "note_zh": "在 Point Wrangle 中先把位置取整到网格，再调用 random，因此同一个格子内所有点的随机值一致；同时演示向量、2D 浮点与整数位置三种重载。",
+          "code": "// Point Wrangle（Run Over: Points）\n// random 只在整数位置变化，适合按网格取值\nvector cell = floor(@P * 4.0);\nfloat r = random(cell);               // 每个格子一个随机值\nfloat r2 = random(cell.x, cell.z);    // 2D 浮点坐标版本\n@Cd = set(r, r2, 1.0 - r);\nf@jitter = random(@ptnum);            // 整数位置版本"
+        }
+      ]
+    },
+    {
+      "id": "random_brj",
+      "summary_zh": "生成分布更均匀的二进制随机抖动（BRJ）随机数。",
+      "description_zh": [
+        "生成一串随机数时，你会发现它们容易聚集。但有时你希望一批采样分布得更均匀。二进制随机抖动（binary random jittered，BRJ）采样得到的是一串分布相对均匀的随机数，类似 random_sobol()。",
+        "种子用于生成不同的序列。如果种子是浮点数，请注意极小的差异就会选出完全不同的序列。",
+        "offset 表示取序列中的第几项。它应当是一个整数序列，比如 ptnum，这样分布特性才能成立。",
+        "每个数都位于 [0..1) 区间。"
+      ],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "用 random_brj 让每点采样更均匀",
+          "note_zh": "在 Point Wrangle 中以固定种子和 @ptnum 作为 offset，取 BRJ 序列中的不同项，得到分布均匀的标量与向量随机值。",
+          "code": "// Point Wrangle（Run Over: Points）\n// BRJ 序列让第 offset 个采样分布得更均匀\nfloat seed = 12.5;                    // 浮点种子选择不同序列\nfloat r = random_brj(seed, @ptnum);   // 标量版本\nvector rv = random_brj(seed, @ptnum); // 向量版本\n@Cd = set(r, rv.y, 1.0 - r);\nf@rand = r;"
+        }
+      ]
+    },
+    {
+      "id": "random_fhash",
+      "summary_zh": "把浮点数哈希为整数。",
+      "description_zh": [
+        "把给定的数哈希为一个整数值。即使输入只有极小的差异，哈希结果也可能不同。"
+      ],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "用 random_fhash 把位置哈希成稳定分组",
+          "note_zh": "在 Point Wrangle 中对 @P 做哈希，同一位置每次运行都得到相同整数；取最低位即可把点分成两组，用于随机选材质或选边。",
+          "code": "// Point Wrangle（Run Over: Points）\n// 把浮点位置哈希成整数，用于稳定分组\nint h = random_fhash(@P);             // 3D 位置版本\nint h2 = random_fhash(@P.x, @P.y);    // 2D 版本\n@Cd = set(h & 1, h2 & 1, 0);          // 取最低位做两色分组\ni@hash = h;"
+        }
+      ]
+    },
+    {
+      "id": "random_ihash",
+      "summary_zh": "把整数哈希为整数。",
+      "description_zh": [
+        "把给定的数哈希为一个整数值。"
+      ],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "用 random_ihash 为每个 id 取稳定哈希",
+          "note_zh": "在 Detail Wrangle 中遍历一组整数 id，用 random_ihash 得到稳定哈希值；同一个 id 每次运行结果相同，适合做确定性的随机分配。",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 每个整数 id 都会映射到一个稳定的哈希值\nint ids[] = {0, 1, 2, 3};\nforeach (int id; ids) {\n    int h = random_ihash(id);\n    printf(\"%d -> %d\\n\", id, h);      // 同一 id 每次结果相同\n}"
+        }
+      ]
+    },
+    {
+      "id": "random_poisson",
+      "summary_zh": "按泊松分布生成随机整数（事件计数）。",
+      "description_zh": [
+        "根据泊松分布的均值创建一个随机数。给出种子是为了在相同均值下生成不同的数。",
+        "指定 minvalue 和 maxvalue 后，生成的数会被限制在给定范围内。",
+        "警告\n\n指定范围与均值的距离不应超过 3 个标准差，对泊松分布而言这等于 sqrt(mean)。"
+      ],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "用 random_poisson 生成事件计数",
+          "note_zh": "在 Detail Wrangle 中对不同种子生成均值为 4 的泊松随机计数，并用 minvalue/maxvalue 版本把结果限制在 0-10。",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 泊松分布：给定均值的事件计数，换种子得到不同结果\nfor (int i = 0; i < 5; i++) {\n    int n = random_poisson(i, 4.0);          // 均值 4\n    int c = random_poisson(i, 4.0, 0, 10);   // 限制到 0-10\n    printf(\"seed %d: %d / %d\\n\", i, n, c);\n}"
+        }
+      ]
+    },
+    {
+      "id": "fnv1a_hash",
+      "summary_zh": "把字符串哈希为整数（FNV-1a 版本）。",
+      "description_zh": [
+        "使用 Fowler-Noll-Vo 字符串哈希函数把给定字符串哈希为一个整数值。",
+        "注意\n\n两个不同的字符串可能哈希到同一个值，但出现重复的概率远低于 random_shash。\n\n注意\n\n返回值可能非常大，在继续参与乘法或转换为 float 时可能导致溢出。"
+      ],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "用 FNV-1a 字符串哈希区分名字",
+          "note_zh": "在 Detail Wrangle 中遍历一组字符串名字并打印哈希值。该版本内部使用 FNV-1a（原始文档把签名记作 fnv1a_hash），不同字符串得到不同的整数。",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// random_shash 用 FNV-1a 把字符串映射成整数\nstring names[] = {\"box\", \"sphere\", \"torus\"};\nforeach (string s; names) {\n    int h = random_shash(s);\n    printf(\"%s -> %d\\n\", s, h);      // 哈希值稳定可复现\n}"
+        }
+      ]
+    },
+    {
+      "id": "random_shash",
+      "summary_zh": "把字符串哈希为整数。",
+      "description_zh": [
+        "把给定的字符串哈希为一个整数值。",
+        "注意\n\n两个不同的字符串可能哈希到相同的值。\n\n注意\n\n返回值可能非常大，在继续参与乘法或转换为 float 时可能导致溢出。"
+      ],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "用 random_shash 由点编号生成稳定随机值",
+          "note_zh": "在 Point Wrangle 中用 sprintf 把点编号拼成字符串再哈希，得到每点稳定、可复现的随机偏移，避免直接用大整数哈希导致溢出。",
+          "code": "// Point Wrangle（Run Over: Points）\n// 用字符串名字生成每点稳定的随机偏移\nstring seedstr = sprintf(\"pt_%d\", @ptnum);\nint h = random_shash(seedstr);\nfloat r = float(h & 1023) / 1023.0;   // 只取低位，压到 0-1 且避免溢出\n@P.y += r * 0.1;\nf@hash01 = r;"
+        }
+      ]
+    },
+    {
+      "id": "random_sobol",
+      "summary_zh": "生成分布均匀的 Sobol 序列随机数。",
+      "description_zh": [
+        "生成一串随机数时，你会发现它们容易聚集。不过有时你希望一批采样分布得更好。Sobol 序列是一串分布相对均匀的随机数。",
+        "种子用于选择不同的 Sobol 序列。如果种子是浮点数，请注意极小的差异就会选出完全不同的序列。",
+        "offset 表示取序列中的第几项。它应当是一个整数序列，比如 ptnum，这样分布特性才能成立。",
+        "每个数都位于 [0..1) 区间。"
+      ],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "用 random_sobol 让每点采样均匀分布",
+          "note_zh": "在 Point Wrangle 中固定种子、以 @ptnum 作为 offset，从 Sobol 序列中取不同项，得到分布均匀的标量与向量随机值。",
+          "code": "// Point Wrangle（Run Over: Points）\n// Sobol 序列：offset 取 ptnum，各点在序列中分布均匀\nfloat r = random_sobol(3, @ptnum);     // 标量版本\nvector rv = random_sobol(3, @ptnum);   // 向量版本\n@Cd = set(r, rv.y, 1.0 - r);\nf@rand = r;"
+        }
+      ]
+    }
+  ]
+}

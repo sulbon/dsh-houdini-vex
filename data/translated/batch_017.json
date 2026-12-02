@@ -1,0 +1,315 @@
+{
+ "batch_id": "batch_017",
+ "functions": [
+  {
+   "id": "predicate_orient3d",
+   "summary_zh": "判断一个点相对某个平面的朝向。",
+   "description_zh": [
+    "给定空间中的 3 个点 a、b、c，如果 d 位于三角形 abc 所定义平面的背面（按右手定则绕序），返回负值；如果位于正面，返回正值；如果 a、b、c、d 四点共面，则返回 0。",
+    "更精确地说，该函数计算以下矩阵的行列式：",
+    "[a_x a_y a_z 1; b_x b_y b_z 1; c_x c_y c_z 1; d_x d_y d_z 1]",
+    "并保证结果的符号正确。"
+   ],
+   "arguments_zh": [],
+   "returns_zh": "",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "判断点在三角形平面的哪一侧",
+     "code": "// Detail Wrangle（Run Over: Detail）\n// 用三角形 abc 定义平面，判断点 d 在平面的哪一侧\nvector a = {0.0, 0.0, 0.0};\nvector b = {1.0, 0.0, 0.0};\nvector c = {0.0, 1.0, 0.0};\nvector d = {0.3, 0.3, 0.5};\nfloat o = predicate_orient3d(a, b, c, d);   // 负：背面，正：正面，0：共面\nprintf(\"orient = %g\\n\", o);\n// 交换 b、c 会翻转右手定则的绕序，符号随之取反\nprintf(\"flipped = %g\\n\", predicate_orient3d(a, c, b, d));",
+     "note_zh": "输入是定义三角形的三个点和待判断的点，输出是一个带正确符号的浮点数；交换两个顶点即可看到符号翻转。"
+    }
+   ]
+  },
+  {
+   "id": "premul",
+   "summary_zh": "将两个矩阵相乘，并把结果写回第一个矩阵。",
+   "description_zh": [
+    "将两个矩阵相乘，并就地修改第一个矩阵。三参数形式把 a 与 b 相乘的结果写入 m。"
+   ],
+   "arguments_zh": [],
+   "returns_zh": "",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "把旋转矩阵预乘到平移矩阵上",
+     "code": "// Detail Wrangle（Run Over: Detail）\n// 构造平移矩阵与旋转矩阵\nmatrix t = maketransform({0.0, 1.0, 0.0}, {0.0, 0.0, 1.0}, {1.0, 2.0, 3.0});\nmatrix r = maketransform({0.0, 1.0, 0.0}, {1.0, 0.0, 0.0}, {0.0, 0.0, 0.0});\npremul(t, r);   // 两矩阵相乘，结果写回 t\nvector p = {0.0, 0.0, 0.0} * t;\nprintf(\"p = %g %g %g\\n\", p.x, p.y, p.z);\n// 三参数形式：把 a*b 的结果写入 out，不改动 r 和 t\nmatrix out;\npremul(out, r, t);\nvector q = {1.0, 0.0, 0.0} * out;\nprintf(\"q = %g %g %g\\n\", q.x, q.y, q.z);",
+     "note_zh": "两个矩阵的乘法顺序会影响最终变换；用点乘矩阵验证结果，三参数形式不会修改传入的源矩阵。"
+    }
+   ]
+  },
+  {
+   "id": "product",
+   "summary_zh": "返回一组数字的乘积。",
+   "description_zh": [],
+   "arguments_zh": [],
+   "returns_zh": "",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "求标量、向量与数组的乘积",
+     "code": "// Detail Wrangle（Run Over: Detail）\n// 标量形式：单参数原样返回\nfloat s = product(2.5);\n// 向量形式：各分量相乘，2*3*4 = 24\nfloat vp = product({2.0, 3.0, 4.0});\n// 数组形式：所有元素相乘，2*3*4*5 = 120\nint ids[] = {2, 3, 4, 5};\nint ip = product(ids);\nprintf(\"s = %g, v = %g, ids = %d\\n\", s, vp, ip);\n// vector 数组形式：逐分量相乘，得到 (1*4, 2*5, 3*6)\nvector dirs[] = {{1.0, 2.0, 3.0}, {4.0, 5.0, 6.0}};\nvector dp = product(dirs);\nprintf(\"dp = %g %g %g\\n\", dp.x, dp.y, dp.z);",
+     "note_zh": "标量、向量、数组各有重载：向量是分量相乘，数组是元素相乘，vector 数组则逐分量相乘后返回一个 vector。"
+    }
+   ]
+  },
+  {
+   "id": "ptlined",
+   "summary_zh": "返回点到有限线段的最短距离。",
+   "description_zh": [
+    "该函数返回点 ‹Q› 到 ‹P0›、‹P1› 之间有限线段的最短距离。",
+    "该函数是较新方法 distance_pointsegment 的同义词。"
+   ],
+   "arguments_zh": [],
+   "returns_zh": "",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "计算每个点到固定线段的最短距离",
+     "code": "// Point Wrangle（Run Over: Points）\n// 线段端点固定在 x 轴上，求每个点到该线段的最近距离\nvector P0 = {0.0, 0.0, 0.0};\nvector P1 = {2.0, 0.0, 0.0};\nfloat d = ptlined(P0, P1, @P);\nf@segdist = d;\n// 点落在线段延长线上时，距离按到最近端点计算\nprintf(\"ptnum %d: %g\\n\", @ptnum, d);",
+     "note_zh": "与无限直线距离不同，点在线段之外时结果按端点计算；结果写入 point 属性 segdist 便于在视口中查看。"
+    }
+   ]
+  },
+  {
+   "id": "qdistance",
+   "summary_zh": "求两个四元数之间的夹角。",
+   "description_zh": [
+    "返回两个四元数之间的近似夹角，单位为弧度。"
+   ],
+   "arguments_zh": [],
+   "returns_zh": "",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "比较两个旋转四元数的夹角",
+     "code": "// Detail Wrangle（Run Over: Detail）\n// 两个绕 Y 轴、旋转角度不同的四元数\nvector4 q1 = quaternion(radians(30.0), {0.0, 1.0, 0.0});\nvector4 q2 = quaternion(radians(90.0), {0.0, 1.0, 0.0});\n// 返回两者之间的近似夹角（弧度）\nfloat ang = qdistance(q1, q2);\nprintf(\"angle = %g deg\\n\", degrees(ang));\n// 同一个四元数之间的距离为 0\nprintf(\"self = %g\\n\", qdistance(q1, q1));",
+     "note_zh": "输入是两个单位四元数，输出为弧度制夹角；可用于判断两个朝向是否足够接近。"
+    }
+   ]
+  },
+  {
+   "id": "qexp",
+   "summary_zh": "计算四元数的指数。",
+   "description_zh": [
+    "返回 e 的给定四元数次幂。"
+   ],
+   "arguments_zh": [],
+   "returns_zh": "",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "对四元数取指数并用对数还原",
+     "code": "// Detail Wrangle（Run Over: Detail）\n// 由 45 度旋转构造四元数\nvector4 q = quaternion(radians(45.0), {0.0, 1.0, 0.0});\n// 取指数：e 的 q 次幂\nvector4 e = qexp(q);\nprintf(\"exp  = %g %g %g %g\\n\", e.x, e.y, e.z, e.w);\n// 再取自然对数，应基本还原为原始四元数\nvector4 back = qlog(e);\nprintf(\"back = %g %g %g %g\\n\", back.x, back.y, back.z, back.w);\nprintf(\"q    = %g %g %g %g\\n\", q.x, q.y, q.z, q.w);",
+     "note_zh": "该函数处理的是完整四元数（而非纯虚四元数）；指数与对数互为逆运算，可用于四元数插值的中间计算。"
+    }
+   ]
+  },
+  {
+   "id": "qinvert",
+   "summary_zh": "求四元数旋转的逆。",
+   "description_zh": [
+    "创建所给四元数的逆四元数，它会把点朝相反方向旋转。"
+   ],
+   "arguments_zh": [],
+   "returns_zh": "",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "用逆四元数抵消一次旋转",
+     "code": "// Point Wrangle（Run Over: Points）\n// 任意轴上的 60 度旋转及其逆旋转\nvector4 q = quaternion(radians(60.0), normalize({1.0, 1.0, 0.0}));\nvector4 qi = qinvert(q);\n// 先用 q 旋转，再用 qi 转回来\nvector rotated = qrotate(q, @P);\nvector restored = qrotate(qi, rotated);\n// 两次旋转互抵，误差应接近 0\nprintf(\"err = %g\\n\", distance(restored, @P));\n@P = rotated;",
+     "note_zh": "逆四元数对应反向旋转；把旋转与逆旋转依次作用在同一个点上即可验证它们互相抵消。"
+    }
+   ]
+  },
+  {
+   "id": "qlog",
+   "summary_zh": "计算四元数的自然对数。",
+   "description_zh": [
+    "返回给定四元数的自然对数。"
+   ],
+   "arguments_zh": [],
+   "returns_zh": "",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "取旋转四元数的自然对数",
+     "code": "// Detail Wrangle（Run Over: Detail）\n// 绕 Y 轴 90 度的旋转四元数\nvector4 q = quaternion(radians(90.0), {0.0, 1.0, 0.0});\n// 自然对数：结果以轴 * 半角的形式表示\nvector4 l = qlog(q);\nprintf(\"log = %g %g %g %g\\n\", l.x, l.y, l.z, l.w);\n// 单位四元数（零旋转）的对数为零\nvector4 qid = quaternion(0.0, {0.0, 1.0, 0.0});\nvector4 l0 = qlog(qid);\nprintf(\"log(identity) = %g\\n\", l0.w);",
+     "note_zh": "输入是单位四元数，输出仍是 vector4；对单位四元数取对数可得到“轴×半角”的向量表示，便于观察旋转分量。"
+    }
+   ]
+  },
+  {
+   "id": "qmultiply",
+   "summary_zh": "将两个四元数相乘并返回结果。",
+   "description_zh": [
+    "将两个四元数相乘并返回结果。"
+   ],
+   "arguments_zh": [],
+   "returns_zh": "",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "组合两个四元数旋转",
+     "code": "// Point Wrangle（Run Over: Points）\n// 分别构造绕 X 轴与绕 Y 轴的旋转\nvector4 qx = quaternion(radians(30.0), {1.0, 0.0, 0.0});\nvector4 qy = quaternion(radians(45.0), {0.0, 1.0, 0.0});\nvector4 q = qmultiply(qy, qx);\n// 用组合后的四元数旋转点\nv@P = qrotate(q, @P);\n// 四元数乘法不满足交换律，交换顺序结果不同\nvector4 q2 = qmultiply(qx, qy);\nv@rotated2 = qrotate(q2, @P);",
+     "note_zh": "两个四元数相乘相当于叠加两次旋转；参数顺序会改变最终朝向，因此结果分别写入两个属性便于对比。"
+    }
+   ]
+  },
+  {
+   "id": "qpow",
+   "summary_zh": "求四元数的指数次幂。",
+   "description_zh": [
+    "返回四元数的 exponent 次幂。"
+   ],
+   "arguments_zh": [],
+   "returns_zh": "",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "对旋转四元数取半次幂",
+     "code": "// Detail Wrangle（Run Over: Detail）\n// 90 度旋转的四元数\nvector4 q90 = quaternion(radians(90.0), {0.0, 1.0, 0.0});\n// 0.5 次幂 = 45 度旋转\nvector v = qrotate(qpow(q90, 0.5), {1.0, 0.0, 0.0});\nprintf(\"half: %g %g %g\\n\", v.x, v.y, v.z);\n// 2 次幂 = 180 度旋转\nvector v2 = qrotate(qpow(q90, 2.0), {1.0, 0.0, 0.0});\nprintf(\"double: %g %g %g\\n\", v2.x, v2.y, v2.z);\n// 0 次幂得到单位四元数，向量保持不变\nvector v0 = qrotate(qpow(q90, 0.0), {1.0, 0.0, 0.0});\nprintf(\"none: %g %g %g\\n\", v0.x, v0.y, v0.z);",
+     "note_zh": "对四元数取 0.5 次幂相当于只旋转一半角度，常用于取旋转的中间姿态；指数为整数时则叠加相应次数。"
+    }
+   ]
+  },
+  {
+   "id": "qrotate",
+   "summary_zh": "用四元数旋转一个向量。",
+   "description_zh": [
+    "返回由给定四元数旋转后的向量 v。"
+   ],
+   "arguments_zh": [],
+   "returns_zh": "",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "绕任意轴旋转每个点",
+     "code": "// Point Wrangle（Run Over: Points）\n// 绕任意轴构造四元数，把每个点旋转 30 度\nvector axis = normalize({0.3, 1.0, 0.2});\nvector4 q = quaternion(radians(30.0), axis);\nvector r = qrotate(q, @P);\n// 旋转不改变点到原点的距离\nprintf(\"%d: %g -> %g\\n\", @ptnum, length(@P), length(r));\n@P = r;",
+     "note_zh": "输入是一个单位四元数和待旋转的向量，输出是旋转后的向量；点、法线等 vector 都可以这样旋转。"
+    }
+   ]
+  },
+  {
+   "id": "quaternion",
+   "summary_zh": "创建一个表示四元数的 vector4。",
+   "description_zh": [
+    "单位四元数用于表示旋转。该 VEX 函数创建一个表示旋转的单位四元数。",
+    "由 3×3 旋转矩阵创建一个表示单位四元数的 vector4。",
+    "由 ‹angle› 和归一化的 ‹axis› 创建一个表示单位四元数的 vector4。‹angle› 以弧度为单位。",
+    "由组合的角度/轴创建一个表示单位四元数的 vector4。该组合值是归一化旋转轴乘以弧度制旋转角度。",
+    "过去还有第四种接受旋转向量的形式，现已更名为 eulertoquaternion，并且改为接受弧度。",
+    "更多信息请参见数据类型与点运算符（Data types and Dot operator）。"
+   ],
+   "arguments_zh": [],
+   "returns_zh": "",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "三种方式构造单位四元数",
+     "code": "// Detail Wrangle（Run Over: Detail）\n// 形式一：弧度角度 + 归一化轴\nvector4 q1 = quaternion(radians(45.0), {0.0, 1.0, 0.0});\n// 形式二：从 3×3 旋转矩阵构造\nmatrix3 m = qconvert(q1);\nvector4 q2 = quaternion(m);\n// 形式三：轴 * 弧度角度 的组合向量\nvector4 q3 = quaternion(normalize({0.0, 1.0, 0.0}) * radians(45.0));\nvector v = qrotate(q1, {1.0, 0.0, 0.0});\nprintf(\"q2 = %g %g %g %g\\n\", q2.x, q2.y, q2.z, q2.w);\nprintf(\"q3 = %g %g %g %g\\n\", q3.x, q3.y, q3.z, q3.w);\nprintf(\"v  = %g %g %g\\n\", v.x, v.y, v.z);",
+     "note_zh": "三种重载得到等价的旋转；用 qconvert 转成矩阵再转回四元数，可验证两种表示一致。"
+    }
+   ]
+  },
+  {
+   "id": "resample_linear",
+   "summary_zh": "将数组线性重采样为指定长度。",
+   "description_zh": [
+    "返回一个长度为 new_length 的新数组，其元素从输入数组中均匀采样，并由输入数组线性插值得到。"
+   ],
+   "arguments_zh": [],
+   "returns_zh": "",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "把曲线采样点重采样为更密的数组",
+     "code": "// Detail Wrangle（Run Over: Detail）\n// 4 个采样值，重采样为 9 个\nfloat src[] = {0.0, 1.0, 4.0, 9.0};\nfloat curve[] = resample_linear(src, 9);\nprintf(\"new length = %d\\n\", len(curve));\nfor (int i = 0; i < len(curve); i++)\n    printf(\"%d: %g\\n\", i, curve[i]);\n// vector 版本：逐分量独立插值\nvector pts[] = {{0.0, 0.0, 0.0}, {1.0, 2.0, 0.0}, {2.0, 0.0, 4.0}};\nvector path[] = resample_linear(pts, 7);\nprintf(\"path length = %d\\n\", len(path));",
+     "note_zh": "输入数组与目标长度是必填参数，返回新数组而不修改原数组；float 与 vector 等类型各自有重载。"
+    }
+   ]
+  },
+  {
+   "id": "rint",
+   "summary_zh": "将数值舍入到最接近的整数。",
+   "description_zh": [],
+   "arguments_zh": [],
+   "returns_zh": "",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "对浮点数和向量做就近取整",
+     "code": "// Detail Wrangle（Run Over: Detail）\n// 就近取整：2.4 → 2，2.6 → 3，-1.7 → -2\nfloat a = rint(2.4);\nfloat b = rint(2.6);\nfloat c = rint(-1.7);\nprintf(\"%g %g %g\\n\", a, b, c);\n// 向量版本：逐分量取整\nvector v = rint({1.2, 2.7, -0.4});\nprintf(\"v = %g %g %g\\n\", v.x, v.y, v.z);\n// 与 trunc 不同，rint 会向更近的整数靠拢而不是截断\nprintf(\"trunc(2.6) = %g\\n\", trunc(2.6));",
+     "note_zh": "返回值仍是浮点数，只是数值等于最接近的整数；向量的每个分量独立取整。"
+    }
+   ]
+  },
+  {
+   "id": "shl",
+   "summary_zh": "把整数按位左移。",
+   "description_zh": [
+    "把 a 按位左移 bits 位。"
+   ],
+   "arguments_zh": [],
+   "returns_zh": "",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "左移构造位标志",
+     "code": "// Detail Wrangle（Run Over: Detail）\n// 左移 1 位相当于乘以 2\nint a = shl(1, 4);      // 1 << 4 = 16\nint b = shl(3, 2);      // 3 << 2 = 12\nprintf(\"a = %d, b = %d\\n\", a, b);\n// 用左移组合多个标志位\nint mask = shl(1, 1) | shl(1, 3);\nprintf(\"mask = %d\\n\", mask);\n// 再检查某一位是否被置起\nprintf(\"bit 3 set: %d\\n\", (mask & shl(1, 3)) != 0);",
+     "note_zh": "左移 bits 位等价于乘以 2 的 bits 次幂；常用于生成位掩码与标志位。"
+    }
+   ]
+  },
+  {
+   "id": "shr",
+   "summary_zh": "把整数按位右移（算术移位）。",
+   "description_zh": [
+    "把 a 按位右移 bits 位。",
+    "这是算术移位，符号位会一起移动。因此 shr(-1, 2) 得到 -1，而不是 0。"
+   ],
+   "arguments_zh": [],
+   "returns_zh": "",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "算术右移保留符号",
+     "code": "// Detail Wrangle（Run Over: Detail）\n// 正数右移：16 >> 2 = 4\nint a = shr(16, 2);\n// 负数右移仍为负数：-8 >> 1 = -4\nint b = shr(-8, 1);\nprintf(\"a = %d, b = %d\\n\", a, b);\n// 取出打包整数的高位部分\nint packed = 1234;\nint high = shr(packed, 4) & 255;\nprintf(\"high = %d\\n\", high);",
+     "note_zh": "算术右移会在高位补符号位，所以负数结果保持负号；与 shrz 的零扩展移位形成对比。"
+    }
+   ]
+  },
+  {
+   "id": "shrz",
+   "summary_zh": "把整数按位右移（零扩展）。",
+   "description_zh": [
+    "把 a 按位右移 bits 位。这是零扩展移位，移入的新位始终为 0。因此 shrz(-1, 2) 会得到一个非常大的数，而不是 -1。"
+   ],
+   "arguments_zh": [],
+   "returns_zh": "",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "零扩展右移与算术右移对比",
+     "code": "// Detail Wrangle（Run Over: Detail）\n// 正数两种右移结果相同\nint a = shrz(16, 2);    // 16 >>> 2 = 4\nprintf(\"a = %d\\n\", a);\n// 负数按无符号解释：0xFFFFFFFF >>> 2 = 1073741823\nint b = shrz(-1, 2);\nprintf(\"b = %d\\n\", b);\n// 对比算术右移 shr：高位补符号位，-1 仍是 -1\nprintf(\"shr(-1, 2) = %d\\n\", shr(-1, 2));\nprintf(\"b + 1 = %d\\n\", b + 1);",
+     "note_zh": "零扩展移位把整数当作无符号位模式处理，适合解包二进制数据；负数结果会变成一个很大的正数。"
+    }
+   ]
+  },
+  {
+   "id": "sign",
+   "summary_zh": "根据参数的符号返回 -1、0 或 1。",
+   "description_zh": [],
+   "arguments_zh": [],
+   "returns_zh": "",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "提取坐标与数值的符号",
+     "code": "// Point Wrangle（Run Over: Points）\n// 向量版本：逐分量取符号\nvector s = sign(@P);\nv@sdir = s;\n// 标量版本：负数、零、正数分别得到 -1、0、1\nint i = sign(-5);\nfloat f = sign(0.0);\nprintf(\"%d %g\\n\", i, f);\n// 把点沿各轴符号方向轻推 0.1\n@P = @P + s * 0.1;",
+     "note_zh": "输入的每个分量都会被替换成 -1、0 或 1，因此可以快速得到方向性的符号信息；结果同时写入属性便于查看。"
+    }
+   ]
+  }
+ ]
+}

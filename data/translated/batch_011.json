@@ -1,0 +1,342 @@
+{
+  "batch_id": "batch_011",
+  "functions": [
+    {
+      "id": "uvintersect",
+      "summary_zh": "在 uv 空间中计算指定射线与几何体的交点。",
+      "description_zh": [
+        "该函数在 uv 空间中计算指定射线与几何体的交点。返回命中的 primitive 编号；若出错或未找到交点则返回 -1。",
+        "交点位于 uv 空间中的位置保存在 ‹p› 中，交点对应的参数化位置保存在 ‹primuv› 中。若存在多个交点，则使用距离射线起点最近的那个交点。",
+        "该函数并不要求方向向量归一化，而是把向量的长度用作最大距离。返回的整数即为命中的 primitive。",
+        "注意\n\n在 3D 中想象 UV 空间里的 3D 射线交点可能很困难。一个常用技巧是在 SOP 中展开几何体，以便更直观地观察该空间：先使用 Split Vertex SOP，再使用 Attribute Copy SOP。这样会在 uv 边界处断开面，并把 uvw 数值写到 P attribute 上。\n\n注意\n\n当对 metaball 几何体求交时，无法确定命中的是哪个 metaball 的 primitive。这种情况下，函数返回求交几何体中 primitive 的数量。"
+      ],
+      "arguments_zh": [
+        "在节点（例如 wrangle SOP）上下文中运行时，该参数可以是一个整数，表示要读取几何体的输入编号（从 0 开始）。\n\n该参数也可以是一个指定几何体文件（例如 .bgeo）的字符串。在 Houdini 内部运行时，还可以是 op:/path/to/sop 引用。",
+        "primitive 组名，或用于生成 primitive 组的模式。语义与 SOP group 相同，因此空字符串会匹配所有 primitive。也可以使用 @Cd.x>0 这类 attribute 组，但要注意在 Snippet VOP 中 @ 可能需要用反斜杠转义。"
+      ],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "在 uv 空间中求射线与几何体的交点",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 以 point 属性 uv 作为坐标系，从 uv 原点发出射线\nstring uvname = \"uv\";\nvector orig = {0.0, 0.0, 0.0};\nvector dir = {1.0, 1.0, 0.0};   // 向量长度即最大距离\nvector pos, primuv;\nint prim = uvintersect(0, uvname, orig, dir, pos, primuv);\nif (prim >= 0) {\n    printf(\"hit prim %d at uv %g %g\\n\", prim, pos.x, pos.y);\n} else {\n    printf(\"no intersection\\n\");\n}",
+          "note_zh": "输入是带 uv point 属性的几何体，输出命中的 primitive 编号与 uv 空间中的交点位置；dir 的长度决定射线长度。"
+        }
+      ]
+    },
+    {
+      "id": "vertexcurveparam",
+      "summary_zh": "返回顶点沿其图元周长的参数坐标。",
+      "description_zh": [],
+      "arguments_zh": [
+        "在节点（例如 wrangle SOP）上下文中运行时，该参数可以是一个整数，表示要读取几何体的输入编号（从 0 开始）。\n\n该参数也可以是一个指定几何体文件（例如 .bgeo）的字符串。在 Houdini 内部运行时，还可以是 op:/path/to/sop 引用。",
+        "顶点的 linear index。"
+      ],
+      "returns_zh": "顶点沿图元周长的参数坐标。这里假定图元是多边形。该值位于单位空间中（关于参数空间的说明见 primuv）。\n\n对于开放多边形（也就是多边形曲线），返回值可以直接用于 primuv，范围是 [0,1]。\n\n对于闭合多边形，取值范围是 [0, (numvtx-1)/numvtx]，因此没有任何顶点的值为 1。该值不能直接用于 primuv，但在需要沿多边形周长取归一化数值的场合仍然有用。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "输出顶点在图元周长上的参数坐标",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 遍历所有 linear vertex，打印其沿所属图元周长的归一化参数坐标\nint nvtx = nvertices(0);\nfor (int v = 0; v < nvtx; v++) {\n    float t = vertexcurveparam(0, v);\n    int pr = vertexprim(0, v);\n    printf(\"vertex %d (prim %d) curve param = %g\\n\", v, pr, t);\n}",
+          "note_zh": "对每个顶点求周长参数坐标，可与 vertexprim 配合定位它属于哪个 primitive。"
+        }
+      ]
+    },
+    {
+      "id": "vertexindex",
+      "summary_zh": "把 primitive/vertex 对转换为 linear vertex。",
+      "description_zh": [],
+      "arguments_zh": [
+        "在节点（例如 wrangle SOP）上下文中运行时，该参数可以是一个整数，表示要读取几何体的输入编号（从 0 开始）。\n\n该参数也可以是一个指定几何体文件（例如 .bgeo）的字符串。在 Houdini 内部运行时，还可以是 op:/path/to/sop 引用。",
+        "要从中获取顶点的 primitive 编号。",
+        "primitive 内部的顶点编号。0 表示第一个顶点。"
+      ],
+      "returns_zh": "与给定 primitive 内顶点对应的 linear vertex 索引。如果函数找不到等价的 linear vertex 索引，则返回 -1。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "把每个 primitive 的顶点转成 linear vertex",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 遍历所有 primitive 的每个顶点，统计能成功转换的 linear vertex 数量\nint valid = 0;\nint nprim = nprimitives(0);\nfor (int pr = 0; pr < nprim; pr++) {\n    int nvtx = primvertexcount(0, pr);\n    for (int i = 0; i < nvtx; i++) {\n        int lv = vertexindex(0, pr, i);\n        if (lv >= 0) valid++;\n    }\n}\nprintf(\"valid linear vertices: %d\\n\", valid);",
+          "note_zh": "pr 是 primitive 编号，i 是 primitive 内的顶点编号，输出对应的 linear index；无效时函数返回 -1。"
+        }
+      ]
+    },
+    {
+      "id": "vertexnext",
+      "summary_zh": "返回与给定顶点共享同一 point 的下一个顶点的 linear 编号。",
+      "description_zh": [],
+      "arguments_zh": [
+        "在节点（例如 wrangle SOP）上下文中运行时，该参数可以是一个整数，表示要读取几何体的输入编号（从 0 开始）。\n\n该参数也可以是一个指定几何体文件（例如 .bgeo）的字符串。在 Houdini 内部运行时，还可以是 op:/path/to/sop 引用。",
+        "顶点的 linear index。如果你拥有 point 编号和该 point 上的顶点编号，可以用 vertexindex 把它们转换为 linear index。"
+      ],
+      "returns_zh": "与给定顶点共享同一 point 的下一个顶点的 linear index；如果该顶点之后没有共享同一 point 的顶点，则返回 -1。（若要反向查找，请使用 vertexprev。）",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "沿共享 point 的顶点链向前遍历",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 从第一个 primitive 的第一个顶点出发，沿共享同一 point 的顶点链向前走\nint lv = vertexindex(0, 0, 0);\nint count = 0;\nint cur = lv;\nwhile (cur >= 0) {\n    count++;\n    cur = vertexnext(0, cur);\n}\nprintf(\"vertex %d shares its point with %d vertices\\n\", lv, count);",
+          "note_zh": "vertexnext 走到链尾时返回 -1，循环因此结束；count 包含起始顶点自身。"
+        }
+      ]
+    },
+    {
+      "id": "vertexpoint",
+      "summary_zh": "返回几何体中某个 linear vertex 对应的 point 编号。",
+      "description_zh": [],
+      "arguments_zh": [
+        "在节点（例如 wrangle SOP）上下文中运行时，该参数可以是一个整数，表示要读取几何体的输入编号（从 0 开始）。\n\n该参数也可以是一个指定几何体文件（例如 .bgeo）的字符串。在 Houdini 内部运行时，还可以是 op:/path/to/sop 引用。",
+        "linear vertex 编号。可以使用 vertexindex 从 primitive 编号与顶点编号的组合计算出 linear vertex。"
+      ],
+      "returns_zh": "与该顶点关联的 point 编号；如果该顶点没有 point，则返回 -1。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "查找顶点对应的 point 并读取其位置",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 对每个 linear vertex 求它连接的 point，并读取该 point 的 P\nint nvtx = nvertices(0);\nfor (int v = 0; v < nvtx; v++) {\n    int pt = vertexpoint(0, v);\n    if (pt < 0) continue;\n    vector pos = point(0, \"P\", pt);\n    printf(\"vertex %d -> point %d at %g %g %g\\n\", v, pt, pos.x, pos.y, pos.z);\n}",
+          "note_zh": "vertexpoint 给出 point 编号，再用 point() 取得该 point 的位置；无效顶点直接跳过。"
+        }
+      ]
+    },
+    {
+      "id": "vertexprev",
+      "summary_zh": "返回与给定顶点共享同一 point 的上一个顶点的 linear 编号。",
+      "description_zh": [],
+      "arguments_zh": [
+        "在节点（例如 wrangle SOP）上下文中运行时，该参数可以是一个整数，表示要读取几何体的输入编号（从 0 开始）。\n\n该参数也可以是一个指定几何体文件（例如 .bgeo）的字符串。在 Houdini 内部运行时，还可以是 op:/path/to/sop 引用。",
+        "顶点的 linear index。如果你拥有 point 编号和该 point 上的顶点编号，可以用 vertexindex 把它们转换为 linear index。"
+      ],
+      "returns_zh": "与给定顶点共享同一 point 的上一个顶点的 linear index；如果该顶点之前没有共享同一 point 的顶点，则返回 -1。（若要反向查找，请使用 vertexnext。）",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "沿共享 point 的顶点链向后遍历",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 与 vertexnext 方向相反，沿共享同一 point 的顶点链向后走并计数\nint lv = vertexindex(0, 0, 0);\nint cur = lv;\nint count = 0;\nwhile (cur >= 0) {\n    count++;\n    cur = vertexprev(0, cur);\n}\nprintf(\"backward walk from vertex %d visited %d vertices\\n\", lv, count);",
+          "note_zh": "vertexprev 在链首返回 -1；结果通常与 vertexnext 的遍历长度相同。"
+        }
+      ]
+    },
+    {
+      "id": "vertexprim",
+      "summary_zh": "返回包含给定顶点的 primitive 编号。",
+      "description_zh": [
+        "注意\n\n要把 linear index 转换为 primitive 编号与 primitive 内的顶点编号，请使用 vertexprim 和 vertexprimindex。"
+      ],
+      "arguments_zh": [
+        "在节点（例如 wrangle SOP）上下文中运行时，该参数可以是一个整数，表示要读取几何体的输入编号（从 0 开始）。\n\n该参数也可以是一个指定几何体文件（例如 .bgeo）的字符串。在 Houdini 内部运行时，还可以是 op:/path/to/sop 引用。",
+        "顶点的 linear index。如果你拥有 point 编号和该 point 上的顶点编号，可以用 vertexindex 把它们转换为 linear index。"
+      ],
+      "returns_zh": "包含该顶点的 primitive 编号；如果该顶点不属于任何 primitive，则返回 -1。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "求顶点所属的 primitive 及其内部编号",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 取第一个 primitive 的第一个顶点，反查它所属的 primitive 与内部编号\nint lv = vertexindex(0, 0, 0);\nint pr = vertexprim(0, lv);\nif (pr >= 0) {\n    int vtx = vertexprimindex(0, lv);\n    printf(\"linear vertex %d -> prim %d, vertex %d in prim\\n\", lv, pr, vtx);\n}",
+          "note_zh": "vertexprim 给出所属 primitive，vertexprimindex 给出该顶点在 primitive 内的编号，两者配合可完成线性索引的反向解析。"
+        }
+      ]
+    },
+    {
+      "id": "vertexprimindex",
+      "summary_zh": "把 linear vertex 索引转换为 primitive 内的顶点编号。",
+      "description_zh": [
+        "注意\n\n要把 linear index 转换为 primitive 编号与 primitive 内的顶点编号，请使用 vertexprim 和 vertexprimindex。",
+        "注意\n\n由于几何体结构的性质，第一次在某个几何体上运行该函数时，它必须遍历所有 primitive 来建立查找表。如果大多数顶点都会调用该函数，这部分开销会被摊薄。"
+      ],
+      "arguments_zh": [
+        "在节点（例如 wrangle SOP）上下文中运行时，该参数可以是一个整数，表示要读取几何体的输入编号（从 0 开始）。\n\n该参数也可以是一个指定几何体文件（例如 .bgeo）的字符串。在 Houdini 内部运行时，还可以是 op:/path/to/sop 引用。",
+        "顶点的 linear index。"
+      ],
+      "returns_zh": "该顶点在其所属 primitive 内的顶点编号；如果该顶点不属于任何 primitive，则返回 -1。\n\n要获取所属 primitive 的编号，请使用 vertexprim。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "校验 linear vertex 的往返转换",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 对第一个 primitive 的每个顶点做 vertexindex -> vertexprimindex 往返校验\nint pr = 0;\nint nvtx = primvertexcount(0, pr);\nfor (int i = 0; i < nvtx; i++) {\n    int lv = vertexindex(0, pr, i);\n    int idx = vertexprimindex(0, lv);\n    printf(\"prim %d vertex %d -> linear %d -> index %d\\n\", pr, i, lv, idx);\n}",
+          "note_zh": "先用 vertexindex 得到 linear 索引，再用 vertexprimindex 转回 primitive 内编号，正常情况下两者与原值一致。"
+        }
+      ]
+    },
+    {
+      "id": "vertexprimuv",
+      "summary_zh": "返回顶点在 primitive 中的内建 uv 位置。",
+      "description_zh": [],
+      "arguments_zh": [
+        "在节点（例如 wrangle SOP）上下文中运行时，该参数可以是一个整数，表示要读取几何体的输入编号（从 0 开始）。\n\n该参数也可以是一个指定几何体文件（例如 .bgeo）的字符串。在 Houdini 内部运行时，还可以是 op:/path/to/sop 引用。",
+        "该内建 uv 位置在 primitive 中所属的顶点。",
+        "该内建 uv 位置对应的 linear vertex。"
+      ],
+      "returns_zh": "一个包含内建 uv 位置的向量。",
+      "example_notes_zh": [
+        ""
+      ],
+      "generated_examples": []
+    },
+    {
+      "id": "hedge_dstpoint",
+      "summary_zh": "返回 half-edge 的目标 point。",
+      "description_zh": [
+        "如果 half-edge hedge 无效则返回 -1。否则返回该 half-edge 的目标 point 的编号。"
+      ],
+      "arguments_zh": [
+        "要引用的几何体文件名。在 Houdini 内部，这里可以是 op:full_path_to_sop 来引用某个 SOP。",
+        "输入的 half-edge。"
+      ],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "遍历 primitive 的 half-edge 并读取目标 point",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 沿第一个 primitive 的 half-edge 环行走，输出每条 half-edge 的目标 point\nint hedge = primhedge(0, 0);\nint n = primvertexcount(0, 0);\nfor (int i = 0; i < n; i++) {\n    int dst = hedge_dstpoint(0, hedge);\n    printf(\"hedge %d -> dst point %d\\n\", hedge, dst);\n    hedge = hedge_next(0, hedge);\n}",
+          "note_zh": "primhedge 取得 primitive 的首条 half-edge，hedge_next 沿环推进，hedge_dstpoint 返回每条边的目标 point。"
+        }
+      ]
+    },
+    {
+      "id": "hedge_dstvertex",
+      "summary_zh": "返回 half-edge 的目标 vertex。",
+      "description_zh": [],
+      "arguments_zh": [
+        "在节点（例如 wrangle SOP）上下文中运行时，该参数可以是一个整数，表示要读取几何体的输入编号（从 0 开始）。\n\n该参数也可以是一个指定几何体文件（例如 .bgeo）的字符串。在 Houdini 内部运行时，还可以是 op:/path/to/sop 引用。",
+        "输入的 half-edge。"
+      ],
+      "returns_zh": "该 half-edge 目标顶点的顶点编号；如果 half-edge 无效，则返回 -1。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "读取 half-edge 的目标 vertex 及其 point",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 输出第一个 primitive 每条 half-edge 的目标 vertex 与对应 point\nint hedge = primhedge(0, 0);\nint n = primvertexcount(0, 0);\nfor (int i = 0; i < n; i++) {\n    int dvtx = hedge_dstvertex(0, hedge);\n    int dpt = hedge_dstpoint(0, hedge);\n    printf(\"hedge %d: dst vertex %d, dst point %d\\n\", hedge, dvtx, dpt);\n    hedge = hedge_next(0, hedge);\n}",
+          "note_zh": "half-edge 的顶点编号是 linear index，可与 hedge_dstpoint 的 point 编号对照理解两者关系。"
+        }
+      ]
+    },
+    {
+      "id": "hedge_equivcount",
+      "summary_zh": "返回与给定 half-edge 等价的 half-edge 数量。",
+      "description_zh": [
+        "注意\n\n等价的 half-edge 可能方向相反，即其中一个的源点可以是另一个的目标点，反之亦然。"
+      ],
+      "arguments_zh": [
+        "在节点（例如 wrangle SOP）上下文中运行时，该参数可以是一个整数，表示要读取几何体的输入编号（从 0 开始）。\n\n该参数也可以是一个指定几何体文件（例如 .bgeo）的字符串。在 Houdini 内部运行时，还可以是 op:/path/to/sop 引用。",
+        "输入的 half-edge。"
+      ],
+      "returns_zh": "与 hedge 具有相同端点的 half-edge 数量（包含 hedge 自身）；如果 half-edge 无效，则返回 -1。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "统计位于接缝上的 half-edge",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 等价 half-edge 数量大于 1 说明该边位于接缝上（两侧各计一次）\nint seams = 0;\nint nprim = nprimitives(0);\nfor (int pr = 0; pr < nprim; pr++) {\n    int hedge = primhedge(0, pr);\n    for (int i = 0; i < primvertexcount(0, pr); i++) {\n        if (hedge_equivcount(0, hedge) > 1) seams++;\n        hedge = hedge_next(0, hedge);\n    }\n}\nprintf(\"half-edges on seams: %d\\n\", seams);",
+          "note_zh": "在开放边界上每条边只有一条 half-edge，只有被两个 primitive 共享的接缝边才会返回大于 1 的数量。"
+        }
+      ]
+    },
+    {
+      "id": "hedge_isequiv",
+      "summary_zh": "判断两条 half-edge 是否等价（表示同一条边）。",
+      "description_zh": [],
+      "arguments_zh": [
+        "在节点（例如 wrangle SOP）上下文中运行时，该参数可以是一个整数，表示要读取几何体的输入编号（从 0 开始）。\n\n该参数也可以是一个指定几何体文件（例如 .bgeo）的字符串。在 Houdini 内部运行时，还可以是 op:/path/to/sop 引用。",
+        "表示第一条 half-edge 的整数。",
+        "表示第二条 half-edge 的整数。"
+      ],
+      "returns_zh": "如果 hedge1 与 hedge2 等价，即表示几何体中的同一条边，则返回 1。等价的条件是 hedge1 与 hedge2 的源点和目标点分别相同，或者 hedge1 的源点等于 hedge2 的目标点、hedge1 的目标点等于 hedge2 的源点。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "判断 half-edge 与其等价邻边是否同边",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 取一条 half-edge 及其下一个等价 half-edge，判断它们是否表示同一条边\nint hedge = primhedge(0, 0);\nint nxt = hedge_nextequiv(0, hedge);\nint eq = hedge_isequiv(0, hedge, nxt);\n// nxt 等于 hedge 本身时说明这条边没有其它等价 half-edge\nprintf(\"hedge %d, next equiv %d, equivalent = %d\\n\", hedge, nxt, eq);",
+          "note_zh": "hedge_nextequiv 在没有其它等价 half-edge 时返回自身，此时比较结果必然为 1；换用其它邻边可测试真正的同边判断。"
+        }
+      ]
+    },
+    {
+      "id": "hedge_isprimary",
+      "summary_zh": "判断某个 half-edge 编号是否对应 primary half-edge。",
+      "description_zh": [],
+      "arguments_zh": [
+        "要引用的几何体文件名。在 Houdini 内部，这里可以是 op:full_path_to_sop 来引用某个 SOP。",
+        "表示 half-edge 的整数。"
+      ],
+      "returns_zh": "如果 hedge 表示所引用几何体中的 primary half-edge 则返回 1，否则返回 0。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "统计几何体中的 primary half-edge",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 每条边只有一条 primary half-edge，逐 primitive 遍历并计数\nint primaries = 0;\nint nprim = nprimitives(0);\nfor (int pr = 0; pr < nprim; pr++) {\n    int hedge = primhedge(0, pr);\n    for (int i = 0; i < primvertexcount(0, pr); i++) {\n        if (hedge_isprimary(0, hedge)) primaries++;\n        hedge = hedge_next(0, hedge);\n    }\n}\nprintf(\"primary half-edges: %d\\n\", primaries);",
+          "note_zh": "primary half-edge 是每条边唯一的代表，因此计数结果等于几何体的边数。"
+        }
+      ]
+    },
+    {
+      "id": "hedge_isvalid",
+      "summary_zh": "判断某个 half-edge 编号是否对应有效的 half-edge。",
+      "description_zh": [],
+      "arguments_zh": [
+        "在节点（例如 wrangle SOP）上下文中运行时，该参数可以是一个整数，表示要读取几何体的输入编号（从 0 开始）。\n\n该参数也可以是一个指定几何体文件（例如 .bgeo）的字符串。在 Houdini 内部运行时，还可以是 op:/path/to/sop 引用。",
+        "表示 half-edge 的整数。"
+      ],
+      "returns_zh": "如果 hedge 表示所引用几何体中的有效 half-edge 则返回 1，否则返回 0。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "遍历时校验 half-edge 有效性",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 遍历第一个 primitive 的 half-edge，统计其中无效的数量\nint hedge = primhedge(0, 0);\nint n = primvertexcount(0, 0);\nint bad = 0;\nfor (int i = 0; i < n; i++) {\n    if (!hedge_isvalid(0, hedge)) bad++;\n    printf(\"hedge %d valid = %d\\n\", hedge, hedge_isvalid(0, hedge));\n    hedge = hedge_next(0, hedge);\n}\nprintf(\"invalid half-edges: %d\\n\", bad);",
+          "note_zh": "对不存在的 half-edge 编号调用 hedge_isvalid 会返回 0，可用它在遍历前做安全检查。"
+        }
+      ]
+    },
+    {
+      "id": "hedge_next",
+      "summary_zh": "返回同一多边形中紧跟在给定 half-edge 之后的 half-edge。",
+      "description_zh": [],
+      "arguments_zh": [
+        "在节点（例如 wrangle SOP）上下文中运行时，该参数可以是一个整数，表示要读取几何体的输入编号（从 0 开始）。\n\n该参数也可以是一个指定几何体文件（例如 .bgeo）的字符串。在 Houdini 内部运行时，还可以是 op:/path/to/sop 引用。",
+        "输入的 half-edge。"
+      ],
+      "returns_zh": "在包含 hedge 的多边形中紧跟其后的 half-edge（其源点是 hedge 的目标点）的编号。如果 half-edge 无效，则返回 -1。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "沿 half-edge 环输出 primitive 的顶点顺序",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// hedge_next 沿多边形环行走，走满一圈即可得到顶点顺序\nint hedge = primhedge(0, 0);\nint n = primvertexcount(0, 0);\nfor (int i = 0; i < n; i++) {\n    int dst = hedge_dstpoint(0, hedge);\n    printf(\"step %d: hedge %d -> point %d\\n\", i, hedge, dst);\n    hedge = hedge_next(0, hedge);\n}",
+          "note_zh": "闭合多边形的 half-edge 环是循环的，因此按 primvertexcount 走满一圈就停止，避免绕回起点。"
+        }
+      ]
+    },
+    {
+      "id": "hedge_nextequiv",
+      "summary_zh": "返回与给定 half-edge 等价的下一个 half-edge。",
+      "description_zh": [],
+      "arguments_zh": [
+        "在节点（例如 wrangle SOP）上下文中运行时，该参数可以是一个整数，表示要读取几何体的输入编号（从 0 开始）。\n\n该参数也可以是一个指定几何体文件（例如 .bgeo）的字符串。在 Houdini 内部运行时，还可以是 op:/path/to/sop 引用。",
+        "输入的 half-edge。"
+      ],
+      "returns_zh": "与 hedge 等价的下一个 half-edge；如果没有其它等价的 half-edge，则返回 hedge 本身。连续调用 hedge_nextequiv() 可以遍历所有等价的 half-edge。如果 half-edge 无效，则返回 -1。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "列举与某条 half-edge 等价的全部 half-edge",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 用等价数量作循环上界，依次取下一个等价 half-edge\nint hedge = primhedge(0, 0);\nint n = hedge_equivcount(0, hedge);\nint cur = hedge;\nfor (int i = 0; i < n; i++) {\n    printf(\"equiv hedge %d\\n\", cur);\n    cur = hedge_nextequiv(0, cur);\n}",
+          "note_zh": "没有其它等价 half-edge 时函数返回自身，所以循环次数必须由 hedge_equivcount 决定，否则会原地打转。"
+        }
+      ]
+    },
+    {
+      "id": "hedge_postdstpoint",
+      "summary_zh": "返回 half-edge 的目标顶点在其 primitive 中的下一个顶点所连的 point。",
+      "description_zh": [],
+      "arguments_zh": [
+        "在节点（例如 wrangle SOP）上下文中运行时，该参数可以是一个整数，表示要读取几何体的输入编号（从 0 开始）。\n\n该参数也可以是一个指定几何体文件（例如 .bgeo）的字符串。在 Houdini 内部运行时，还可以是 op:/path/to/sop 引用。",
+        "输入的 half-edge。"
+      ],
+      "returns_zh": "在包含 hedge 的 primitive 中，位于该 half-edge 的目标顶点之后的下一个顶点所连到的 point 编号。如果 half-edge 无效，则返回 -1。",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "读取 half-edge 目标顶点之后的 point",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 对第一个 primitive 的每条 half-edge，输出其目标顶点之后的那个 point\nint hedge = primhedge(0, 0);\nint n = primvertexcount(0, 0);\nfor (int i = 0; i < n; i++) {\n    int p = hedge_postdstpoint(0, hedge);\n    printf(\"hedge %d post-dst point %d\\n\", hedge, p);\n    hedge = hedge_next(0, hedge);\n}",
+          "note_zh": "该函数相当于先走 hedge_next 再取目标 point，可用于一次跳过两个顶点的遍历。"
+        }
+      ]
+    }
+  ]
+}

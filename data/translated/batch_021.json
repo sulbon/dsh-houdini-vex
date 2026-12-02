@@ -1,0 +1,324 @@
+{
+  "batch_id": "batch_021",
+  "functions": [
+    {
+      "id": "addvariablename",
+      "summary_zh": "为 attribute 与局部变量建立映射。",
+      "description_zh": [
+        "把 attribute aname 映射到局部变量 vname。在支持该功能的 SOP 中，随后即可通过局部变量 $vname 访问 attribute aname。这一行为模拟 AttribCreate SOP。"
+      ],
+      "arguments_zh": [
+        "要写入的 geometry 的 handle。目前唯一合法的值是 0 或 geoself，表示当前节点内的 geometry。（该参数将来可能用于写入其他 geometry。）"
+      ],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "把 attribute 映射成 $ 局部变量",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 把已有 attribute 映射成局部变量，供后续节点的参数表达式使用\naddvariablename(\"Cd\", \"mycolor\");   // 之后参数里可用 $mycolor 读 Cd\naddvariablename(\"mass\", \"mymass\");  // 同理映射 mass\n// 先确认要映射的 attribute 是否真的存在\nint has_cd = haspointattrib(0, \"Cd\");\nprintf(\"mapped Cd->$mycolor (exists=%d), mass->$mymass\\n\", has_cd);\n",
+          "note_zh": "在 Detail Wrangle 里把 Cd 和 mass 两个 attribute 映射为 $mycolor、$mymass，之后同一节点网络的参数表达式中就能用这些局部变量读取属性值。"
+        }
+      ]
+    },
+    {
+      "id": "ch",
+      "summary_zh": "求值 channel（或 parameter）并返回其值。",
+      "description_zh": [
+        "对 channel（或 parameter）求值并返回其值。时间以秒为单位，而不是帧。如果不指定时间，函数返回当前时间的值。\n\nHoudini 提供了多个用于求值不同类型 channel/parameter 的函数。\n\n• 若不需要知道 parameter 类型，只想取 float 或 string，用 ch。\n• 取 float 用 chf。\n• 取 string 用 chs。\n• 取整数 parameter 用 chi。\n• 取矩阵类型的 parameter 用 ch3 或 ch4。\n• 取 ramp parameter 用 chramp 或 chrampderiv。\n• 用 chid 取得 op_id、parm_index 和 vector_index，从而在求值 channel 时省去字符串解析。"
+      ],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "不区分类型地读取 float 与 string 参数",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// ch 可读 float 或 string parameter，不指定时间时取当前时间\nfloat amp = ch(\"amplitude\");          // 当前时间的值\nfloat amp2 = ch(\"amplitude\", 3.5);    // 第 3.5 秒时的值（单位是秒）\nstring label = ch(\"label\");           // 参数是 string 时就返回 string\nprintf(\"amp=%g amp@3.5s=%g label=%s\\n\", amp, amp2, label);\n",
+          "note_zh": "同一函数既能读 float 参数也能读 string 参数，返回类型随参数类型变化；第二个参数（秒）可省略，省略时取当前时间。"
+        }
+      ]
+    },
+    {
+      "id": "ch2",
+      "summary_zh": "求值 channel（或 parameter）并返回其值。",
+      "description_zh": [
+        "如果 channel 引用的节点 parameter 是矩阵类型，可以直接用基础 parameter 名把所有分量作为一个矩阵返回。",
+        "对 channel（或 parameter）求值并返回其值。时间以秒为单位，而不是帧。如果不指定时间，函数返回当前时间的值。\n\nHoudini 提供了多个用于求值不同类型 channel/parameter 的函数。\n\n• 若不需要知道 parameter 类型，只想取 float 或 string，用 ch。\n• 取 float 用 chf。\n• 取 string 用 chs。\n• 取整数 parameter 用 chi。\n• 取矩阵类型的 parameter 用 ch3 或 ch4。\n• 取 ramp parameter 用 chramp 或 chrampderiv。\n• 用 chid 取得 op_id、parm_index 和 vector_index，从而在求值 channel 时省去字符串解析。"
+      ],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "整体读取 matrix2 参数",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 读取 matrix2 类型的 parameter，整块矩阵可用基础参数名取得\nmatrix2 m = ch2(\"xform2\");           // 当前时间的 2x2 矩阵\nmatrix2 m2 = ch2(\"xform2\", 2.0);     // 第 2 秒时的矩阵\nmatrix2 sum = m + m2;                // 矩阵可直接相加\nmatrix2 inv = invert(sum);           // 也可以继续求逆\nprintf(\"matrix2 params read, inverse ok\\n\");\n",
+          "note_zh": "ch2 把 matrix2 参数作为一个整体矩阵返回，返回值可以直接参与加法、求逆等矩阵运算。"
+        }
+      ]
+    },
+    {
+      "id": "ch3",
+      "summary_zh": "求值 channel（或 parameter）并返回其值。",
+      "description_zh": [
+        "如果 channel 引用的节点 parameter 是矩阵类型，可以直接用基础 parameter 名把所有分量作为一个矩阵返回。",
+        "对 channel（或 parameter）求值并返回其值。时间以秒为单位，而不是帧。如果不指定时间，函数返回当前时间的值。\n\nHoudini 提供了多个用于求值不同类型 channel/parameter 的函数。\n\n• 若不需要知道 parameter 类型，只想取 float 或 string，用 ch。\n• 取 float 用 chf。\n• 取 string 用 chs。\n• 取整数 parameter 用 chi。\n• 取矩阵类型的 parameter 用 ch3 或 ch4。\n• 取 ramp parameter 用 chramp 或 chrampderiv。\n• 用 chid 取得 op_id、parm_index 和 vector_index，从而在求值 channel 时省去字符串解析。"
+      ],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "用 matrix3 参数变换点位置",
+          "code": "// Point Wrangle（Run Over: Points）\n// 用 matrix3 parameter 整体变换点位置\nmatrix3 m = ch3(\"xform3\");\nvector p = v@P * m;                 // vector 右乘 matrix3\nv@P = p;\nf@m00 = dot(p, {1, 0, 0});          // 顺便把变换后的 x 分量存成 attribute\n",
+          "note_zh": "ch3 读取 matrix3 参数后，可直接用 vector 右乘矩阵来变换点位，再写回 @P。"
+        }
+      ]
+    },
+    {
+      "id": "ch4",
+      "summary_zh": "求值 channel（或 parameter）并返回其值。",
+      "description_zh": [
+        "如果 channel 引用的节点 parameter 是矩阵类型，可以直接用基础 parameter 名把所有分量作为一个矩阵返回。",
+        "对 channel（或 parameter）求值并返回其值。时间以秒为单位，而不是帧。如果不指定时间，函数返回当前时间的值。\n\nHoudini 提供了多个用于求值不同类型 channel/parameter 的函数。\n\n• 若不需要知道 parameter 类型，只想取 float 或 string，用 ch。\n• 取 float 用 chf。\n• 取 string 用 chs。\n• 取整数 parameter 用 chi。\n• 取矩阵类型的 parameter 用 ch3 或 ch4。\n• 取 ramp parameter 用 chramp 或 chrampderiv。\n• 用 chid 取得 op_id、parm_index 和 vector_index，从而在求值 channel 时省去字符串解析。"
+      ],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "用 4x4 矩阵做齐次坐标变换",
+          "code": "// Point Wrangle（Run Over: Points）\n// 读取 matrix（4x4）parameter，用齐次坐标变换点\nmatrix m = ch4(\"xform\");\nvector4 p = set(v@P.x, v@P.y, v@P.z, 1.0);\nvector4 q = p * m;                              // 行向量右乘 4x4 矩阵\nv@P = set(q.x / q.w, q.y / q.w, q.z / q.w);     // 齐次除法还原位置\n",
+          "note_zh": "ch4 返回 4x4 矩阵，配合 vector4 与齐次除法即可完成完整的仿射变换（含平移）。"
+        }
+      ]
+    },
+    {
+      "id": "chdict",
+      "summary_zh": "求值 key-value 字典 parameter 并返回其值。",
+      "description_zh": [
+        "对一个 key-value 字典 parameter 求值并返回其值。"
+      ],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "读取字典参数并枚举其中的 key",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 读取 key-value 字典 parameter，检查里面的条目\ndict d = chdict(\"settings\");\nstring ks[] = keys(d);           // 取出所有 key\nforeach (string k; ks) {\n    printf(\"settings has key: %s\\n\", k);\n}\nprintf(\"total %d entries\\n\", len(ks));\n",
+          "note_zh": "chdict 返回一个 dict，可配合 keys() 遍历，或用 len() 统计条目数。"
+        }
+      ]
+    },
+    {
+      "id": "chexpr",
+      "summary_zh": "用一个新的段表达式对 channel 求值。",
+      "description_zh": [
+        "用一个新的段表达式对 channel 求值并返回其值。"
+      ],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "用临时表达式覆盖通道求值",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 临时用别的表达式对 channel 求值，不改变 parameter 本身\nfloat a = chexpr(\"bend\", \"sin($FF * 0.2) * 10\");   // 用帧号驱动\nfloat b = chexpr(\"bend\", \"$FF / 24\");              // 帧号换算成秒\nprintf(\"a=%g b=%g\\n\", a, b);\n",
+          "note_zh": "第二个参数是一段新的表达式字符串，chexpr 用它代替通道原有表达式求值，结果只影响本次计算。"
+        }
+      ]
+    },
+    {
+      "id": "chexprf",
+      "summary_zh": "在指定帧用新的段表达式对 channel 求值。",
+      "description_zh": [
+        "在指定帧处用一个新的段表达式对 channel 求值，并返回其值。"
+      ],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "比较两个指定帧的求值结果",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 在指定帧上用新的段表达式求值\nfloat v24 = chexprf(\"bend\", \"sin($FF * 0.2) * 10\", 24.0);\nfloat v48 = chexprf(\"bend\", \"sin($FF * 0.2) * 10\", 48.0);\nfloat delta = v48 - v24;                 // 两帧之间的变化量\nprintf(\"frame24=%g frame48=%g delta=%g\\n\", v24, v48, delta);\n",
+          "note_zh": "chexprf 的第三个参数是帧号，可在不切帧的情况下比较不同帧的表达式结果。"
+        }
+      ]
+    },
+    {
+      "id": "chexprt",
+      "summary_zh": "在指定时间用新的段表达式对 channel 求值。",
+      "description_zh": [
+        "在指定时间用一个新的段表达式对 channel 求值，并返回其值。"
+      ],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "按时间取表达式的值",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 在指定时间（秒）上用新的段表达式求值\nfloat v0 = chexprt(\"bend\", \"sin($T * 2) * 10\", 0.0);\nfloat v1 = chexprt(\"bend\", \"sin($T * 2) * 10\", 1.5);\nfloat slope = (v1 - v0) / 1.5;           // 用差分近似变化速度\nprintf(\"t0=%g t1.5=%g slope=%g\\n\", v0, v1, slope);\n",
+          "note_zh": "chexprt 的第三个参数是秒数（不是帧），表达式里可用 $T 读取该时间。"
+        }
+      ]
+    },
+    {
+      "id": "chf",
+      "summary_zh": "求值 channel（或 parameter）并返回其值。",
+      "description_zh": [
+        "对 channel（或 parameter）求值并返回其值。时间以秒为单位，而不是帧。如果不指定时间，函数返回当前时间的值。\n\nHoudini 提供了多个用于求值不同类型 channel/parameter 的函数。\n\n• 若不需要知道 parameter 类型，只想取 float 或 string，用 ch。\n• 取 float 用 chf。\n• 取 string 用 chs。\n• 取整数 parameter 用 chi。\n• 取矩阵类型的 parameter 用 ch3 或 ch4。\n• 取 ramp parameter 用 chramp 或 chrampderiv。\n• 用 chid 取得 op_id、parm_index 和 vector_index，从而在求值 channel 时省去字符串解析。"
+      ],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "读取浮点参数并驱动点位",
+          "code": "// Point Wrangle（Run Over: Points）\n// chf 只返回 float，适合确定是浮点 parameter 的场合\nfloat amp = chf(\"amplitude\");\nfloat amp2 = chf(\"amplitude\", 2.0);      // 第 2 秒时的值\nv@P.y *= 1.0 + amp * amp2;               // 用参数缩放点的高度\n",
+          "note_zh": "chf 与 ch 的区别是返回值固定为 float，适合参数类型明确时使用，也可指定求值时间（秒）。"
+        }
+      ]
+    },
+    {
+      "id": "chi",
+      "summary_zh": "求值 channel（或 parameter）并返回其值。",
+      "description_zh": [
+        "对 channel（或 parameter）求值并返回其值。时间以秒为单位，而不是帧。如果不指定时间，函数返回当前时间的值。\n\nHoudini 提供了多个用于求值不同类型 channel/parameter 的函数。\n\n• 若不需要知道 parameter 类型，只想取 float 或 string，用 ch。\n• 取 float 用 chf。\n• 取 string 用 chs。\n• 取整数 parameter 用 chi。\n• 取矩阵类型的 parameter 用 ch3 或 ch4。\n• 取 ramp parameter 用 chramp 或 chrampderiv。\n• 用 chid 取得 op_id、parm_index 和 vector_index，从而在求值 channel 时省去字符串解析。"
+      ],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "读取整数参数作为分段数",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// chi 只读整数 parameter，适合迭代次数、开关等\nint segs = chi(\"segments\");\nint segs2 = chi(\"segments\", 1.0);        // 第 1 秒时的值\nsegs = max(segs, 1);                     // 防止除零\ni@segments = segs;                       // 转存为 detail attribute\nprintf(\"segs=%d segs@1s=%d\\n\", segs, segs2);\n",
+          "note_zh": "chi 把参数值取整返回，适合段数、组号这类整数参数；结果可存成 attribute 供后续节点使用。"
+        }
+      ]
+    },
+    {
+      "id": "chid",
+      "summary_zh": "解析 channel 字符串，返回 op_id、parm_index 与 vector_index。",
+      "description_zh": [
+        "通过输出参数返回该 channel 对应的 operator id、parameter id 和 vector_index。失败时这些值为 -1。也可以用最后一个不带 channel_path 的重载来检验这些 key 是否有效：ids 有效时返回 1，否则返回 0。"
+      ],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "解析通道 id 后免去字符串求值",
+          "code": "// Detail Wrangle（Run Over: Detail）\nint op_id, parm_index, vector_index;\n// 把通道字符串解析成三个 id，之后求值就不必重复字符串解析\nchid(\"/obj/geo1/transform1/tx\", op_id, parm_index, vector_index);\nif (op_id >= 0 && chid(op_id, parm_index, vector_index)) {\n    float tx = chf(op_id, parm_index, vector_index);   // 用 id 版重载求值\n    printf(\"tx = %g\\n\", tx);\n} else {\n    printf(\"channel 解析失败（返回 -1）\\n\");\n}\n",
+          "note_zh": "先用 chid 把路径解析成 op_id/parm_index/vector_index，再用 chf 的 id 版重载求值；最后一个重载用来校验 id 是否有效。"
+        }
+      ]
+    },
+    {
+      "id": "chp",
+      "summary_zh": "求值 channel（或 parameter）并返回其值。",
+      "description_zh": [
+        "对 channel（或 parameter）求值并返回其值。",
+        "如果 parameter 是 vector 类型的 parameter，可以直接用基础 parameter 名把所有分量作为一个 vector 返回。",
+        "时间以秒为单位，而不是帧。"
+      ],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "把分量参数当一个 vector4 读回",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// chp 把 tx/ty/tz 这类分量参数当成一个 vector4 整体读回\nvector4 p = chp(\"t\");\nvector4 p2 = chp(\"t\", 2.0);                 // 第 2 秒时的值\nvector pos3 = set(p.x, p.y, p.z);           // 取前三个分量当位置\nf@dist = length(pos3);                      // 写入 detail attribute\nprintf(\"p=(%g,%g,%g) p@2s=(%g,%g,%g)\\n\", p.x, p.y, p.z, p2.x, p2.y, p2.z);\n",
+          "note_zh": "chp 由基础参数名一次性返回整组分量（vector4），省去逐个读取 tx/ty/tz 再拼装。"
+        }
+      ]
+    },
+    {
+      "id": "chramp",
+      "summary_zh": "求值 ramp parameter 并返回其值。",
+      "description_zh": [
+        "对 ramp parameter 求值并返回其值。",
+        "ramppos 指定在 ramp 上的求值位置。ramppos 会被限制（clamp）在 [0,1] 范围内。",
+        "如果 ramp 是动画的，可以用 time 参数在当前时间之外求值。"
+      ],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "用点高度驱动 ramp 缩放与配色",
+          "code": "// Point Wrangle（Run Over: Points）\n// 用点的高度当作 ramp 位置，在 ramp parameter 上取值\nfloat u = clamp(@P.y, 0.0, 1.0);\nfloat scale = chramp(\"scale_ramp\", u);          // float 版重载\nvector tint = chramp(\"color_ramp\", u, 0.0);     // vector 版，取第 0 秒的值\nv@P *= 1.0 + scale;\nv@Cd = tint;\n",
+          "note_zh": "ramppos 超出 [0,1] 会被 clamp，所以这里先 clamp 高度；同一函数既能返回 float ramp，也能返回 vector ramp。"
+        }
+      ]
+    },
+    {
+      "id": "chrampderiv",
+      "summary_zh": "求值 parm parameter 对位置的导数。",
+      "description_zh": [
+        "求值 parm parameter 关于位置的导数。",
+        "ramppos 指定在 ramp 上的求值位置。ramppos 会被限制（clamp）在 [0,1] 范围内。",
+        "如果 ramp 是动画的，可以用 time 参数在当前时间之外求值。注意这里求的不是对时间的导数。"
+      ],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "用 ramp 斜率驱动点的偏移量",
+          "code": "// Point Wrangle（Run Over: Points）\n// 取 ramp 在当前位置的斜率，用来控制点的横向偏移\nfloat u = clamp(@P.y, 0.0, 1.0);\nfloat slope = chrampderiv(\"scale_ramp\", u);          // float 版\nvector grad = chrampderiv(\"color_ramp\", u, 0.0);     // vector 版，第 0 秒\nf@slope = slope;\nv@grad = grad;\nv@P.x += slope;                                      // 斜率越大偏移越多\n",
+          "note_zh": "chrampderiv 返回的是 ramp 对 ramppos 的导数（斜率），不是对时间的导数；float 与 vector ramp 都有对应重载。"
+        }
+      ]
+    },
+    {
+      "id": "chs",
+      "summary_zh": "求值 channel（或 parameter）并返回其值。",
+      "description_zh": [
+        "对 channel（或 parameter）求值并返回其值。",
+        "时间以秒为单位，而不是帧。"
+      ],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "读取字符串参数并存成属性",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// chs 读 string parameter，例如文件路径、下拉选择的名字\nstring path = chs(\"filepath\");\nstring path2 = chs(\"filepath\", 1.0);     // 第 1 秒时的值\ns@path = path;                           // 存成 detail 字符串属性\nprintf(\"path=%s path@1s=%s\\n\", path, path2);\n",
+          "note_zh": "chs 固定返回 string，不会像 ch 那样按参数类型变化；第二个参数同样是以秒为单位的时间。"
+        }
+      ]
+    },
+    {
+      "id": "chsop",
+      "summary_zh": "求值 operator path parameter 并返回 operator 路径。",
+      "description_zh": [
+        "对 operator path parameter 求值，返回该 operator 的路径。",
+        "时间以秒为单位，而不是帧。"
+      ],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "读取 operator path 参数",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// chsop 读 operator path parameter，返回其中的节点路径字符串\nstring sop = chsop(\"soppath\");\nstring sop2 = chsop(\"soppath\", 1.0);     // 第 1 秒时的路径\ns@target = sop;\nprintf(\"target=%s target@1s=%s\\n\", sop, sop2);\n",
+          "note_zh": "chsop 返回的是 operator path 参数里的节点路径字符串，可存成属性或再交给其他函数使用。"
+        }
+      ]
+    },
+    {
+      "id": "chsraw",
+      "summary_zh": "返回 channel（或 parameter）的原始字符串。",
+      "description_zh": [
+        "返回 channel 的原始表达式值，而不会真正对 channel 的内容求值。"
+      ],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "读取通道的原始表达式",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// chsraw 返回 channel 里保存的原始表达式，而不是求值结果\nstring raw = chsraw(\"filepath\");\ns@raw_expr = raw;                        // 存成 detail 字符串属性便于检查\nprintf(\"raw expression = %s\\n\", raw);\n",
+          "note_zh": "与 chs 不同，chsraw 不做求值，直接把通道中保存的表达式文本返回，适合调试或做字符串处理。"
+        }
+      ]
+    }
+  ]
+}

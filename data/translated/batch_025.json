@@ -1,0 +1,364 @@
+{
+  "batch_id": "batch_025",
+  "functions": [
+    {
+      "id": "snoise",
+      "summary_zh": "与 wnoise 类似的平滑噪声，基于最近点的权重计算，支持湍流、粗糙度和衰减。",
+      "description_zh": [
+        "这些函数与 wnoise 类似。返回的噪声基于所有最近点的权重，每个点的贡献遵循类似 meta-ball 的衰减曲线。也就是说，采样点离球体越近，其贡献越大。",
+        "噪声范围大致为 (-1.7, 1.7)。仅支持 3D 噪声。不过，这种噪声可以基于粗糙度（rough）和衰减（atten）计算湍流（turbulence）。"
+      ],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "用 snoise 采样平滑噪声并叠加湍流",
+          "note_zh": "在 Point Wrangle 中按缩放后的位置采样 snoise 的 float 与 vector 形式，并用 turbulence/rough/atten 参数生成湍流版本，最后把结果写入属性。",
+          "code": "// Point Wrangle（Run Over: Points）\n// snoise：基于最近点权重的平滑噪声，仅支持 3D\nfloat scale = 0.3;\nvector pos = v@P * scale;\n// 基础形式：返回大约 -1.7 到 1.7 的 float\nfloat n = snoise(pos);\n// 湍流形式：3 层，rough 0.5，atten 0.5\nfloat turb = snoise(pos, 3, 0.5, 0.5);\n// 向量形式：每个分量各得到一个噪声值\nvector nvec = snoise(pos, 3, 0.5, 0.5);\nf@noise = n;\nf@turbulence = turb;\nv@noise_vec = nvec;"
+        }
+      ]
+    },
+    {
+      "id": "vnoise",
+      "summary_zh": "生成 Voronoi（cellular）噪声，可控制 jitter 并返回最近两个种子点的位置。",
+      "description_zh": [
+        "Voronoi 噪声与 Worley 噪声函数（wnoise）的结果几乎相同。不过，该函数可以控制 jitter（即点在空间中的随机散布程度），并且会返回最近两个种子点的实际位置，而 wnoise 只返回到最近两个种子点的距离。",
+        "虽然该函数因为要返回实际点位置而比 wnoise 略贵，但你可以借此克服 Worley 噪声的一些瑕疵。例如，要获得沿单元边界均匀的边界宽度：",
+        "if (f2 - f1 < tolerance * (distance(p1, p2) / (f1 + f2)) ...",
+        "这样就会根据空间中两个随机点之间的距离来“归一化”边界宽度。",
+        "vnoise() 也有周期性形式。"
+      ],
+      "arguments_zh": [
+        "采样噪声的位置。",
+        "每个轴上添加到噪声中的随机量。",
+        "输出与最近种子点关联的整数值。几乎可以保证每个点的该 seed 唯一（即附近两个点不太可能关联相同的 seed）。",
+        "这两个变量会被改写为最近两个种子点的位置，按距离由近到远排列。",
+        "这些变量会被改写为到最近种子点的距离，按距离由近到远排列。\n\n可以将这些距离组合起来生成噪声图案。生成的噪声通常非常“细胞状”。事实上，一个好处是可以用表达式 if (f2 - f1) 判断“单元”边界：当空间中的点跨越两个单元之间的边界时该条件为真。",
+        "如果包含 period 参数，函数会生成重复（周期性）的噪声。"
+      ],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "用 vnoise 绘制 Voronoi 单元边界",
+          "note_zh": "在 Point Wrangle 中调用 vnoise 取得最近两个种子点的距离与位置，用 f2-f1 判断单元边界，并把 seed 与最近种子点位置写入属性。",
+          "code": "// Point Wrangle（Run Over: Points）\n// vnoise：返回 Voronoi 距离与最近两个种子点的位置\nint seed;\nfloat f1, f2;\nvector p1, p2;\n\nvnoise(v@P, {1, 1, 1}, seed, f1, f2, p1, p2);\n\n// f2-f1 越小越靠近单元边界，平滑后作为遮罩\nfloat border = smooth(0.0, 0.05, f2 - f1);\nv@Cd = border;\ni@seed = seed;\nv@nearest_seed = p1;"
+        }
+      ]
+    },
+    {
+      "id": "wnoise",
+      "summary_zh": "生成 Worley（cellular）噪声，输出到最近 2 或 4 个种子点的距离。",
+      "description_zh": [
+        "Worley 噪声按照良好的 Poisson 分布在空间中随机散布种子点。这些函数输出到距离采样位置最近的 2（或 4）个种子点的距离。"
+      ],
+      "arguments_zh": [
+        "采样噪声的位置。",
+        "输出与最近种子点关联的整数值。几乎可以保证每个点的该 seed 唯一（即附近两个点不太可能关联相同的 seed）。",
+        "这些变量会被改写为到最近种子点的距离，按距离由近到远排列。\n\n可以将这些距离组合起来生成噪声图案。生成的噪声通常非常“细胞状”。事实上，一个好处是可以用表达式 if (f2 - f1) 判断“单元”边界：当空间中的点跨越两个单元之间的边界时该条件为真。",
+        "如果包含 period 参数，函数会生成重复（周期性）的噪声。"
+      ],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "用 wnoise 生成细胞噪声与边界",
+          "note_zh": "在 Point Wrangle 中取得 4 个最近种子点的距离，用 f1 做明暗、用 f2-f1 画单元边界，并输出最近种子点的 seed。",
+          "code": "// Point Wrangle（Run Over: Points）\n// wnoise：获得最近 4 个种子点的距离\nint seed;\nfloat f1, f2, f3, f4;\n\nwnoise(v@P, seed, f1, f2, f3, f4);\n\n// f1 越大越远离种子点，f2-f1 用于强调细胞边界\nfloat cells = fit(f1, 0.0, 1.0, 0.0, 1.0);\nfloat border = smooth(0.0, 0.03, f2 - f1);\nv@Cd = set(cells, cells, border);\ni@seed = seed;"
+        }
+      ]
+    },
+    {
+      "id": "pxnoise",
+      "summary_zh": "周期性 simplex 噪声，接近 Perlin 噪声但采样在单纯形网格上，网格化瑕疵更少。",
+      "description_zh": [
+        "Simplex 噪声与 Perlin 噪声非常接近，区别在于采样点位于单纯形网格而非规则网格上，因此网格化瑕疵更少。它还使用更高阶的 bspline，以提供更好的导数。",
+        "这些函数分别返回 4D（vector4 参数）、3D（vector 参数）、2D（两个 float 参数）或 1D（float 参数）位置处的噪声值。你可以获得一个随机 float 值，或由三个随机值组成的 vector。",
+        "噪声范围为 0-1，中位数为 0.5。噪声分布取决于维度，维度越高越接近高斯分布。",
+        "整数或 vector 参数 “p” 指定周期范围，但该周期不一定是整数。非周期 simplex 噪声请参见 xnoise。"
+      ],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "用 pxnoise 生成周期性 simplex 噪声",
+          "note_zh": "在 Point Wrangle 中分别调用 3D、2D、1D 的周期形式 pxnoise，周期参数让图案在对应区间内无缝重复。",
+          "code": "// Point Wrangle（Run Over: Points）\n// 周期 simplex 噪声 pxnoise：图案按给定周期重复\nvector pos = v@P * 2.0;\n\n// 3D 周期形式：x/y/z 周期各为 4\nfloat n3 = pxnoise(pos, 4, 4, 4);\n\n// 1D 与 2D 周期形式\nfloat n1 = pxnoise(pos.x, 4);\nfloat n2 = pxnoise(pos.x, pos.y, 4, 4);\n\n// 噪声范围为 0-1\nv@Cd = set(n1, n2, n3);"
+        }
+      ]
+    },
+    {
+      "id": "xnoise",
+      "summary_zh": "Simplex 噪声，接近 Perlin 噪声但采样在单纯形网格上，网格化瑕疵更少，并使用更高阶 bspline。",
+      "description_zh": [
+        "Simplex 噪声与 Perlin 噪声非常接近，区别在于采样点位于单纯形网格而非规则网格上，因此网格化瑕疵更少。它还使用更高阶的 bspline，以提供更好的导数。",
+        "这些函数分别返回 4D（vector4 参数）、3D（vector 参数）、2D（两个 float 参数）或 1D（float 参数）位置处的噪声值。你可以获得一个随机 float 值，或由三个随机值组成的 vector。",
+        "噪声范围为 0-1，中位数为 0.5。噪声分布取决于维度，维度越高越接近高斯分布。"
+      ],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "用 xnoise 在 1D 到 4D 上采样",
+          "note_zh": "在 Point Wrangle 中演示 xnoise 的四种维度重载，并额外使用 vector 返回值得到三个随机分量。",
+          "code": "// Point Wrangle（Run Over: Points）\n// 非周期 simplex 噪声，支持 1D 到 4D 采样\nvector pos = v@P * 2.0;\n\nfloat n1 = xnoise(pos.x);                        // 1D\nfloat n2 = xnoise(pos.x, pos.y);                 // 2D\nfloat n3 = xnoise(pos);                          // 3D\nvector4 pos4 = set(pos.x, pos.y, pos.z, 0.5);\nfloat n4 = xnoise(pos4);                         // 4D\n\n// 噪声范围为 0-1\nv@Cd = set(n1, n2, n3);\nf@n4 = n4;"
+        }
+      ]
+    },
+    {
+      "id": "xnoised",
+      "summary_zh": "同时计算 simplex 噪声值及其沿各轴的解析导数。",
+      "description_zh": [
+        "该函数同时计算 simplex 噪声值以及噪声沿各个轴的导数。由于存在解析导数，这一计算可以非常高效地完成。",
+        "更多信息请参见 VEX 语言指南中的 noise and randomness 一节。"
+      ],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "用 xnoised 获取噪声梯度",
+          "note_zh": "在 Point Wrangle 中调用 3D 形式的 xnoised，同时得到噪声值和三个方向的导数，并用归一化梯度做轻微的位置偏移。",
+          "code": "// Point Wrangle（Run Over: Points）\n// xnoised：同时得到 simplex 噪声值与解析导数\nfloat value;\nvector deriv;\nxnoised(v@P, value, deriv.x, deriv.y, deriv.z);\n\n// 梯度指向噪声增长最快的方向\nvector g = normalize(deriv);\nv@Cd = set(value, value, value);\nv@grad = g;\n\n// 沿梯度轻微偏移，可用于后续 advect\n@P += g * 0.01;"
+        }
+      ]
+    },
+    {
+      "id": "mattrib",
+      "summary_zh": "当面元球几何体传给 i3dgen 时，返回 metaball 的点属性值。",
+      "description_zh": [
+        "注意\n\nimage3d 上下文已弃用，请改用 volumes。"
+      ],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "在 forpoints 循环中读取 metaball 属性",
+          "note_zh": "该函数只在已弃用的 image3d 上下文中可用：在 forpoints 循环里用 mattrib 读取每个 metaball 的 rest 点属性，并与局部空间位置相减来采样噪声。",
+          "code": "// Image3D Context（已弃用）：读取 metaball 的 point 属性\n// 实际使用时该调用位于 forpoints 循环内，P 为循环给出的采样位置\nvector P = {0.5, 0.5, 0.5};\nvector restP = mattrib(\"rest\", P);\n\n// 用 rest 位置采样噪声，得到不随 metaball 运动的纹理\nf@noise = noise(restP);"
+        }
+      ]
+    },
+    {
+      "id": "mdensity",
+      "summary_zh": "当面元球几何体传给 i3dgen 时，返回 metaball 场的密度。",
+      "description_zh": [
+        "当面元球几何体传给 i3dgen 时，返回 metaball 场的密度。"
+      ],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "查询 metaball 场的密度",
+          "note_zh": "该函数属于已弃用的 image3d 上下文：对采样位置调用 mdensity 得到 metaball 场的密度，并写入 density 属性。",
+          "code": "// Image3D Context（已弃用）：查询 metaball 场的密度\n// P 为 image3d 上下文中的当前采样位置\nvector P = {0.5, 0.5, 0.5};\nfloat density = mdensity(P);\n\n// 密度越大，越靠近 metaball 内部\nf@density = density;"
+        }
+      ]
+    },
+    {
+      "id": "mspace",
+      "summary_zh": "把指定位置变换到 metaball 的“局部”空间，仅在 forpoints 循环内有效。",
+      "description_zh": [
+        "把指定的位置变换到 metaball 的“局部”空间。该函数仅在 forpoints 循环结构内有效。",
+        "一个示例用法是基于“rest”位置计算噪声，例如：",
+        "forpoints(P) {\nvector npos = mspace(P) - mattrib(\"rest\", P);\nnval += noise(npos);\n}"
+      ],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "用 mspace 在 metaball 局部空间采样噪声",
+          "note_zh": "该函数属于已弃用的 image3d 上下文：在 forpoints 循环中用 mspace 取得局部空间坐标，再据此采样噪声并累加。",
+          "code": "// Image3D Context（已弃用）：把位置变换到 metaball 局部空间\n// 实际使用时该调用位于 forpoints 循环内\nvector P = {0.5, 0.5, 0.5};\nvector localP = mspace(P);\n\n// 在局部空间中采样噪声，图案会跟随 metaball 的变换\nf@noise = noise(localP * 2.0);"
+        }
+      ]
+    },
+    {
+      "id": "pcclose",
+      "summary_zh": "关闭与 pcopen 关联的点云句柄。",
+      "description_zh": [
+        "该函数关闭与 pcopen 关联的句柄。VEX 会自动关闭句柄，但调用 pcclose 是良好习惯。当在循环内多次调用 pcopen 时，如果不再需要句柄却不调用 pcclose，VEX 可能会占用额外内存。"
+      ],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "读取点云后显式关闭句柄",
+          "note_zh": "在 Point Wrangle 中打开附近点云，用 pcfilter 读取 Cd 与 density，最后调用 pcclose 及时释放句柄。",
+          "code": "// Point Wrangle（Run Over: Points）\n// 打开点云、读取属性，然后显式关闭句柄\nint handle = pcopen(0, \"P\", v@P, 0.5, 16);\n\nvector cd = pcfilter(handle, \"Cd\");\nfloat density = pcfilter(handle, \"density\");\n\n// 不再需要时关闭句柄，避免循环中累积内存\npcclose(handle);\n\nv@Cd = cd;\nf@density = density;"
+        }
+      ]
+    },
+    {
+      "id": "pccone",
+      "summary_zh": "返回文件中小于指定锥体范围内的最近点列表。",
+      "description_zh": [
+        "这些函数打开一个几何体文件，返回位于锥体内的点列表。锥体顶点为 “P”，开口方向为向量 “dir”，与 “dir” 的夹角为 “angle”。此外，只返回距离 “P” 不超过 “max_distance” 的最近 “maxpoints” 个点。",
+        "ptgroup 是一个点组，用于限制搜索范围。它是 SOP 风格的组模式，因此可以写成 0-10 或 @Cd.x>0.5 之类。空白字符串视为匹配所有点。"
+      ],
+      "arguments_zh": [
+        "当在节点上下文中运行（例如 wrangle SOP）时，此参数可以是整数，表示要读取的输入编号（从 0 开始）。\n\n也可以是指定几何体文件（例如 .bgeo）的字符串。在 Houdini 内部运行时，还可以是 op:/path/to/sop 引用。"
+      ],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "在锥体内查找最近点",
+          "note_zh": "在 Point Wrangle 中以 dir 为轴、30 度为半角构造锥体，用 pccone 查找 2.0 距离内最近的 8 个点并统计数量。",
+          "code": "// Point Wrangle（Run Over: Points）\n// 在朝上的 30 度锥体内查找最近的 8 个点\nvector dir = {0, 1, 0};\nfloat angle = radians(30);\n\nint pts[] = pccone(0, \"P\", v@P, dir, angle, 2.0, 8);\n\n// 统计锥体内找到的点数\ni@count = len(pts);"
+        }
+      ]
+    },
+    {
+      "id": "pccone_radius",
+      "summary_zh": "返回锥体内考虑各点半径后的最近点列表。",
+      "description_zh": [
+        "这些函数打开一个几何体文件，返回位于锥体内的点列表。锥体顶点为 “P”，开口方向为向量 “dir”，与 “dir” 的夹角为 “angle”。此外，只返回距离 “P” 不超过 “max_distance” 的最近 “maxpoints” 个点。每个点会按其 “RadChannel” 属性扩张，扩张量由 “radscale” 缩放。",
+        "使用半径通道可以进行不同半径球体之间的相交检测。此时不能只用自己的球半径，因为相交的球体半径可能大得多，从而不在搜索窗口内。因此，配合此函数时使用 0.0 的 “radius” 也是合理的，这样可以找出查询位置位于其内部的所有源球体。",
+        "ptgroup 是一个点组，用于限制搜索范围。它是 SOP 风格的组模式，因此可以写成 0-10 或 @Cd.x>0.5 之类。空白字符串视为匹配所有点。"
+      ],
+      "arguments_zh": [
+        "当在节点上下文中运行（例如 wrangle SOP）时，此参数可以是整数，表示要读取的输入编号（从 0 开始）。\n\n也可以是指定几何体文件（例如 .bgeo）的字符串。在 Houdini 内部运行时，还可以是 op:/path/to/sop 引用。"
+      ],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "用半径通道在锥体内查找相交球体",
+          "note_zh": "在 Point Wrangle 中把 pscale 作为半径通道，用 pccone_radius 取得锥体内的候选点，再逐个比较中心距与半径判断当前点是否落在球体内。",
+          "code": "// Point Wrangle（Run Over: Points）\n// 以 pscale 为半径通道，在锥体内查找候选球体\nint pts[] = pccone_radius(0, \"P\", \"pscale\", 1.0, v@P, {0, 1, 0}, radians(45), 5.0, 16);\n\nint inside = 0;\nforeach (int pt; pts) {\n    vector pp = point(0, \"P\", pt);       // 源球体中心\n    float pr = point(0, \"pscale\", pt);   // 源球体半径\n    if (distance(v@P, pp) < pr) inside++;\n}\n\ni@inside = inside;"
+        }
+      ]
+    },
+    {
+      "id": "pcconvex",
+      "summary_zh": "计算点云沿指定法线方向投影后的二维凸包面积。",
+      "description_zh": [
+        "计算给定点云句柄在指定法线方向上的二维投影凸包面积，其中 handle 来自之前对 pcopen 的调用。"
+      ],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "计算点云投影的凸包面积",
+          "note_zh": "在 Point Wrangle 中打开点云，用 pcconvex 求其沿 Y 轴方向投影的二维凸包面积，并写入 area 属性。",
+          "code": "// Point Wrangle（Run Over: Points）\n// 打开点云并计算沿 Y 轴投影的凸包面积\nint handle = pcopen(0, \"P\", v@P, 1.0, 64);\n\nfloat area = pcconvex(handle, \"P\", {0, 1, 0});\n\npcclose(handle);\nf@area = area;"
+        }
+      ]
+    },
+    {
+      "id": "pcexport",
+      "summary_zh": "在 pciterate 或 pcunshaded 循环中向点云写入数据。",
+      "description_zh": [
+        "如果导出成功返回 1，失败返回 0。如果 “channel_name” 不可读写，或者（在带 radius 参数的版本中）被导出的点与点云中已有点的距离小于指定半径，导出就会失败。",
+        "该函数写入由 pcopen 或 pcgenerate 打开的点的通道。第二个版本带 radius 参数，根据被导出点到点云中已有点的距离来接受或拒绝该点：它必须与所有其他点至少相距指定半径。要把新的点数据写入点云文件，请使用 pcwrite。",
+        "存储类型",
+        "如果添加 \"storage\" 可选关键字，下一个参数指定数据的存储类型。存储类型是标准的基于 tile 的格式数据类型：\n\nint8, uint8 8 位有符号/无符号整数 int16, uint16 16 位有符号/无符号整数 int32, uint32 32 位有符号/无符号整数 int64, uint64 64 位有符号/无符号整数 real16 16 位浮点值 real32 32 位浮点值 real64 64 位浮点值 int, uint, real 默认精度的整数/浮点值"
+      ],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "在 pciterate 循环中回写颜色",
+          "note_zh": "在 Point Wrangle 中遍历 pcopen 打开的点的同时导入 Cd，用 pcexport 把提亮后的颜色写回点云通道。",
+          "code": "// Point Wrangle（Run Over: Points）\n// 遍历点云，读取 Cd 后提亮并写回\nint handle = pcopen(0, \"P\", v@P, 1.0, 32);\n\nwhile (pciterate(handle)) {\n    vector cd;\n    pcimport(handle, \"Cd\", cd);\n    pcexport(handle, \"Cd\", cd * 1.2);\n}\n\npcclose(handle);"
+        }
+      ]
+    },
+    {
+      "id": "pcfarthest",
+      "summary_zh": "返回 pcopen 搜索中找到的最远点距离。",
+      "description_zh": [
+        "返回 pcopen 所执行搜索中找到的最远点的距离。如果没有找到任何点，函数会返回一个非常大的值（1.0×10^37）。"
+      ],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "用最远点距离做衰减",
+          "note_zh": "在 Point Wrangle 中打开点云后调用 pcfarthest 取得搜索到的最远距离，并归一化成 0-1 的衰减值。",
+          "code": "// Point Wrangle（Run Over: Points）\n// 查询搜索范围内最远点的距离\nint handle = pcopen(0, \"P\", v@P, 1.0, 32);\n\nfloat maxd = pcfarthest(handle);\npcclose(handle);\n\n// 用最远距离做归一化衰减\nf@falloff = 1.0 - fit(maxd, 0.0, 1.0, 0.0, 1.0);"
+        }
+      ]
+    },
+    {
+      "id": "pcfilter",
+      "summary_zh": "用简单的重建滤波器对 pcopen 找到的点做加权滤波。",
+      "description_zh": [
+        "使用简单的重建滤波器对 pcopen 排队的点进行滤波。",
+        "该函数大致等价于：",
+        "float pcfilter(int handle; string channel)\n{\n    float    sum, w, d;\n    float    value, result = 0;\n    while (pciterate(handle))\n    {\n        pcimport(handle, \"point.distance\", d);\n        pcimport(handle, channel, value);\n        w = 1 - smooth(0, radius, d);\n        sum += w;\n        result += w * value;\n    }\n    result /= sum;\n    return result;\n}",
+        "pcfilter 对点云打开的点生成滤波后的值。下面的公式展示了各个点的权重。",
+        "w_i = 1-smooth(0, maxd*1.1, d_i);",
+        "maxd 是最远点，w_i 是距离为 (d_i) 的给定点的权重。在该公式中，越靠近中心的点权重越高，而不是简单求平均。"
+      ],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "滤波点云颜色与密度通道",
+          "note_zh": "在 Point Wrangle 中打开附近点云，分别对 Cd 与 density 通道调用 pcfilter 做加权平均，再关闭句柄并写回属性。",
+          "code": "// Point Wrangle（Run Over: Points）\n// 对点云中的 Cd、density 通道做加权滤波\nint handle = pcopen(0, \"P\", v@P, 1.0, 64);\n\nvector cd = pcfilter(handle, \"Cd\");\nfloat density = pcfilter(handle, \"density\");\n\npcclose(handle);\nv@Cd = cd;\nf@density = density;"
+        }
+      ]
+    },
+    {
+      "id": "pcfind",
+      "summary_zh": "返回文件中最近的若干点列表，可同时取得距离。",
+      "description_zh": [
+        "这些函数打开一个几何体文件，返回位置 “P” 在 “radius” 范围内、基于 “Pchannel” 中找到的点位置的点列表。只返回给定半径内最近的 “maxpoints” 个点。文件名可以使用 op: 语法来引用 OP 上下文中的 SOP 几何体。“Pchannel” 参数指示包含待搜索位置的属性。",
+        "ptgroup 是一个点组，用于限制搜索范围。它是 SOP 风格的组模式，因此可以写成 0-10 或 @Cd.x>0.5 之类。空白字符串视为匹配所有点。",
+        "该函数还可选地接受一个 float 数组 distances，并用每个点的距离修改它。",
+        "最近的点位于返回数组的第 0 项，其他点按距离递增排序。"
+      ],
+      "arguments_zh": [
+        "当在节点上下文中运行（例如 wrangle SOP）时，此参数可以是整数，表示要读取的输入编号（从 0 开始）。\n\n也可以是指定几何体文件（例如 .bgeo）的字符串。在 Houdini 内部运行时，还可以是 op:/path/to/sop 引用。"
+      ],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "查找最近点及对应距离",
+          "note_zh": "在 Point Wrangle 中用 pcfind 查找 1.0 半径内最近的 8 个点，并通过 float 数组取得按距离排序的结果。",
+          "code": "// Point Wrangle（Run Over: Points）\n// 查找 1.0 半径内最近的 8 个点，并取回距离\nfloat dists[];\nint pts[] = pcfind(0, \"P\", v@P, 1.0, 8, dists);\n\n// dists 与 pts 一一对应，dists[0] 是最近点的距离\nf@nearest = len(pts) > 0 ? dists[0] : -1.0;\ni@count = len(pts);"
+        }
+      ]
+    },
+    {
+      "id": "pcfind_radius",
+      "summary_zh": "返回文件中考虑各点半径后的最近点列表。",
+      "description_zh": [
+        "这些函数打开一个几何体文件，返回位置 “P” 在 “radius” 范围内、基于 “Pchannel” 中找到的点位置的点列表。每个点会按其 “RadChannel” 属性扩张，扩张量由 “radscale” 缩放。“radscale” 缩放 pscale 属性的大小，以缩放你计算距离的球体。值为 0 时球体退化为点，距离只能为正。",
+        "使用半径通道可以进行不同半径球体之间的相交检测。此时不能只用自己的球半径，因为相交的球体半径可能大得多，从而不在搜索窗口内。因此，配合此函数时使用 0.0 的 “radius” 也是合理的，这样可以找出查询位置位于其内部的所有源球体。",
+        "只返回给定半径内最近的 “maxpoints” 个点。文件名可以使用 op: 语法来引用 OP 上下文中的 SOP 几何体。“Pchannel” 参数指示包含待搜索位置的属性。",
+        "还可以查询到所找到粒子表面的距离。如果粒子有半径，可以在位于粒子内部时将距离钳制为 0，或像有符号距离场那样取负值。后者在解释结果时提供了更大的灵活性。",
+        "“ptgroup” 是一个点组，用于限制搜索范围。它是 SOP 风格的组模式，因此可以写成 0-10 或 @Cd.x>0.5 之类。空白字符串视为匹配所有点。",
+        "该函数还可选地接受一个 float 数组 distances，并用每个点的距离修改它。",
+        "注意\n\n半径属性和半径缩放作用于被搜索的点，而不是你用来搜索的点！\n\n注意\n\n如果半径属性不存在，此函数等价于 pcfind。"
+      ],
+      "arguments_zh": [
+        "当在节点上下文中运行（例如 wrangle SOP）时，此参数可以是整数，表示要读取的输入编号（从 0 开始）。\n\n也可以是指定几何体文件（例如 .bgeo）的字符串。在 Houdini 内部运行时，还可以是 op:/path/to/sop 引用。"
+      ],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "用半径通道查找包含当前点的球体",
+          "note_zh": "在 Point Wrangle 中把 pscale 作为半径通道，用 0.0 的搜索半径找出所有包含当前点的源球体，并统计其中距离为负（即位于球内）的数量。",
+          "code": "// Point Wrangle（Run Over: Points）\n// 以 pscale 为半径通道，查找可能包含当前点的球体\nfloat dists[];\nint pts[] = pcfind_radius(0, \"P\", \"pscale\", 1.0, v@P, 0.0, 16, dists);\n\nint inside = 0;\nfor (int i = 0; i < len(pts); i++) {\n    // 距离已考虑源点半径，负值表示查询点在球体内部\n    if (dists[i] <= 0.0) inside++;\n}\n\ni@inside = inside;"
+        }
+      ]
+    }
+  ]
+}

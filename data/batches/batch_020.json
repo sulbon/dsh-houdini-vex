@@ -1,0 +1,613 @@
+{
+  "batch_id": "batch_020",
+  "count": 8,
+  "functions": [
+    {
+      "id": "invertexgroup",
+      "name": "invertexgroup",
+      "category": "groups",
+      "summary_en": "Returns 1 if the vertex specified by the vertex number is in the group specified by the string.",
+      "signatures": [
+        "int invertexgroup(string filename, string groupname, int vertexnum)",
+        "int invertexgroup(int opinput, string groupname, int vertexnum)"
+      ],
+      "description_en": [
+        "This can use ad-hoc groups, like 42p0-2. It matches the SOP group naming convention, in particular that an empty string means all vertices."
+      ],
+      "arguments": [
+        {
+          "name": "<geometry>",
+          "description_en": "When running in the context of a node (such as a wrangle SOP), this argument can be an integer representing the input number (starting at 0) to read the geometry from.\n\nAlternatively, the argument can be a string specifying a geometry file (for example, a .bgeo) to read from. When running inside Houdini, this can be an op:/path/to/sop reference."
+        },
+        {
+          "name": "vertexnum",
+          "description_en": "The linear vertex number of the vertex to test.\n\nTo convert a primitive number and vertex number within that primitive to a linear vertex number for the vertexnum parameter, use the vertexindex function."
+        }
+      ],
+      "returns_en": "1 if the group exists and the vertex is in the group, or 0 otherwise.",
+      "related": [
+        "expandedgegroup",
+        "expandpointgroup",
+        "expandprimgroup",
+        "expandvertexgroup",
+        "inpointgroup",
+        "inprimgroup",
+        "npointsgroup",
+        "nprimitivesgroup",
+        "nverticesgroup",
+        "setpointgroup",
+        "setprimgroup",
+        "setvertexgroup",
+        "addvertex",
+        "addvertexattrib",
+        "hasvertexattrib",
+        "hedge_postdstvertex",
+        "hex_faceindex",
+        "nvertices",
+        "osd_limitsurfacevertex",
+        "pointvertex",
+        "pointvertices",
+        "primvertex",
+        "primvertexcount",
+        "primvertices",
+        "removevertex",
+        "removevertexattrib",
+        "removevertexgroup",
+        "setprimvertex",
+        "setvertexattrib",
+        "setvertexpoint",
+        "tet_faceindex",
+        "vertex",
+        "vertexattrib",
+        "vertexattribsize",
+        "vertexattribtype",
+        "vertexattribtypeinfo",
+        "vertexcurveparam",
+        "vertexhedge",
+        "vertexindex",
+        "vertexnext",
+        "vertexpoint",
+        "vertexprev",
+        "vertexprim",
+        "vertexprimindex",
+        "vertexprimuv"
+      ],
+      "official_examples": []
+    },
+    {
+      "id": "npointsgroup",
+      "name": "npointsgroup",
+      "category": "groups",
+      "summary_en": "Returns the number of points in the group.",
+      "signatures": [
+        "int npointsgroup(<geometry>geometry, string groupname)"
+      ],
+      "description_en": [],
+      "arguments": [
+        {
+          "name": "<geometry>",
+          "description_en": "When running in the context of a node (such as a wrangle SOP), this argument can be an integer representing the input number (starting at 0) to read the geometry from.\n\nAlternatively, the argument can be a string specifying a geometry file (for example, a .bgeo) to read from. When running inside Houdini, this can be an op:/path/to/sop reference."
+        },
+        {
+          "name": "groupname",
+          "description_en": "A group name or ad-hoc group, like 0-3 or @Cd.x>0.5. This matches the SOP group naming convention, in particular that an empty string means all points."
+        }
+      ],
+      "returns_en": "",
+      "related": [
+        "expandpointgroup",
+        "inpointgroup",
+        "hasattrib",
+        "npoints",
+        "nprimitives",
+        "nprimitivesgroup",
+        "nvertices",
+        "nverticesgroup",
+        "osd_facecount",
+        "osd_patchcount",
+        "pcsize",
+        "primvertexcount",
+        "expandedgegroup",
+        "expandprimgroup",
+        "expandvertexgroup",
+        "inprimgroup",
+        "invertexgroup",
+        "setpointgroup",
+        "setprimgroup",
+        "setvertexgroup",
+        "addpoint",
+        "addpointattrib",
+        "haspointattrib",
+        "idtopoint",
+        "nametopoint",
+        "ndcdepth",
+        "nearpoint",
+        "nearpoints",
+        "neighbour",
+        "neighbourcount",
+        "neighbours",
+        "planepointdistance",
+        "point",
+        "pointattrib",
+        "pointattribsize",
+        "pointattribtype",
+        "pointattribtypeinfo",
+        "pointhedge",
+        "pointhedgenext",
+        "pointprims",
+        "pointprimuv",
+        "pointvertex",
+        "pointvertices",
+        "primpoint",
+        "primpoints",
+        "ptransform",
+        "removeattrib",
+        "removepoint",
+        "removepointattrib",
+        "removepointgroup",
+        "setpointattrib",
+        "setvertexpoint",
+        "vertexpoint"
+      ],
+      "official_examples": []
+    },
+    {
+      "id": "nprimitivesgroup",
+      "name": "nprimitivesgroup",
+      "category": "groups",
+      "summary_en": "Returns the number of primitives in the group.",
+      "signatures": [
+        "int nprimitivesgroup(<geometry>geometry, string groupname)"
+      ],
+      "description_en": [],
+      "arguments": [
+        {
+          "name": "<geometry>",
+          "description_en": "When running in the context of a node (such as a wrangle SOP), this argument can be an integer representing the input number (starting at 0) to read the geometry from.\n\nAlternatively, the argument can be a string specifying a geometry file (for example, a .bgeo) to read from. When running inside Houdini, this can be an op:/path/to/sop reference."
+        },
+        {
+          "name": "groupname",
+          "description_en": "A group name or ad-hoc group, like 0-3 or @Cd.x>0.5. This matches the SOP group naming convention, in particular that an empty string means all primitives."
+        }
+      ],
+      "returns_en": "",
+      "related": [
+        "expandprimgroup",
+        "inprimgroup",
+        "hasattrib",
+        "npoints",
+        "npointsgroup",
+        "nprimitives",
+        "nvertices",
+        "nverticesgroup",
+        "osd_facecount",
+        "osd_patchcount",
+        "pcsize",
+        "primvertexcount",
+        "expandedgegroup",
+        "expandpointgroup",
+        "expandvertexgroup",
+        "inpointgroup",
+        "invertexgroup",
+        "setpointgroup",
+        "setprimgroup",
+        "setvertexgroup",
+        "addprim",
+        "addprimattrib",
+        "curvearclen",
+        "hasprimattrib",
+        "hedge_prim",
+        "idtoprim",
+        "nametoprim",
+        "pointprims",
+        "pointprimuv",
+        "prim",
+        "prim_attribute",
+        "prim_normal",
+        "primarclen",
+        "primattrib",
+        "primattribsize",
+        "primattribtype",
+        "primattribtypeinfo",
+        "primduv",
+        "primfind",
+        "primhedge",
+        "priminteriorweights",
+        "primintrinsic",
+        "primpoint",
+        "primpoints",
+        "primuv",
+        "primuvconvert",
+        "primvertex",
+        "primvertices",
+        "removeprim",
+        "setprimattrib",
+        "setprimintrinsic",
+        "setprimvertex",
+        "vertexcurveparam",
+        "vertexindex",
+        "vertexprim",
+        "vertexprimindex",
+        "vertexprimuv"
+      ],
+      "official_examples": []
+    },
+    {
+      "id": "setpointgroup",
+      "name": "setpointgroup",
+      "category": "groups",
+      "summary_en": "Adds or removes a point to/from a group in a geometry.",
+      "signatures": [
+        "int setpointgroup(int geohandle, string name, int point_num, int value, string mode=\"set\")"
+      ],
+      "description_en": [],
+      "arguments": [
+        {
+          "name": "geohandle",
+          "description_en": "A handle to the geometry to write to. Currently the only valid value is 0 or geoself, which means the current geometry in a node. (This argument may be used in the future to allow writing to other geometries.)"
+        },
+        {
+          "name": "name",
+          "description_en": "The name of the group to modify."
+        },
+        {
+          "name": "point_num",
+          "description_en": "The point number to add or remove from the group."
+        },
+        {
+          "name": "value",
+          "description_en": "1 to put the point in the group, 0 to remove the point from the group. This is ignored if mode is \"toggle\"."
+        },
+        {
+          "name": "mode",
+          "description_en": "Use \"set\" to set the point’s membership according to the value. Use \"toggle\" to toggle the point’s membership, regardless of the value."
+        }
+      ],
+      "returns_en": "",
+      "related": [
+        "Working with geometry groups in VEX",
+        "setprimgroup",
+        "setvertexgroup",
+        "expandedgegroup",
+        "expandpointgroup",
+        "expandprimgroup",
+        "expandvertexgroup",
+        "inpointgroup",
+        "inprimgroup",
+        "invertexgroup",
+        "npointsgroup",
+        "nprimitivesgroup",
+        "nverticesgroup",
+        "addpoint",
+        "addpointattrib",
+        "haspointattrib",
+        "idtopoint",
+        "nametopoint",
+        "ndcdepth",
+        "nearpoint",
+        "nearpoints",
+        "neighbour",
+        "neighbourcount",
+        "neighbours",
+        "npoints",
+        "planepointdistance",
+        "point",
+        "pointattrib",
+        "pointattribsize",
+        "pointattribtype",
+        "pointattribtypeinfo",
+        "pointhedge",
+        "pointhedgenext",
+        "pointprims",
+        "pointprimuv",
+        "pointvertex",
+        "pointvertices",
+        "primpoint",
+        "primpoints",
+        "ptransform",
+        "removeattrib",
+        "removepoint",
+        "removepointattrib",
+        "removepointgroup",
+        "setpointattrib",
+        "setvertexpoint",
+        "vertexpoint"
+      ],
+      "official_examples": []
+    },
+    {
+      "id": "setprimgroup",
+      "name": "setprimgroup",
+      "category": "groups",
+      "summary_en": "Adds or removes a primitive to/from a group in a geometry.",
+      "signatures": [
+        "int setprimgroup(int geohandle, string name, int prim_num, int value, string mode=\"set\")"
+      ],
+      "description_en": [],
+      "arguments": [
+        {
+          "name": "geohandle",
+          "description_en": "A handle to the geometry to write to. Currently the only valid value is 0 or geoself, which means the current geometry in a node. (This argument may be used in the future to allow writing to other geometries.)"
+        },
+        {
+          "name": "name",
+          "description_en": "The name of the group to modify."
+        },
+        {
+          "name": "prim_num",
+          "description_en": "The primitive number to add or remove from the group."
+        },
+        {
+          "name": "value",
+          "description_en": "1 to put the primitive in the group, 0 to remove the primitive from the group. This is ignored if mode is \"toggle\"."
+        },
+        {
+          "name": "mode",
+          "description_en": "Use \"set\" to set the primitive’s membership according to the value. Use \"toggle\" to toggle the primitive’s membership, regardless of the value."
+        }
+      ],
+      "returns_en": "",
+      "related": [
+        "Working with geometry groups in VEX",
+        "setpointgroup",
+        "setvertexgroup",
+        "expandedgegroup",
+        "expandpointgroup",
+        "expandprimgroup",
+        "expandvertexgroup",
+        "inpointgroup",
+        "inprimgroup",
+        "invertexgroup",
+        "npointsgroup",
+        "nprimitivesgroup",
+        "nverticesgroup",
+        "addprim",
+        "addprimattrib",
+        "curvearclen",
+        "hasprimattrib",
+        "hedge_prim",
+        "idtoprim",
+        "nametoprim",
+        "nprimitives",
+        "pointprims",
+        "pointprimuv",
+        "prim",
+        "prim_attribute",
+        "prim_normal",
+        "primarclen",
+        "primattrib",
+        "primattribsize",
+        "primattribtype",
+        "primattribtypeinfo",
+        "primduv",
+        "primfind",
+        "primhedge",
+        "priminteriorweights",
+        "primintrinsic",
+        "primpoint",
+        "primpoints",
+        "primuv",
+        "primuvconvert",
+        "primvertex",
+        "primvertexcount",
+        "primvertices",
+        "removeprim",
+        "setprimattrib",
+        "setprimintrinsic",
+        "setprimvertex",
+        "vertexcurveparam",
+        "vertexindex",
+        "vertexprim",
+        "vertexprimindex",
+        "vertexprimuv"
+      ],
+      "official_examples": []
+    },
+    {
+      "id": "setvertexgroup",
+      "name": "setvertexgroup",
+      "category": "groups",
+      "summary_en": "Adds or removes a vertex to/from a group in a geometry.",
+      "signatures": [
+        "int setvertexgroup(int geohandle, string name, int prim_num, int vertex_num, int value, string mode=\"set\")"
+      ],
+      "description_en": [
+        "To use a linear vertex index, set the prim_num to the linear vertex number and set vertex_num to -1. Note that this is different from how most other vertex functions work."
+      ],
+      "arguments": [
+        {
+          "name": "geohandle",
+          "description_en": "A handle to the geometry to write to. Currently the only valid value is 0 or geoself, which means the current geometry in a node. (This argument may be used in the future to allow writing to other geometries.)"
+        },
+        {
+          "name": "name",
+          "description_en": "The name of the group to modify."
+        },
+        {
+          "name": "prim_num",
+          "description_en": "The number of the primitive containing the vertex you want to add/remove."
+        },
+        {
+          "name": "vertex_num",
+          "description_en": "The vertex offset on the primitive of the vertex you want to add/remove."
+        },
+        {
+          "name": "value",
+          "description_en": "1 to put the vertex in the group, 0 to remove the vertex from the group. This is ignored if mode is \"toggle\"."
+        },
+        {
+          "name": "mode",
+          "description_en": "Use \"set\" to set the vertex’s membership according to the value. Use \"toggle\" to toggle the vertex’s membership, regardless of the value."
+        }
+      ],
+      "returns_en": "",
+      "related": [
+        "Working with geometry groups in VEX",
+        "setprimgroup",
+        "setpointgroup",
+        "vertexindex",
+        "expandedgegroup",
+        "expandpointgroup",
+        "expandprimgroup",
+        "expandvertexgroup",
+        "inpointgroup",
+        "inprimgroup",
+        "invertexgroup",
+        "npointsgroup",
+        "nprimitivesgroup",
+        "nverticesgroup",
+        "addvertex",
+        "addvertexattrib",
+        "hasvertexattrib",
+        "hedge_postdstvertex",
+        "hex_faceindex",
+        "nvertices",
+        "osd_limitsurfacevertex",
+        "pointvertex",
+        "pointvertices",
+        "primvertex",
+        "primvertexcount",
+        "primvertices",
+        "removevertex",
+        "removevertexattrib",
+        "removevertexgroup",
+        "setprimvertex",
+        "setvertexattrib",
+        "setvertexpoint",
+        "tet_faceindex",
+        "vertex",
+        "vertexattrib",
+        "vertexattribsize",
+        "vertexattribtype",
+        "vertexattribtypeinfo",
+        "vertexcurveparam",
+        "vertexhedge",
+        "vertexnext",
+        "vertexpoint",
+        "vertexprev",
+        "vertexprim",
+        "vertexprimindex",
+        "vertexprimuv"
+      ],
+      "official_examples": []
+    },
+    {
+      "id": "hex_adjacent",
+      "name": "hex_adjacent",
+      "category": "hex",
+      "summary_en": "Returns primitive number of an adjacent hexahedron.",
+      "signatures": [
+        "int hex_adjacent(<geometry>geometry, int primindex, int faceno)"
+      ],
+      "description_en": [
+        "Use hex_faceindex to get the vertex indices of each face of a hexahedron."
+      ],
+      "arguments": [
+        {
+          "name": "<geometry>",
+          "description_en": "When running in the context of a node (such as a wrangle SOP), this argument can be an integer representing the input number (starting at 0) to read the geometry from.\n\nAlternatively, the argument can be a string specifying a geometry file (for example, a .bgeo) to read from. When running inside Houdini, this can be an op:/path/to/sop reference."
+        },
+        {
+          "name": "primindex",
+          "description_en": "The primitive number."
+        },
+        {
+          "name": "faceno",
+          "description_en": "The face on the hexahedron. Ranges from 0 to 5."
+        }
+      ],
+      "returns_en": "The primitive number of the hexahedron attached to the given face. Returns -1 f the primitive is not a hex or doesn’t have an adjacent hexahedron.",
+      "related": [
+        "hex_faceindex",
+        "distance_pointline",
+        "distance_pointray",
+        "distance_pointsegment",
+        "minpos",
+        "nearpoint",
+        "nearpoints",
+        "neighbour",
+        "neighbourcount",
+        "neighbours",
+        "pccone",
+        "pccone_radius",
+        "pcfarthest",
+        "pcfind",
+        "pcfind_radius",
+        "pcline",
+        "pcline_radius",
+        "pcsegment",
+        "pcsegment_radius",
+        "pgfind",
+        "polyneighbours",
+        "ptlined",
+        "surfacedist",
+        "tet_adjacent",
+        "xyzdist"
+      ],
+      "official_examples": []
+    },
+    {
+      "id": "hex_faceindex",
+      "name": "hex_faceindex",
+      "category": "hex",
+      "summary_en": "Returns vertex indices of each face of a hexahedron.",
+      "signatures": [
+        "int hex_faceindex(int faceno, int vtxno)"
+      ],
+      "description_en": [
+        "Returns -1 if an invalid number is specified.",
+        "Returns 0 to 7 to refer to the eight vertices of a generic hexahedron."
+      ],
+      "arguments": [
+        {
+          "name": "faceno",
+          "description_en": "The face on the hexahedron. Ranges from 0 to 5."
+        },
+        {
+          "name": "vtxno",
+          "description_en": "Which vertex on the quadrilateral to return, 0 to 3. Starts with the lowest number and follows Houdini’s winding convention."
+        }
+      ],
+      "returns_en": "",
+      "related": [
+        "hex_adjacent",
+        "addvertex",
+        "addvertexattrib",
+        "hasvertexattrib",
+        "hedge_postdstvertex",
+        "invertexgroup",
+        "nvertices",
+        "nverticesgroup",
+        "osd_limitsurfacevertex",
+        "pointvertex",
+        "pointvertices",
+        "primvertex",
+        "primvertexcount",
+        "primvertices",
+        "removevertex",
+        "removevertexattrib",
+        "removevertexgroup",
+        "setprimvertex",
+        "setvertexattrib",
+        "setvertexgroup",
+        "setvertexpoint",
+        "tet_faceindex",
+        "vertex",
+        "vertexattrib",
+        "vertexattribsize",
+        "vertexattribtype",
+        "vertexattribtypeinfo",
+        "vertexcurveparam",
+        "vertexhedge",
+        "vertexindex",
+        "vertexnext",
+        "vertexpoint",
+        "vertexprev",
+        "vertexprim",
+        "vertexprimindex",
+        "vertexprimuv"
+      ],
+      "official_examples": []
+    }
+  ]
+}

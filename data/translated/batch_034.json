@@ -1,0 +1,218 @@
+{
+ "batch_id": "batch_034",
+ "functions": [
+  {
+   "id": "environment",
+   "summary_zh": "返回环境贴图在给定方向上的颜色。",
+   "description_zh": [
+    "返回环境贴图在 reflect_dir 参数所给方向上的颜色。指定四个方向向量的签名会在由这些向量定义的锥体内对贴图像素进行过滤。除了使用锥体，也可以只给一个反射方向并配合 filter_angle 参数，用角度对贴图进行过滤。",
+    "你也可以用 environment 函数在 IES 光度学灯光贴图中查询强度值，函数会自动应用正确的角度映射。要对 IES 数据做归一化，可把 iesnormalization 模式设为：",
+    "• preserveenergy：保留灯光的总能量输出\n• maxvalue：用表中的最大值做归一化\n• none：不做归一化",
+    "注意\n\n要在物体空间中查询环境贴图，必须先使用 vtransform() 函数对方向向量做变换。",
+    "图像过滤选项",
+    "指定过滤参数的示例：\n\ncolormap(map, u, v, \"smode\", \"decal\", \"tmode\", \"repeat\", \"border\", {.1,1,1});\ncolormap(map, u, v, \"mode\", \"clamp\", \"width\", 1.3);\ncolormap(map, u, v, \"filter\", \"gauss\", \"width\", 1.3, \"mode\", \"repeat\");\n\n如果纹理是 deep .rat 文件，可以用 \"channel\" 关键字参数指定文件中的通道：\n\nstring channelname = \"N\";\ncf = colormap(map, u, v, \"channel\", channelname);\n\n• 当你读取的纹理格式不是 Houdini 原生的 .pic 或 .rat 时，Houdini 会使用 OpenImageIO 从文件中读取图像数据。在这种情况下，下面的一些可变参数可能不起作用。\n• 当 texture 函数求值非 Houdini 格式的纹理时，Houdini 会改用 OpenImageIO 进行纹理求值。虽然许多可变关键字都有对应的取值，但有些关键字在 OpenImageIO 中没有等价功能。默认情况下，OIIO 不会为没有多分辨率图像的图片创建 MIP map。可以通过在 OPENIMAGEIO_IMAGECACHE_OPTIONS 环境变量的内容中添加 automip=1 来开启该功能。没有 MIP map 时，模糊和过滤可能无法按预期工作。你也可以用 OPENIMAGEIO_IMAGECACHE_OPTIONS 覆盖 OIIO 用于缓存的内存量。默认情况下，Houdini 会把缓存内存设为物理内存的 1/8；如果设置了 OPENIMAGEIO_IMAGECACHE_OPTIONS 变量，它会覆盖这个计算出的缓存大小。"
+   ],
+   "arguments_zh": [
+    "repeat 或 periodic\n\n图像映射会在 0 到 1 范围之外重复。基本上，纹理坐标的整数部分会被忽略。这是默认值。\n\nclamp 或 edge 或 streak\n\n纹理坐标会被钳制到 0 到 1 的范围。这会使范围外的求值使用图像最靠近边缘处的颜色（边界像素会在范围外被拉伸）。\n\nblack 或 decal 或 color\n\n0 到 1 范围外的坐标会求值为边界颜色（而不是图像中的颜色）。边界颜色默认为黑色（即 0）。",
+    "（又名 swrap）指定 u 坐标超出 0 到 1 范围时的行为。取值与 wrap 相同。",
+    "（又名 twrap）指定 v 坐标超出 0 到 1 范围时的行为。取值与 wrap 相同。",
+    "指定使用 Black/Decal/Color 环绕方式时的边界颜色。对 OpenImageIO 格式无效。",
+    "指定找不到贴图时要使用的颜色。如果不提供该参数，颜色由 HOUDINI_DEFAULT_TEXTURE_COLOR 环境变量决定。",
+    "为包含多个色彩平面（例如 diffuse_indirect 或 N）的纹理指定颜色通道。对于 ptex 图像，它指定第一个通道的索引（例如 0 或 4）。",
+    "在 x 和 y 方向上做模糊。模糊量以图像尺寸的百分比衡量——模糊 0.1 会模糊图像宽度的 10%。如果需要在两个方向上使用不同的模糊量，请用 xblur 和 yblur。",
+    "（又名 ublur、sblur）x 图像方向上的模糊量。",
+    "（又名 vblur、tblur）y 图像方向上的模糊量。",
+    "按浮点像素数模糊纹理。对 OpenImageIO 格式无效。\n\nCf = texture(\"map.rat\", ss, tt, \"pixelblur\", 2.0);",
+    "在 X 方向上按浮点像素数模糊纹理。",
+    "在 Y 方向上按浮点像素数模糊纹理。",
+    "指定求值时使用的抗锯齿过滤器类型。\n\n对于 Houdini 原生格式，该值应为字符串，取以下之一：\n\n\"point\"\n\n点采样（即不做过滤）\n\n\"box\"\n\n盒式过滤器（默认）\n\n\"gauss\"\n\n高斯过滤器\n\n\"bartlett\"\n\nBartlett/三角过滤器\n\n\"sinc\"\n\nSinc 锐化过滤器\n\n\"hanning\"\n\nHanning 过滤器\n\n\"blackman\"\n\nBlackman 过滤器\n\n\"catrom\"\n\nCatmull-Rom 过滤器\n\n对于其他所有格式（由 OpenImageIO 加载），指定 \"point\" 过滤器会把 OIIO 的插值模式设为 \"closest\" 并禁用 MIP 映射；任何其他值则使用 OIIO 的 smart-bicubic 插值。可以用下面的 \"filtermode\" 可变参数做更精细的控制。",
+    "（又名 ufilter、sfilter）指定 X 方向的过滤器。过滤器种类与 filter 相同。",
+    "（又名 vfilter、tfilter）指定 Y 方向的过滤器。过滤器种类与 filter 相同。",
+    "对于 Houdini 原生格式，VEX 还支持更简单的过滤方式。filtermode 可以设为：\n\nfilter\n\n使用 filter 关键字参数指定的过滤器。\n\nbilinear\n\n使用简单的双线性过滤。这是最快的专用过滤模式，但过滤质量最低。\n\nbiquadratic\n\n使用简单的二次过滤（三阶过滤）。\n\nbicubic\n\n使用简单的双三次过滤。\n\n当 filtermode 设为 bilinear、biquadratic 或 bicubic 时，若干参数（如 filter 和 width）会被忽略，改用固定的插值过滤器。其他参数（特别是 lerp 和 blur 关键字）仍然有效。\n\n对于其他所有格式（由 OpenImageIO 加载），可以把 filtermode 设为 \"filter\"（见上面的 \"filter\"）、\"bilinear\"、\"biquadratic\" 或 \"bicubic\"。",
+    "对于 Houdini 原生格式，设置 X 和 Y 两个方向的过滤器宽度。\n\n对于其他所有格式（由 OpenImageIO 加载），设置 OIIO 的 swidth 和 twidth 选项。",
+    "（又名 uwidth、swidth）X 方向的过滤器宽度。",
+    "（又名 vwidth、twidth）Y 方向的过滤器宽度。",
+    "Z 方向的过滤器宽度（用于 shadow map）。与其他宽度参数不同，它以世界空间单位衡量。",
+    "计算抗锯齿信息时是否使用导数外插。导数外插默认开启。该参数应为 0 或 1。",
+    "对于 Houdini 原生格式，指定 RAT 文件是否在不同 MIP 级别之间插值。默认关闭。开启插值有助于消除访问 .rat 文件不同 MIP 级别时的突变，但纹理求值结果会略微更柔和（更模糊），耗时也更多。\n\n该参数有四个可选值。\n\n0\n\n禁用 MIP map 插值（最快）。\n\n1\n\n近似 MIP map 插值（较快）。\n\n2\n\n高质量 MIP map 插值（较慢，但质量更高）。\n\n3\n\n各向异性 MIP map 插值（最慢，但质量最高）。目前 .rat 格式不支持（会退回到 2）。\n\n对于其他所有格式（由 OpenImageIO 加载），0 表示单 MIP 级别，1 和 2 表示三线性插值，3 表示各向异性插值。",
+    "指定 deep shadow map 的深度插值模式，用于控制贴图在两个 z 记录之间采样时返回的不透明度值。\n\n该参数必须是字符串。\n\ndiscrete\n\n（默认）返回采样点之前的第一个 z 记录。\n\nlinear\n\n对采样点前后两个 z 记录的不透明度做线性插值。\n\n关于两种模式的区别，参见 deep shadow maps。",
+    "对体积 deep shadow map 求值时，开启不透明度的 Beer-Lambert 插值。Beer-Lambert 更准确，但插值开销更大。\n\n该参数应为 0 或 1。",
+    "指定纹理存储时使用的色彩空间。访问纹理值时会按需从该空间转换到线性空间用于渲染。\n\nauto\n\n（默认）根据文件推断源色彩空间。目前对 8 位纹理假定为 sRGB，其他纹理假定为线性。\n\nlinear\n\n转换到线性空间。目前只影响 8 位纹理，其他纹理会被认为已处于线性空间。用于 bump 或 displacement 的纹理若需要强制按线性解释，可用该选项。\n\nsRGB\n\n无论纹理的位深或通道数如何，都强制从 sRGB 色彩空间转换到线性空间。\n\nrec709\n\n从 Rec709 色彩空间转换到线性空间。\n\ngamma22\n\n从 Gamma 2.2 色彩空间转换到线性空间。\n\nraw\n\n不对贴图颜色做任何转换\n\nsrccolorspace 参数也可以是 OpenColorIO 已知的任意色彩空间。",
+    "使用 Ptex 纹理贴图时，face 参数用于指定 ptexture 查询所用的面。对 OpenImageIO 格式无效。",
+    "使用 Ptex 纹理时，多边形上的隐式纹理坐标（与 face 结合）会被用作纹理查询的插值参数。不过不同软件对环绕方向（winding）和朝向的理解可能不同。该关键字参数可以控制 Houdini 多边形朝向的解释方式。ptexorient 接受一个由位域组成的整数：\n\n• 位 0×01：对 s 坐标取补\n• 位 0×02：对 t 坐标取补\n• 位 0×04：交换 s 和 t 坐标\n\n例如，值为 6（0×4|0×2）等价于调用 texture(map, 1-t, s) 而不是 texture(map, s, t)。\n\nptexorient 默认为 0，这与 http://ptex.us 上的示例配合正常。\n\n对 OpenImageIO 格式无效。",
+    "选择通过 environment() 函数查询时，对 IES 贴图输出值做归一化的不同方法。\n\nnone\n\n使用原始值，按文件头中的 candela 乘数缩放。\n\nmaxvalue\n\n（默认）按最大值归一化。这是 mantra 默认灯光 shader 使用的传统行为。\n\npreserveenergy\n\n按在覆盖角度上积分得到的值归一化，这样 IES 剖面只影响灯光的形状，同时保留其整体能量输出。"
+   ],
+   "returns_zh": "",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "用环境贴图查询反射方向颜色",
+     "code": "// Shader/Surface VEX（也可在 Detail Wrangle 里预览）\n// 用反射方向查询环境贴图，得到该方向上的颜色\nstring envmap = \"C:/Textures/studio_env.rat\";\nvector dir = normalize(v@P);                       // 简单的观察/反射方向\nvector col = environment(envmap, dir,\n                         \"filter\", \"gauss\", \"width\", 1.3,\n                         \"wrap\", \"repeat\");\nv@Cd = col;                                        // 输出到 Cd 便于观察\nprintf(\"env color: %g %g %g\\n\", col.x, col.y, col.z);\n",
+     "note_zh": "在 Detail Wrangle 中用一个方向向量查询环境贴图，并用 filter、width、wrap 控制采样质量；若要按物体空间查询，需先用 vtransform() 变换方向向量。"
+    }
+   ]
+  },
+  {
+   "id": "expand_udim",
+   "summary_zh": "执行 UDIM 或 UVTILE 纹理文件名展开。",
+   "description_zh": [
+    "该函数与 texprintf 类似，但有两处重要区别：",
+    "• 没有可变打印参数，只执行 UDIM/UVTILE 展开。\n• 如果执行了 UDIM/UVTILE 展开，函数会检查纹理是否存在且可访问。"
+   ],
+   "arguments_zh": [
+    "要转换为 UDIM 瓦片规格的纹理坐标。",
+    "文件路径。路径中的特殊字符序列会根据给定的 UV 坐标展开成 UDIM 标识符。特殊转换序列包括：\n\n%(UDIM)d 或 <UDIM>  UDIM 坐标，按 1000 + int(u)+1 + int(v)*10 计算\n%(U)d  UVTILE 风格的 u 坐标（int(u)+1）\n%(V)d  UVTILE 风格的 v 坐标（int(v)+1）\n%(UVTILE)d 或 <UVTILE>  以 u%d_v%d 的形式同时展开 u 和 v 坐标。\n\n用于纹理标识的 d 转换说明符可以通过字段修饰符修改，例如 %(U)02d 或 %(V)04d。",
+    "通常函数会检查展开后的路径是否存在且可读。如果传入 \"checkfile\", 0 这一对参数，函数将跳过该检查。"
+   ],
+   "returns_zh": "替换了所有 UDIM 控制序列后的路径。\n\n如果展开后的文件路径不存在或不可读，函数会返回空字符串，除非你通过 checkfile 可变参数关闭了检查。",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "把 UV 展开成 UDIM 贴图路径",
+     "code": "// Detail Wrangle（Run Over: Detail）\n// 同一套 UV 展开成 2x2 范围内各 UDIM 瓦片的贴图路径\nstring pattern = \"/path/to/textures/diffuse.<UDIM>.rat\";\nfor (int row = 0; row < 2; row++) {\n    for (int col = 0; col < 2; col++) {\n        float u = col + 0.5;                       // 落在瓦片中心\n        float v = row + 0.5;\n        // checkfile 0：即使文件不存在也返回展开后的路径\n        string file = expand_udim(u, v, pattern, \"checkfile\", 0);\n        printf(\"u=%g v=%g -> %s\\n\", u, v, file);\n    }\n}\n",
+     "note_zh": "用 u/v 坐标把 <UDIM> 占位符展开成具体贴图路径；checkfile 0 让文件不存在时也返回路径。"
+    }
+   ]
+  },
+  {
+   "id": "has_udim",
+   "summary_zh": "检测字符串中是否包含 UDIM 或 UVTILE 模式。",
+   "description_zh": [],
+   "arguments_zh": [],
+   "returns_zh": "",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "批量检测路径是否含 UDIM 占位符",
+     "code": "// Detail Wrangle（Run Over: Detail）\n// 检查几个贴图路径是否包含 UDIM/UVTILE 占位符\nstring patterns[] = {\"diffuse.<UDIM>.rat\",\n                     \"diffuse_1001.rat\",\n                     \"beauty.%(UVTILE)d.exr\"};\nint total = 0;\nforeach (string p; patterns) {\n    int hit = has_udim(p);                         // 1 = 含占位符\n    printf(\"%s -> %d\\n\", p, hit);\n    total += hit;\n}\nprintf(\"共 %d 个路径包含 UDIM/UVTILE 占位符\\n\", total);\n",
+     "note_zh": "遍历若干贴图路径，判断是否包含 <UDIM> 或 %(UVTILE)d 占位符，并统计数量。"
+    }
+   ]
+  },
+  {
+   "id": "importance_remap",
+   "summary_zh": "按重要性采样把纹理坐标重映射到贴图中的新坐标，以优化对较亮区域的采样。",
+   "description_zh": [
+    "该函数基于纹理的重要性采样，把纹理坐标重映射为新的纹理坐标。"
+   ],
+   "arguments_zh": [
+    "用作重采样引导的纹理贴图文件名。",
+    "各分量应在 0 到 1 之间。函数会重映射这些坐标，使输入纹理中更“重要”的区域（即更亮的区域）获得更多采样。",
+    "在为重要性采样建立查找表时，函数会重采样纹理以便更快求值。该参数会限制重采样贴图的分辨率。视用途而定，重要性采样表的分辨率通常远小于源图像，也不会有可察觉的损失。\n\n值为 0（默认）表示沿用原始纹理尺寸。\n\n注意\n\n最好限制查找表大小，因为重要性采样通常不需要很高分辨率，而大纹理会生成巨大的 LUT。"
+   ],
+   "returns_zh": "重映射后的纹理坐标。",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "按贴图重要性重映射纹理坐标",
+     "code": "// Detail Wrangle（Run Over: Detail）\nstring map = \"/path/to/textures/brightness.rat\";\nvector2 uv = set(0.3, 0.7);                        // 原始坐标，0-1\n// 按贴图亮度重映射：亮区会获得更多采样\nvector2 uv2 = importance_remap(map, uv, \"maxres\", 512);\nvector col = texture(map, uv2.x, uv2.y);\nv@Cd = col;\nprintf(\"uv %g %g -> %g %g\\n\", uv.x, uv.y, uv2.x, uv2.y);\n",
+     "note_zh": "把 0-1 的 UV 按贴图亮度重映射后再采样，使亮区获得更多采样；maxres 限制查找表分辨率。"
+    }
+   ]
+  },
+  {
+   "id": "ptexture",
+   "summary_zh": "从 ptex 纹理贴图中计算一个经过滤的采样。请改用 texture。",
+   "description_zh": [
+    "该函数已废弃，因为 ptex 支持已经整合进 texture() 函数。",
+    "可选参数",
+    "关键字与取值：\n\nchannel\n\n一个整数值，指定使用 ptex 图像的哪个通道。\n\nfilter\n\n过滤器名称。\n\nsharp\n\n一个浮点值，指定过滤器锐度。它只对 bicubic 过滤器有效，范围为 0 到 1（默认 1.0）。\n\nlerp\n\n布尔值，指定是否在 Mip map 之间插值。默认 true。\n\nblur\n\n求值时使用的纹理模糊量（默认 0）。\n\nwidth\n\n求值时使用的纹理宽度（默认 1）。"
+   ],
+   "arguments_zh": [],
+   "returns_zh": "",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "从 ptex 贴图采样单个 face",
+     "code": "// Detail Wrangle（Run Over: Detail）\n// ptexture 已废弃，ptex 采样请优先用 texture()；这里演示老资产用法\nstring ptexmap = \"/path/to/surface.ptx\";\nint face = 0;                                      // ptex 的 face id\nfloat s = 0.5, t = 0.5;                            // 面内参数坐标\nvector4 col = ptexture(ptexmap, face, s, t,\n                       \"channel\", 0, \"lerp\", 1);\nprintf(\"ptex color: %g %g %g\\n\", col.x, col.y, col.z);\n",
+     "note_zh": "对一个 ptex face 采样颜色；该函数已废弃，ptex 贴图建议改用 texture()。"
+    }
+   ]
+  },
+  {
+   "id": "distance",
+   "summary_zh": "返回两点之间的距离。",
+   "description_zh": [
+    "如果需要平方距离，请使用 distance2，而不是用该函数的结果再做 pow。"
+   ],
+   "arguments_zh": [],
+   "returns_zh": "",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "计算首尾两点的距离",
+     "code": "// Detail Wrangle（Run Over: Detail）\n// 取输入 0 的首尾两个 point，求它们之间的直线距离\nvector a = point(0, \"P\", 0);\nvector b = point(0, \"P\", npoints(0) - 1);\nfloat d = distance(a, b);\nf@distance = d;                                    // Detail 属性，方便观察\n",
+     "note_zh": "读取输入 0 的首尾两个 point，计算它们之间的直线距离并写入 detail 属性。"
+    }
+   ]
+  },
+  {
+   "id": "distance2",
+   "summary_zh": "返回两点之间的平方距离。",
+   "description_zh": [
+    "该函数返回平方距离。要得到实际距离，请使用 distance。"
+   ],
+   "arguments_zh": [],
+   "returns_zh": "",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "计算两点平方距离并还原距离",
+     "code": "// Detail Wrangle（Run Over: Detail）\nvector a = point(0, \"P\", 0);\nvector b = point(0, \"P\", npoints(0) - 1);\nfloat d2 = distance2(a, b);                        // 平方距离，省一次开方\nfloat d = sqrt(d2);                                // 需要真实距离时再开方\nf@dist2 = d2;\nf@dist = d;\n",
+     "note_zh": "先求平方距离再开方，避免额外调用 pow；平方距离本身常用于比较远近。"
+    }
+   ]
+  },
+  {
+   "id": "getbbox",
+   "summary_zh": "把几何体包围盒的最小角和最大角分别写入两个向量。",
+   "description_zh": [],
+   "arguments_zh": [
+    "在节点上下文（例如 wrangle SOP）中运行时，该参数可以是一个整数，表示要读取的输入编号（从 0 开始）。\n\n也可以是一个字符串，指定要读取的几何文件（例如 .bgeo）。在 Houdini 内部运行时，还可以是 op:/path/to/sop 引用。"
+   ],
+   "returns_zh": "",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "读取输入几何体的包围盒",
+     "code": "// Detail Wrangle（Run Over: Detail）\nvector bmin, bmax;\ngetbbox(0, bmin, bmax);                            // 输入 0 的包围盒\nvector size = bmax - bmin;\nvector center = (bmin + bmax) * 0.5;\nprintf(\"min %g %g %g\\n\", bmin.x, bmin.y, bmin.z);\nprintf(\"size %g %g %g\\n\", size.x, size.y, size.z);\nv@bbox_center = center;\n",
+     "note_zh": "通过输出参数取得输入 0 包围盒的最小/最大角，再求尺寸与中心。"
+    }
+   ]
+  },
+  {
+   "id": "getbbox_center",
+   "summary_zh": "返回几何体包围盒的中心。",
+   "description_zh": [],
+   "arguments_zh": [
+    "在节点上下文（例如 wrangle SOP）中运行时，该参数可以是一个整数，表示要读取的输入编号（从 0 开始）。\n\n也可以是一个字符串，指定要读取的几何文件（例如 .bgeo）。在 Houdini 内部运行时，还可以是 op:/path/to/sop 引用。"
+   ],
+   "returns_zh": "",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "获取包围盒中心",
+     "code": "// Detail Wrangle（Run Over: Detail）\nvector c = getbbox_center(0);                      // 输入 0 包围盒中心\nv@bbox_center = c;\n// 也可以只取某个 prim group 的包围盒中心\n// vector c2 = getbbox_center(0, \"group1\");\nprintf(\"bbox center: %g %g %g\\n\", c.x, c.y, c.z);\n",
+     "note_zh": "直接取得输入 0 包围盒的中心点；也可以传入 prim group 名只统计该组。"
+    }
+   ]
+  },
+  {
+   "id": "getbbox_max",
+   "summary_zh": "返回几何体包围盒的最大角。",
+   "description_zh": [],
+   "arguments_zh": [
+    "在节点上下文（例如 wrangle SOP）中运行时，该参数可以是一个整数，表示要读取的输入编号（从 0 开始）。\n\n也可以是一个字符串，指定要读取的几何文件（例如 .bgeo）。在 Houdini 内部运行时，还可以是 op:/path/to/sop 引用。"
+   ],
+   "returns_zh": "",
+   "example_notes_zh": [],
+   "generated_examples": [
+    {
+     "title_zh": "结合中心求包围盒半尺寸",
+     "code": "// Detail Wrangle（Run Over: Detail）\nvector c = getbbox_center(0);\nvector mx = getbbox_max(0);                        // 包围盒最大角\nvector half = mx - c;                              // 半尺寸\nf@half_x = half.x;\nf@half_y = half.y;\nprintf(\"max %g %g %g\\n\", mx.x, mx.y, mx.z);\n",
+     "note_zh": "取包围盒最大角与中心，相减得到半尺寸，常用于归一化或缩放几何体。"
+    }
+   ]
+  }
+ ]
+}

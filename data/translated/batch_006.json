@@ -1,0 +1,323 @@
+{
+  "batch_id": "batch_006",
+  "functions": [
+    {
+      "id": "removedetailattrib",
+      "summary_zh": "从几何体上删除 detail attribute。",
+      "description_zh": [
+        "如果在运行之前无法确定 attribute 的类别，请改用 removeattrib。"
+      ],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "创建并删除 detail attribute",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 先用 adddetailattrib 建一个 detail attribute，再按名字删除\nint made = adddetailattrib(0, \"my_total\", 0.0);\nint removed = removedetailattrib(0, \"my_total\");\nprintf(\"made=%d removed=%d\\n\", made, removed);\n// 删除后检查一次，确认这个 attribute 已经不存在\nif (!hasdetailattrib(0, \"my_total\")) {\n    printf(\"my_total 已从 detail 上删除\\n\");\n}\n",
+          "note_zh": "在 detail 上创建 my_total 后立即删除；removedetailattrib 成功时返回 geohandle（0），失败返回 -1，最后用 hasdetailattrib 验证结果。"
+        }
+      ]
+    },
+    {
+      "id": "removeedgegroup",
+      "summary_zh": "从几何体上删除 edge group。",
+      "description_zh": [
+        "如果在运行之前无法确定组的类别，请改用 removeattrib。"
+      ],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "删除上游创建的 edge group",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// edge group 一般由上游的 Group 节点生成，这里按名字删除\nstring group_name = \"seams\";\nint removed = removeedgegroup(0, group_name);\nif (removed >= 0) {\n    printf(\"已删除 edge group：%s\\n\", group_name);\n} else {\n    // 组不存在或删除失败时返回 -1\n    printf(\"geometry 上没有 %s 这个 edge group\\n\", group_name);\n}\n",
+          "note_zh": "edge group 不能用 @ 语法直接创建，所以示例假定上游已经建好 seams 组；成功时返回 0，组不存在时返回 -1。"
+        }
+      ]
+    },
+    {
+      "id": "removepointattrib",
+      "summary_zh": "从几何体上删除 point attribute。",
+      "description_zh": [
+        "如果在运行之前无法确定 attribute 的类别，请改用 removeattrib。"
+      ],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "删除临时 point attribute",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 先给 0 号点写一个临时 point attribute，再把它删掉\nif (npoints(0) > 0) {\n    setpointattrib(0, \"tmp_weight\", 0, 1.0);\n    int removed = removepointattrib(0, \"tmp_weight\");\n    printf(\"removed = %d\\n\", removed);\n    // 删除后该 attribute 不再存在于任何点上\n    printf(\"has = %d\\n\", haspointattrib(0, \"tmp_weight\"));\n}\n",
+          "note_zh": "用 setpointattrib 临时创建 tmp_weight 后立刻删除，避免残留 attribute 影响下游节点；成功返回 0，失败返回 -1。"
+        }
+      ]
+    },
+    {
+      "id": "removepointgroup",
+      "summary_zh": "从几何体上删除 point group。",
+      "description_zh": [
+        "如果在运行之前无法确定组的类别，请改用 removeattrib。"
+      ],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "创建并删除 point group",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 用 setpointgroup 建一个临时点组，再用 removepointgroup 删除\nif (npoints(0) > 0) {\n    setpointgroup(0, \"tmpgroup\", 0, 1);\n    int removed = removepointgroup(0, \"tmpgroup\");\n    printf(\"removed = %d\\n\", removed);\n    // 组已删除，因此 inpointgroup 返回 0\n    printf(\"inpointgroup = %d\\n\", inpointgroup(0, \"tmpgroup\", 0));\n}\n",
+          "note_zh": "先让 0 号点加入 tmpgroup，再删除整个组；删除后 inpointgroup 查询同一组会返回 0，便于确认组已经不存在。"
+        }
+      ]
+    },
+    {
+      "id": "removeprimattrib",
+      "summary_zh": "从几何体上删除 primitive attribute。",
+      "description_zh": [
+        "如果在运行之前无法确定 attribute 的类别，请改用 removeattrib。"
+      ],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "删除临时 prim attribute",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 给 0 号 prim 写一个整型 attribute，再按名字删除\nif (nprimitives(0) > 0) {\n    setprimattrib(0, \"tmp_flag\", 0, 1);\n    int removed = removeprimattrib(0, \"tmp_flag\");\n    printf(\"removed = %d\\n\", removed);\n    printf(\"has = %d\\n\", hasprimattrib(0, \"tmp_flag\"));\n}\n",
+          "note_zh": "prim attribute 按名字整体删除，作用于所有 prim；删除后 hasprimattrib 返回 0。成功时函数返回 geohandle（0），失败返回 -1。"
+        }
+      ]
+    },
+    {
+      "id": "removeprimgroup",
+      "summary_zh": "从几何体上删除 primitive group。",
+      "description_zh": [
+        "如果在运行之前无法确定组的类别，请改用 removeattrib。"
+      ],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "创建并删除 prim group",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 用 setprimgroup 建临时 prim 组，然后用 removeprimgroup 删除\nif (nprimitives(0) > 0) {\n    setprimgroup(0, \"tmpprims\", 0, 1);\n    int removed = removeprimgroup(0, \"tmpprims\");\n    printf(\"removed = %d\\n\", removed);\n}\n",
+          "note_zh": "示例只让 0 号 prim 加入 tmpprims，再删除整个组；返回值 0 表示成功，-1 表示 geometry 上没有该组。"
+        }
+      ]
+    },
+    {
+      "id": "removevertexattrib",
+      "summary_zh": "从几何体上删除 vertex attribute。",
+      "description_zh": [
+        "如果在运行之前无法确定 attribute 的类别，请改用 removeattrib。"
+      ],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "删除临时 vertex attribute",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 给 0 号 prim 的首个 vertex 写一个临时 attribute，再删除它\nif (nprimitives(0) > 0 && nvertices(0) > 0) {\n    setvertexattrib(0, \"tmp_val\", 0, 0, 1.0);\n    int removed = removevertexattrib(0, \"tmp_val\");\n    printf(\"removed = %d\\n\", removed);\n    printf(\"has = %d\\n\", hasvertexattrib(0, \"tmp_val\"));\n}\n",
+          "note_zh": "setvertexattrib 的 prim_num 与 vertex_num 用来定位顶点，这里用 0 号 prim 的 0 号顶点；删除后 hasvertexattrib 返回 0。"
+        }
+      ]
+    },
+    {
+      "id": "removevertexgroup",
+      "summary_zh": "从几何体上删除 vertex group。",
+      "description_zh": [
+        "如果在运行之前无法确定组的类别，请改用 removeattrib。"
+      ],
+      "arguments_zh": [],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "创建并删除 vertex group",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 用 setvertexgroup 建临时 vertex 组，再整组删除\nif (nprimitives(0) > 0 && nvertices(0) > 0) {\n    setvertexgroup(0, \"tmpvtx\", 0, 0, 1);\n    int removed = removevertexgroup(0, \"tmpvtx\");\n    printf(\"removed = %d\\n\", removed);\n    // 组已删除，顶点不再属于该组\n    printf(\"invertexgroup = %d\\n\", invertexgroup(0, \"tmpvtx\", 0));\n}\n",
+          "note_zh": "vertex 组按 prim_num + vertex_num 定位成员；删除组后 invertexgroup 查询返回 0，成功返回 0，失败返回 -1。"
+        }
+      ]
+    },
+    {
+      "id": "setattrib",
+      "summary_zh": "把 attribute 值写入几何体。",
+      "description_zh": [
+        "如果事先知道 attribute 的类别，使用 setdetailattrib、setprimattrib、setpointattrib 或 setvertexattrib 可能更快。",
+        "成功时返回 geohandle 的值，失败时返回 -1。",
+        "注意\n\n如果 attribute 不存在，此函数会以零、空字符串或空数组作为默认值来创建它。如果要控制数值 attribute 的默认值，请在设置之前使用 addattrib。\n\n如果 attribute 尚不存在，对于 Cd、orient 等标准名称，其 type info 会被自动设置。如果要控制数值 attribute 的 type info，请在设置之前使用 setattribtypeinfo。"
+      ],
+      "arguments_zh": [
+        "要写入的几何体句柄。目前唯一有效的值是 0 或 geoself，表示节点中的当前几何体。（此参数将来可能用于写入其他几何体。）",
+        "取 \"detail\"（或 \"global\"）、\"point\"、\"prim\"（或 \"primitive\"）或 \"vertex\" 之一。\n\n也可以使用 \"primgroup\"、\"pointgroup\" 或 \"vertexgroup\" 来从组中读取。",
+        "要更改的 attribute 名称。",
+        "要更改 attribute 所在的 point 或 primitive 编号。\n\n对于 detail attribute，将此参数设为 0（对 detail attribute 会忽略此参数）。\n\n对于 vertex attribute，将此参数设为包含该 vertex 的 primitive 编号。",
+        "对于 vertex attribute，这是 element_num 所指定 primitive 上该 vertex 的编号。\n\n要使用线性 vertex 索引，请将 element_num 设为 -1，并在此处填入线性 vertex 索引。\n\n对于其他 detail、primitive 或 point attribute，将此参数设为 0（这些情况下会忽略此参数）。",
+        "要设置的值。如果此参数的类型与 attribute 类型不兼容，设置将失败，函数返回 -1。\n\n注意在单个 VEX 程序中，同一个 attribute 只能写入一种类型，即不能混写 float 和 integer。这可能会造成意外：像 1 这样的字面量会被当作整数写入，因此在之前写过 float 的情况下会被忽略。",
+        "(可选) 如果给出，此参数控制函数如何修改 attribute 中已有的值。\n\n\"set\" 用给定值覆盖 attribute。\"add\" 把值加到 attribute 上。\"min\"、\"minimum\" 把 attribute 设为它自身与该值中的较小者。\"max\"、\"maximum\" 把 attribute 设为它自身与该值中的较大者。\"mult\"、\"multiply\" 把 attribute 乘以该值；对于矩阵执行矩阵乘法，对于向量逐分量相乘。\"toggle\" 切换 attribute，与源值无关，适合切换组中的成员关系。\"append\" 适用于 string、dict 和数组 attribute；对于字符串和数组，把源值追加到原值末尾，对于字典，用源字典更新原字典并替换所有匹配的键。"
+      ],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "用通用接口写 point 与 detail attribute",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// attribclass 决定写哪一层；point 用 element_num 定位点\nif (npoints(0) > 0) {\n    int a = setattrib(0, \"point\", \"weight\", 0, 0, 1.5, \"set\");\n    printf(\"point weight = %d\\n\", a);\n}\n// detail 忽略 element_num 与 vertex_num，mode 缺省为 \"set\"\nint b = setattrib(0, \"detail\", \"frame_label\", 0, 0, \"cached\");\nprintf(\"detail label = %d\\n\", b);\n",
+          "note_zh": "同一个函数用 attribclass 切换类别：point/prim 用 element_num 定位元素，vertex 用 element_num + vertex_num 定位，detail 则忽略这两个参数。成功时返回 0。"
+        }
+      ]
+    },
+    {
+      "id": "setattribtypeinfo",
+      "summary_zh": "设置 geometry 中某个 attribute 的语义（type info）。",
+      "description_zh": [],
+      "arguments_zh": [
+        "要写入的几何体句柄。目前唯一有效的值是 0 或 geoself，表示节点中的当前几何体。（此参数将来可能用于写入其他几何体。）",
+        "取 \"detail\"（或 \"global\"）、\"point\"、\"prim\"（或 \"primitive\"）或 \"vertex\" 之一。\n\n也可以使用 \"primgroup\"、\"pointgroup\" 或 \"vertexgroup\" 来从组中读取。",
+        "要更改变换信息的 attribute 名称。",
+        "attribute 的含义，transform 节点据此决定如何修改该 attribute。取值如下：\n\n\"none\" 不做变换。\"point\" 应用缩放、旋转和平移。\"hpoint\" 对这个 vector4 应用缩放、旋转和平移。\"vector\" 应用缩放和旋转，但不应用平移。\"normal\" 应用旋转，并以逆转置应用缩放。\"color\" 不做变换。\"matrix\" 对这个矩阵应用缩放、旋转和平移。\"quaternion\" 应用旋转。\"indexpair\" 不做变换。\"integer\" 点在平均时不混合该值。\"integer-blend\" 是点在平均时会混合的整数值。\"texturecoord\" 不做变换，并在插值时尽量保留接缝；此类型的 attribute 会出现在 UV 视口菜单中。"
+      ],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "声明 attribute 的语义为 color",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 先建一个 vector attribute，再声明它的含义为 color\nif (npoints(0) > 0) {\n    setpointattrib(0, \"tint\", 0, set(1, 0, 0));\n    // color 类型不会被 transform 节点变换\n    int ok = setattribtypeinfo(0, \"point\", \"tint\", \"color\");\n    printf(\"setattribtypeinfo = %d\\n\", ok);\n    // 读回确认 type info 已经生效\n    printf(\"typeinfo = %s\\n\", attribtypeinfo(0, \"point\", \"tint\"));\n}\n",
+          "note_zh": "tint 原本是普通 vector，声明为 color 后 transform 类节点会跳过它；用 attribtypeinfo 可以读回当前语义，结果应为 color。"
+        }
+      ]
+    },
+    {
+      "id": "setdetailattrib",
+      "summary_zh": "设置 geometry 上的 detail attribute。",
+      "description_zh": [
+        "如果事先不知道 attribute 的类别，请使用 setattrib。",
+        "成功时返回 geohandle 的值，失败时返回 -1。",
+        "注意\n\n如果 attribute 不存在，此函数会以零、空字符串或空数组作为默认值来创建它。如果要控制数值 attribute 的默认值，请在设置之前使用 addattrib。\n\n如果 attribute 尚不存在，对于 Cd、orient 等标准名称，其 type info 会被自动设置。如果要控制数值 attribute 的 type info，请在设置之前使用 setattribtypeinfo。"
+      ],
+      "arguments_zh": [
+        "要写入的几何体句柄。目前唯一有效的值是 0 或 geoself，表示节点中的当前几何体。（此参数将来可能用于写入其他几何体。）",
+        "要在 detail 上设置的 attribute。",
+        "要将 attribute 设置成的值。\n\n注意在单个 VEX 程序中，同一个 attribute 只能写入一种类型，即不能混写 float 和 integer。这可能会造成意外：像 1 这样的字面量会被当作整数写入，因此在之前写过 float 的情况下会被忽略。",
+        "(可选) 如果给出，此参数控制函数如何修改 attribute 中已有的值。\n\n\"set\" 用给定值覆盖 attribute。\"add\" 把值加到 attribute 上。\"min\"、\"minimum\" 把 attribute 设为它自身与该值中的较小者。\"max\"、\"maximum\" 把 attribute 设为它自身与该值中的较大者。\"mult\"、\"multiply\" 把 attribute 乘以该值；对于矩阵执行矩阵乘法，对于向量逐分量相乘。\"toggle\" 切换 attribute，与源值无关，适合切换组中的成员关系。\"append\" 适用于 string、dict 和数组 attribute；对于字符串和数组，把源值追加到原值末尾，对于字典，用源字典更新原字典并替换所有匹配的键。"
+      ],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "累加 detail 计数器并写字符串",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 用 add 模式累加 detail attribute，再用 set 模式写字符串\nsetdetailattrib(0, \"counter\", 1.0, \"add\");\nsetdetailattrib(0, \"counter\", 2.5, \"add\");\nsetdetailattrib(0, \"label\", \"cached\", \"set\");\n// 用带默认值的 detailattrib 读回，返回类型由默认值决定\nfloat counter = detailattrib(0, \"counter\", 0.0);\nstring label = detailattrib(0, \"label\", \"\");\nprintf(\"counter = %g, label = %s\\n\", counter, label);\n",
+          "note_zh": "第一次写入时 attribute 不存在，会以默认值 0 自动创建，因此两次 add 后 counter 为 3.5；字符串 attribute 用 set 直接覆盖。"
+        }
+      ]
+    },
+    {
+      "id": "setdetailintrinsic",
+      "summary_zh": "设置可写的 detail intrinsic attribute 的值。",
+      "description_zh": [
+        "尽管名字里带 \"intrinsic\"，detail 上某些 intrinsic attribute 其实是可写的。"
+      ],
+      "arguments_zh": [
+        "要写入的几何体句柄。目前唯一有效的值是 0 或 geoself，表示节点中的当前几何体。（此参数将来可能用于写入其他几何体。）",
+        "要设置的 intrinsic 名称。",
+        "(可选) 如果给出，此参数控制函数如何修改 attribute 中已有的值。\n\n\"set\" 用给定值覆盖 attribute。\"add\" 把值加到 attribute 上。\"min\"、\"minimum\" 把 attribute 设为它自身与该值中的较小者。\"max\"、\"maximum\" 把 attribute 设为它自身与该值中的较大者。\"mult\"、\"multiply\" 把 attribute 乘以该值；对于矩阵执行矩阵乘法，对于向量逐分量相乘。\"toggle\" 切换 attribute，与源值无关，适合切换组中的成员关系。\"append\" 适用于 string、dict 和数组 attribute；对于字符串和数组，把源值追加到原值末尾，对于字典，用源字典更新原字典并替换所有匹配的键。"
+      ],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "向 detail intrinsic 写值并检查返回值",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// bounds 是少数可写的 detail intrinsic，格式为 6 个 float\n// 依次是 xmin, xmax, ymin, ymax, zmin, zmax\nfloat b[] = {0.0, 2.0, 0.0, 2.0, 0.0, 2.0};\nint ok = setdetailintrinsic(0, \"bounds\", b, \"set\");\nprintf(\"setdetailintrinsic(bounds) = %d\\n\", ok);\nprintf(\"覆盖后的 bbox 为 0..2 立方体\\n\");\n",
+          "note_zh": "bounds 的值为 6 个 float（xmin, xmax, ymin, ymax, zmin, zmax），写入后 geometry 的包围盒会被覆盖；多数 intrinsic 只读，写只读项或拼错名称会返回 -1，可用 geometry spreadsheet 的 Intrinsics 页确认可写项。"
+        }
+      ]
+    },
+    {
+      "id": "setpointattrib",
+      "summary_zh": "设置 geometry 中某个点上的 point attribute。",
+      "description_zh": [
+        "如果事先不知道 attribute 的类别，请使用 setattrib。",
+        "成功时返回 geohandle 的值，失败时返回 -1。",
+        "注意\n\n如果 attribute 不存在，此函数会以零、空字符串或空数组作为默认值来创建它。如果要控制数值 attribute 的默认值，请在设置之前使用 addattrib。\n\n如果 attribute 尚不存在，对于 Cd、orient 等标准名称，其 type info 会被自动设置。如果要控制数值 attribute 的 type info，请在设置之前使用 setattribtypeinfo。"
+      ],
+      "arguments_zh": [
+        "要写入的几何体句柄。目前唯一有效的值是 0 或 geoself，表示节点中的当前几何体。（此参数将来可能用于写入其他几何体。）",
+        "要在给定点上设置的 attribute。",
+        "要设置 attribute 的点的编号。",
+        "要将 attribute 设置成的值。\n\n注意在单个 VEX 程序中，同一个 attribute 只能写入一种类型，即不能混写 float 和 integer。这可能会造成意外：像 1 这样的字面量会被当作整数写入，因此在之前写过 float 的情况下会被忽略。",
+        "(可选) 如果给出，此参数控制函数如何修改 attribute 中已有的值。\n\n\"set\" 用给定值覆盖 attribute。\"add\" 把值加到 attribute 上。\"min\"、\"minimum\" 把 attribute 设为它自身与该值中的较小者。\"max\"、\"maximum\" 把 attribute 设为它自身与该值中的较大者。\"mult\"、\"multiply\" 把 attribute 乘以该值；对于矩阵执行矩阵乘法，对于向量逐分量相乘。\"toggle\" 切换 attribute，与源值无关，适合切换组中的成员关系。\"append\" 适用于 string、dict 和数组 attribute；对于字符串和数组，把源值追加到原值末尾，对于字典，用源字典更新原字典并替换所有匹配的键。"
+      ],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "在 0 号点上写 float 与 vector attribute",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 用 setpointattrib 给 0 号点写 float 和 vector attribute\nif (npoints(0) > 0) {\n    int a = setpointattrib(0, \"weight\", 0, 1.0, \"set\");\n    // mult 模式对已存在的 Cd 做逐分量相乘\n    int b = setpointattrib(0, \"Cd\", 0, set(1, 0.2, 0.1), \"mult\");\n    printf(\"weight = %d, Cd = %d\\n\", a, b);\n    float w = point(0, \"weight\", 0);\n    printf(\"readback weight = %g\\n\", w);\n}\n",
+          "note_zh": "point_num 定位元素，value 的类型必须与 attribute 已有的类型一致；示例最后用 point() 读回写入的 weight。"
+        }
+      ]
+    },
+    {
+      "id": "setpointlocaltransforms",
+      "summary_zh": "按给定的 point 索引数组设置对应的局部变换数组。",
+      "description_zh": [
+        "设置与 point 索引相关联的局部变换数组。此函数写入 4@localtransform attribute。"
+      ],
+      "arguments_zh": [
+        "要写入的几何体句柄。目前唯一有效的值是 0 或 geoself，表示节点中的当前几何体。（此参数将来可能用于写入其他几何体。）",
+        "要设置的 point 索引数组。",
+        "要设置的变换数组。"
+      ],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "为前两个点设置 localtransform",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 给前两个点设置 localtransform（4@localtransform）\nif (npoints(0) >= 2) {\n    int pts[] = {0, 1};\n    // VEX 矩阵采用行向量，平移写在最后一行；这里沿 Y 轴平移 1\n    matrix m = set(1.0,0,0,0, 0,1,0,0, 0,0,1,0, 0,1,0,1);\n    matrix xforms[] = array(m, m);\n    int ok = setpointlocaltransforms(0, pts, xforms);\n    printf(\"setpointlocaltransforms = %d\\n\", ok);\n}\n",
+          "note_zh": "pnts 与 transforms 两个数组按下标一一对应；矩阵用 set() 由 16 个分量构造，最后一行 (0,1,0,1) 表示沿 Y 轴平移 1。"
+        }
+      ]
+    },
+    {
+      "id": "setpointtransform",
+      "summary_zh": "设置给定点的世界空间变换。",
+      "description_zh": [
+        "根据给定的 4×4 矩阵设置该点的 v@P 和 3@transform attribute。"
+      ],
+      "arguments_zh": [
+        "要写入的几何体句柄。目前唯一有效的值是 0 或 geoself，表示节点中的当前几何体。（此参数将来可能用于写入其他几何体。）",
+        "要修改的 point 索引。",
+        "4×4 变换矩阵。",
+        "为 True 时，修改点的世界变换会同时更新子点的变换；为 False 时，子点保持原地不动，类似于 transform handle 上的 Child Compensation。默认为 True。"
+      ],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "把 0 号点沿 Y 轴平移",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 把 0 号点沿 Y 轴平移 1 个单位\nif (npoints(0) > 0) {\n    // 行向量约定下，最后一行是平移量\n    matrix m = set(1.0,0,0,0, 0,1,0,0, 0,0,1,0, 0,1,0,1);\n    int ok = setpointtransform(0, 0, m, 1);\n    printf(\"setpointtransform = %d\\n\", ok);\n    // 读回该点位置，确认 P 已被更新\n    vector p = point(0, \"P\", 0);\n    printf(\"P = %g, %g, %g\\n\", p.x, p.y, p.z);\n}\n",
+          "note_zh": "函数会同时更新 v@P 和 3@transform；constrain=1 时子点跟随父点的新变换一起移动，示例最后读回 P 验证结果。"
+        }
+      ]
+    },
+    {
+      "id": "setpointtransforms",
+      "summary_zh": "按给定的 point 索引数组设置对应的变换数组。",
+      "description_zh": [
+        "设置与 point 索引相关联的变换数组。此函数写入 v@P 和 3@transform attribute。"
+      ],
+      "arguments_zh": [
+        "要写入的几何体句柄。目前唯一有效的值是 0 或 geoself，表示节点中的当前几何体。（此参数将来可能用于写入其他几何体。）",
+        "要设置的 point 索引数组。",
+        "要设置的变换数组。",
+        "为 True 时，修改点的世界变换会同时更新子点的变换；为 False 时，子点保持原地不动，类似于 transform handle 上的 Child Compensation。默认为 True。"
+      ],
+      "returns_zh": "",
+      "example_notes_zh": [],
+      "generated_examples": [
+        {
+          "title_zh": "一次设置多个点的世界变换",
+          "code": "// Detail Wrangle（Run Over: Detail）\n// 一次给前两个点设置世界变换，constrain=0 让子点保持原地\nif (npoints(0) >= 2) {\n    int pts[] = {0, 1};\n    // 沿 Y 轴平移 1 的 4×4 矩阵\n    matrix m = set(1.0,0,0,0, 0,1,0,0, 0,0,1,0, 0,1,0,1);\n    matrix xforms[] = array(m, m);\n    int ok = setpointtransforms(0, pts, xforms, 0);\n    printf(\"setpointtransforms = %d\\n\", ok);\n}\n",
+          "note_zh": "数组版本相当于对每个点依次调用 setpointtransform；pnts 与 transforms 长度应一致，constrain=0 时不推动子点。"
+        }
+      ]
+    }
+  ]
+}
