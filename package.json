@@ -18,7 +18,8 @@
     "LICENSE",
     "NOTICE.md",
     "icon.svg",
-    "docs/DETAIL.md"
+    "docs/DETAIL.md",
+    "docs/screenshot.png"
   ],
   "icon": "./icon.svg",
   "license": "MIT",
